@@ -39,3 +39,7 @@ referencia_archivos/
 /docs/orchestration/profiles.local.json
 /docs/orquestacion/perfiles.local.json
 /.superpowers/
+
+# Python
+__pycache__/
+*.pyc
