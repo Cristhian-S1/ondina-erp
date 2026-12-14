@@ -8,6 +8,7 @@ import { mensajeErrorSupabase } from '../../lib/errors'
 import type { Json } from '../../types/database-generated.types'
 import type { Perfil } from '../../types'
 import type {
+  BidonesVaciosDia,
   CargaVendedor,
   ClienteCartera,
   GastoExtra,
@@ -153,7 +154,7 @@ export async function obtenerGastosHoy(perfil: Perfil): Promise<GastoExtra[]> {
 
     const { data, error } = await supabase
       .from('gastos_extras')
-      .select('id, tipo, monto, motivo, creado_en, anulado, vendedor_id, sucursal_id')
+      .select('id, tipo, monto, motivo, creado_en, anulado, vendedor_id, sucursal_id, comprobante_url')
       .eq('vendedor_id', perfil.id)
       .gte('creado_en', inicio.toISOString())
       .lt('creado_en', fin.toISOString())
@@ -189,7 +190,7 @@ export async function obtenerPaginaGastos(perfil: Perfil, dia: string, pagina = 
   try {
     const [desde, hasta] = limitesGastos(dia)
     const { data, count, error } = await supabase.from('gastos_extras')
-      .select('id, tipo, monto, motivo, creado_en, anulado, vendedor_id, sucursal_id', { count: 'exact' })
+      .select('id, tipo, monto, motivo, creado_en, anulado, vendedor_id, sucursal_id, comprobante_url', { count: 'exact' })
       .eq('vendedor_id', perfil.id).eq('sucursal_id', perfil.sucursal_id ?? '')
       .gte('creado_en', desde).lt('creado_en', hasta)
       .order('creado_en', { ascending: false }).order('id', { ascending: false })
@@ -218,6 +219,8 @@ export async function obtenerTotalGastosHoy(perfil: Perfil, dia: string): Promis
 }
 
 export interface CrearGastoPayload {
+  id: string
+  comprobante_url: string | null
   tipo: string
   monto: number
   motivo: string
@@ -231,6 +234,7 @@ export async function crearGasto(
 ): Promise<{ error: string | null }> {
   try {
     const { error } = await supabase.from('gastos_extras').insert({
+      id: payload.id,
       tipo: payload.tipo,
       monto: payload.monto,
       motivo: payload.motivo,
@@ -238,11 +242,41 @@ export async function crearGasto(
       sucursal_id: payload.sucursal_id,
       creado_por: payload.creado_por,
       anulado: false,
-      comprobante_url: null,
+      comprobante_url: payload.comprobante_url,
     })
     return { error: error ? mensajeErrorSupabase(error) : null }
   } catch (error: unknown) {
     return { error: mensajeErrorSupabase(error) }
+  }
+}
+
+// --- HU-07: comprobante privado del gasto ---
+const BUCKET_COMPROBANTES = 'comprobantes-gastos'
+
+export async function subirComprobanteGasto(ruta: string, foto: File): Promise<{ error: string | null }> {
+  try {
+    const { error } = await supabase.storage.from(BUCKET_COMPROBANTES).upload(ruta, foto, { contentType: 'image/jpeg', upsert: false })
+    return { error: error ? 'No se pudo subir la foto del comprobante. Revisa tu conexión e inténtalo de nuevo.' : null }
+  } catch {
+    return { error: 'No se pudo subir la foto del comprobante. Revisa tu conexión e inténtalo de nuevo.' }
+  }
+}
+
+export async function obtenerUrlComprobante(ruta: string): Promise<string> {
+  const { data, error } = await supabase.storage.from(BUCKET_COMPROBANTES).createSignedUrl(ruta, 120)
+  if (error || !data) throw new Error('No fue posible abrir la foto del comprobante. Inténtalo de nuevo.')
+  return data.signedUrl
+}
+
+// --- HU-05: bidones vacíos recibidos en ventas menos devueltos en bodega, por jornada ---
+export async function obtenerBidonesVaciosHoy(perfil: Perfil): Promise<BidonesVaciosDia[]> {
+  try {
+    if (perfil.rol !== 'vendedor') return []
+    const { data, error } = await supabase.rpc('mis_bidones_vacios', { p_fecha: jornadaGastos() })
+    if (error) throw error
+    return (data ?? []).map((fila) => ({ ...fila, cantidad: Number(fila.cantidad) }))
+  } catch (error: unknown) {
+    throw new Error('No fue posible cargar los bidones vacíos de hoy. Inténtalo de nuevo.', { cause: error })
   }
 }
 
@@ -259,6 +293,8 @@ export async function registrarVenta(
       p_descuento: args.p_descuento,
       p_observaciones: args.p_observaciones,
       p_idempotency_key: args.p_idempotency_key,
+      p_tipo_documento: args.p_tipo_documento,
+      p_folio_documento: args.p_folio_documento,
     }
     const { data, error } = await supabase.rpc('registrar_venta', rpcArgs)
 

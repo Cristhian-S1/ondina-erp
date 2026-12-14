@@ -92,6 +92,8 @@ describe('HU-02 · crearCliente', () => {
 describe('HU-07 · crearGasto', () => {
   it('inserta el gasto con tipo, monto y motivo', async () => {
     const res = await crearGasto({
+      id: 'g-1',
+      comprobante_url: null,
       tipo: 'combustible',
       monto: 5000,
       motivo: 'Bencina',

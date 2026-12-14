@@ -195,7 +195,8 @@ it('F1 · cantidad usa flechas y conserva el error de carga al incrementarla', a
   expect(cantidad).toHaveAccessibleDescription('Excede tu carga')
   fireEvent.keyDown(cantidad, { key: 'ArrowDown' })
   expect(cantidad).toHaveAttribute('aria-invalid', 'false')
-  expect(screen.getAllByRole('button', { name: 'Aumentar', exact: true })).toHaveLength(3)
+  // Three quantity inputs plus the empty-container inputs of the two returnable bidones (HU-05).
+  expect(screen.getAllByRole('button', { name: 'Aumentar', exact: true })).toHaveLength(5)
 })
 
 describe('HU-01 · RegistrarVenta — Toast sin productos válidos', () => {

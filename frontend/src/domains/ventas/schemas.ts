@@ -57,9 +57,11 @@ export const detalleVentaSchema = z.object({
   productoId: z.string().min(1, 'Selecciona un producto'),
   cantidad: z.preprocess(parseMilesInput, z.number().int('Debe ser un entero').min(0, 'La cantidad no puede ser negativa')),
   precioUnitario: z.preprocess(parseMilesInput, z.number().min(0, 'El precio no puede ser negativo')),
+  envasesRecibidos: z.preprocess(parseMilesInput, z.number().int('Debe ser un entero').min(0, 'Los envases no pueden ser negativos')),
 })
 
-export const registrarVentaSchema = z.object({
+// Base sin refinamientos para que el borrador pueda extenderla (Zod 4 no extiende objetos refinados).
+export const registrarVentaBaseSchema = z.object({
   clienteId: z.string().min(1, 'Selecciona un cliente'),
   metodoPago: metodoPagoEnum,
   descuento: z.preprocess(parseMilesInput, z.number().min(0, 'El descuento no puede ser negativo').default(0)),
@@ -69,6 +71,17 @@ export const registrarVentaSchema = z.object({
     .optional()
     .or(z.literal('')),
   detalles: z.array(detalleVentaSchema).min(1, 'Agrega al menos un producto'),
+  tipoDocumento: z.enum(['', 'boleta', 'factura']).default(''),
+  folioDocumento: z.string().trim().default(''),
+})
+
+export const registrarVentaSchema = registrarVentaBaseSchema.superRefine((venta, ctx) => {
+  if (venta.tipoDocumento && !/^\d{1,18}$/.test(venta.folioDocumento)) {
+    ctx.addIssue({ code: 'custom', path: ['folioDocumento'], message: venta.folioDocumento ? 'El folio debe tener solo números (máximo 18)' : 'Ingresa el folio del documento' })
+  }
+  if (!venta.tipoDocumento && venta.folioDocumento) {
+    ctx.addIssue({ code: 'custom', path: ['tipoDocumento'], message: 'Indica si es boleta o factura' })
+  }
 })
 
 export type RegistrarVentaForm = z.infer<typeof registrarVentaSchema>

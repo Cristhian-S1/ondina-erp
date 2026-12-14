@@ -18,6 +18,11 @@ const mensajesDeNegocio = new Map<string, string>([
   ['El formato de las líneas no es válido.', 'El formato de las líneas no es válido.'],
   ['No tienes permisos para corregir devoluciones de esta sucursal.', 'No tienes permisos para corregir devoluciones de esta sucursal.'],
   ['No tienes permisos para registrar ventas.', 'No tienes permisos para registrar ventas.'],
+  ['Indica si el documento es boleta o factura.', 'Indica si el documento es boleta o factura.'],
+  ['Tipo de documento inválido (boleta o factura).', 'Tipo de documento inválido (boleta o factura).'],
+  ['El folio del documento debe tener solo números (máximo 18 dígitos).', 'El folio del documento debe tener solo números (máximo 18 dígitos).'],
+  ['La ruta del comprobante no corresponde al gasto.', 'No se pudo vincular la foto al gasto. Inténtalo de nuevo.'],
+  ['El comprobante no se ha subido. Vuelve a intentarlo.', 'El comprobante no se ha subido. Vuelve a intentarlo.'],
   ['El descuento debe ser un número finito.', 'El descuento debe ser un número finito.'],
   ['El formato de los detalles de venta no es válido.', 'El formato de los detalles de venta no es válido.'],
   ['El vendedor no existe o está desactivado.', 'El vendedor no existe o está desactivado.'],
@@ -65,6 +70,7 @@ const mensajesDeNegocio = new Map<string, string>([
 ])
 
 const patronesDeNegocio: [RegExp, string][] = [
+  [/^El folio [0-9]{1,18} de (?:boleta|factura) ya está registrado en otra venta\.$/, 'Ese folio ya está registrado en otra venta. Revisa el número del documento.'],
   [/^(?:El vendedor no tiene carga del producto|Carga insuficiente del vendedor para el producto) [^\r\n]+$/, 'No tienes carga suficiente de uno de los productos.'],
   [/^Carga insuficiente del vendedor para devolver el producto [^\r\n]+$/, 'No tienes carga suficiente para devolver uno de los productos.'],
   [/^Stock insuficiente de envases para el tipo [^\r\n]+$/, 'No hay stock suficiente de envases.'],
@@ -87,6 +93,8 @@ const mensajesPublicos = new Map<string, string>([
   'No fue posible cargar los productos para la venta. Inténtalo de nuevo.',
   'No fue posible cargar tu carga. Inténtalo de nuevo.',
   'No fue posible cargar los gastos de hoy. Inténtalo de nuevo.',
+  'No fue posible cargar los bidones vacíos de hoy. Inténtalo de nuevo.',
+  'No fue posible abrir la foto del comprobante. Inténtalo de nuevo.',
   'No fue posible obtener la comisión del vendedor',
   'No fue posible obtener la cantidad de ventas',
   'No fue posible obtener el ranking de vendedores',
