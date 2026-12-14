@@ -23,7 +23,7 @@ npx vitest run -t "nombre del test"                 # single test by name
 ## Architecture
 
 - `frontend/src/domains/index.ts` registers each `DomainModule` (`ventas`, `bodega`, `produccion`, `administracion`); `App.tsx` flattens their `routes` under `ProtectedRoute` + `DashboardLayout`. A new screen is added to its domain's `index.tsx`, not to `App.tsx`.
-- Each domain owns `api.ts` (the only file in the domain that imports `src/lib/supabase`; shared `src/lib/catalog.ts`, `src/lib/dashboard.ts` and `src/context/AuthProvider.tsx` also use it), `types.ts`, Zod `schemas.ts`/`validacion.ts`, pure calculations, hooks and pages, with tests colocated next to the code. Pages/hooks never call the Supabase client directly.
+- Each domain that reads or writes data owns `api.ts` (the only file in the domain that imports `src/lib/supabase`; shared `src/lib/catalog.ts`, `src/lib/dashboard.ts` and `src/context/AuthProvider.tsx` also use it), `types.ts`, Zod `schemas.ts`/`validacion.ts`, pure calculations, hooks and pages, with tests colocated next to the code. Pages/hooks never call the Supabase client directly.
 - `src/types/database-generated.types.ts` holds the generated DB types; `@` aliases `src/`. Shared helpers live in `src/lib` (`format.ts` for es-CL thousands formatting/parsing, `ui.ts` for shared Tailwind classes including error styles, `errors.ts`, `catalog.ts`).
 - Stock movements, cancellation compensation and audit history live in the database (`supabase/migrations/`, design in `bd/`), so frontend changes must not reimplement them.
 - Zod is v4 with `@hookform/resolvers` v5; use `z.input`/`z.output` types with React Hook Form. Responsive convention (tables become cards below 640px) is in `docs/engineering/frontend.md`.
