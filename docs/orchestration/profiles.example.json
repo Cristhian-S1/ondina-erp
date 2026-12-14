@@ -11,50 +11,32 @@
     "model": null
   },
   "roles": {
-    "frontend-ui": {
-      "client": "codex",
+    "app-slice": {
+      "client": "claude",
       "model": null,
-      "slots": 1,
+      "slots": 2,
       "activation": "as needed"
     },
-    "frontend-data": {
-      "client": "codex",
+    "database-slice": {
+      "client": "claude",
       "model": null,
-      "slots": 1,
-      "activation": "on demand"
-    },
-    "backend-schema": {
-      "client": "codex",
-      "model": null,
-      "slots": 1,
+      "slots": 2,
       "activation": "as needed"
     },
-    "backend-rpc": {
-      "client": "codex",
-      "model": null,
-      "slots": 1,
-      "activation": "on demand"
-    },
-    "testing": {
+    "tests-docs": {
       "client": "opencode",
       "model": null,
-      "slots": 1,
-      "activation": "as needed"
-    },
-    "documentation": {
-      "client": "opencode",
-      "model": null,
-      "slots": 1,
+      "slots": 2,
       "activation": "on demand"
     },
     "ci-cd": {
-      "client": "opencode",
+      "client": "claude",
       "model": null,
       "slots": 1,
       "activation": "on demand"
     },
-    "security": {
-      "client": "codex",
+    "security-review": {
+      "client": "claude",
       "model": null,
       "slots": 1,
       "activation": "on demand"

@@ -65,7 +65,7 @@ Cada trabajador tiene **un área de archivos propia**, para que las ramas casi n
 
 ## Prompts para el agente de cada trabajador
 
-Cada trabajador copia **su** bloque y lo pega como primer mensaje en Claude Code o Codex, abierto en la raíz del repositorio.
+Cada trabajador copia **su** bloque y lo pega como primer mensaje en Claude Code u OpenCode, abierto en la raíz del repositorio.
 
 ### Prompt T1 — Administración y Auth
 
@@ -248,6 +248,6 @@ Work, one at a time and in this order, on the items assigned to me:
 
 ---
 
-🎯 **Destino:** Claude Code y Codex CLI. Los prompts usan secciones Markdown planas (contexto, objetivo, alcance, restricciones, paradas, hecho) y comandos de shell (`bd`, `gh`, `codegraph explore`), que ambos clientes interpretan igual.
+🎯 **Destino:** Claude Code y OpenCode. Los prompts usan secciones Markdown planas (contexto, objetivo, alcance, restricciones, paradas, hecho) y comandos de shell (`bd`, `gh`, `codegraph explore`), que ambos clientes interpretan igual.
 
 > Estos prompts son para agentes con acceso real al sistema. Antes de pegarlos, revisa los límites de alcance, las acciones prohibidas y las condiciones de parada, y confirma que las rutas coinciden con tu copia del repositorio.
