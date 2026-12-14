@@ -11,7 +11,7 @@ Discover a reusable capability when the installed catalog does not already cover
 
 1. Identify the concrete task and required client/tools; check [installed skills](../../../docs/skills.md) before searching.
 2. Search the [Skills registry](https://skills.sh/) or the source project's maintained repository. The [CLI reference](https://skills.sh/docs/cli) documents installation; check the installed CLI's help before relying on version-specific flags.
-3. Read the actual instructions and references. Assess task fit, dependencies, maintenance, license and compatibility with Beads, CodeGraph, React/Vite and the chosen agent client. Installs and stars are discovery signals, not evidence of correctness.
+3. Read the actual instructions and references. Assess task fit, dependencies, maintenance, license and compatibility with Beads, Graphify, React/Vite and the chosen agent client. Installs and stars are discovery signals, not evidence of correctness.
 4. Present the useful candidates with source, capability and material trade-offs. Avoid installing a broad collection for a single missing capability.
 
 ## Installation

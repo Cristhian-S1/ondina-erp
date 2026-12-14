@@ -17,7 +17,7 @@ CLAUDE.local.md
 /.claude/worktrees/
 
 # Local tool and deployment data
-/.codegraph/
+/graphify-out/
 /.mem0/
 .dolt/
 *.db

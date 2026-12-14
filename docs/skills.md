@@ -18,7 +18,7 @@ The canonical source is `.agents/skills/`; `.claude/skills/` provides relative s
 ## Upstream and project adaptations
 
 Comparison baseline: `main` commit `38b60b0`, checked on 2026-10-12. Six original skills retain their upstream content: beads, codebase-design, domain-modeling, handoff, prototype and supabase-postgres-best-practices.
-Nine original skills retain project adaptations: installed-skill routing, self-contained clarification, proportionate specs, vertical slices with Beads dependencies, idempotent setup, source-based discovery, CodeGraph-first exploration, isolated Supabase writes and React/Vite applicability.
+Nine original skills retain project adaptations: installed-skill routing, self-contained clarification, proportionate specs, vertical slices with Beads dependencies, idempotent setup, source-based discovery, graph-assisted exploration, isolated Supabase writes and React/Vite applicability.
 The four additions are code-review/testing-strategy, adapted from engineering 1.2.0, and the unchanged installed Orca discovery stubs. All 19 entrypoints use English; vendor reference files and existing metadata/invocation policies are preserved.
 
 ## Invocation and maintenance

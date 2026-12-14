@@ -10,7 +10,7 @@ Adapted from `engineering:code-review` 1.2.0. Review the supplied diff, commit r
 
 ## Review
 
-- Establish the intended behavior from the issue/specification and relevant project rules. Use `git diff` for change evidence and CodeGraph before understanding indexed code.
+- Establish the intended behavior from the issue/specification and relevant project rules. Use `git diff` for change evidence and `graphify query` for cross-module impact when `graphify-out/graph.json` exists.
 - **Security:** authentication, ownership/role/sucursal authorization, RLS/grants, exposed views/RPC, credentials and unsafe input handling.
 - **Correctness:** edge cases, asynchronous races, failed mutations, cancellation, stock reversal, monetary history and data integrity.
 - **Performance:** unbounded queries, N+1 work, unnecessary rendering, bundle cost, resource leaks and missing indexes when relevant.

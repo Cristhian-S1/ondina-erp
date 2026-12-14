@@ -59,7 +59,7 @@ Administrators create users, assign role and sucursal, and deactivate users from
 
 - `supabase db reset`, `supabase test db`, `supabase functions serve` with Deno tests (local only).
 - The frontend commands.
-- No remote function deploy or secret creation without the human gate in [handoffs](../../orchestration/handoffs.md).
+- No remote function deploy or secret creation without the human gate in [handoffs](../../orchestration/README.md#handoffs-review-and-escalation).
 
 ## Risks
 

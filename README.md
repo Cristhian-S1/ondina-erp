@@ -41,11 +41,9 @@ npm run test
 | `docs/` | [Task-based documentation index](docs/README.md). |
 | `.agents/skills/` | Shared skill source, exposed to Claude through `.claude/skills/` symlinks. |
 
-The frontend uses Tailwind/Mantine, TanStack Query, React Hook Form and Zod. Supabase provides PostgreSQL and Auth; related Storage/Realtime capabilities require feature-specific verification.
+The frontend uses Tailwind, TanStack Query, React Hook Form and Zod. Supabase provides PostgreSQL and Auth; related Storage/Realtime capabilities require feature-specific verification.
 
 ## Contributing
 
 `develop` is the integration base; `main` is the production release branch. Use the [development workflow](docs/engineering/development.md) and [agent instructions](AGENTS.md).
 Track durable work in Beads: run `bd prime` to recover context and keep status current, and start with `bash scripts/bootstrap-beads.sh` when restoring its local database; see [.beads/README.md](.beads/README.md).
-When `.codegraph/` exists in the repository, use CodeGraph to locate and understand code before falling back to ordinary search tools.
-Write agent instructions, skills and engineering documentation in English. Keep Spanish user-facing copy and business references. Load only the documents needed for the current task.

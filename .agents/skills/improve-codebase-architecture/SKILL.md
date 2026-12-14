@@ -24,7 +24,7 @@ This command is _informed_ by the project's domain model and built on a shared d
 
 Read the project's domain glossary (`CONTEXT.md`) when present and any relevant ADRs first. Use the [domain guide](../../../docs/agents/domain.md) for the current source layout; do not invent a missing glossary.
 
-Use CodeGraph before manual code discovery. Delegate only within the authorized scope; when Orca supervision is requested, use `orchestration` and its version-matched guide. Otherwise perform the review directly with available tools. Don't follow rigid heuristics — explore organically and note where you experience friction:
+Query the graphify graph when it exists before manual code discovery. Delegate only within the authorized scope; when Orca supervision is requested, use `orchestration` and its version-matched guide. Otherwise perform the review directly with available tools. Don't follow rigid heuristics — explore organically and note where you experience friction:
 
 - Where does understanding one concept require bouncing between many small modules?
 - Where are modules **shallow** — interface nearly as complex as the implementation?
