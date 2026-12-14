@@ -1,6 +1,7 @@
 import { useAuth } from '../../../context/auth-context'
 import EstadoVista from '../../../components/EstadoVista'
 import { useCargaVendedor } from '../hooks/useCargaVendedor'
+import { useBidonesVacios } from '../hooks/useBidonesVacios'
 import { btnSecondary, cardCls } from '../../../lib/ui'
 import { RefreshIcon } from '../../../components/icons'
 import { formatMiles } from '../../../lib/format'
@@ -11,6 +12,7 @@ export default function Carga() {
   const { data, isLoading, refetch, isFetching, error } = useCargaVendedor()
 
   const cargaDisponible = (data ?? []).filter((c) => c.cantidad > 0)
+  const bidones = useBidonesVacios()
 
   return (
     <div className="space-y-6">
@@ -26,7 +28,7 @@ export default function Carga() {
         <button
           type="button"
           className={btnSecondary}
-          onClick={() => void refetch()}
+          onClick={() => { void refetch(); if (!esAdmin) void bidones.refetch() }}
           disabled={isFetching}
         >
           <RefreshIcon className="h-4 w-4" />
@@ -72,6 +74,31 @@ export default function Carga() {
             </article>
           ))}
         </div>
+      )}
+
+      {!esAdmin && (
+        <section className={cardCls} aria-labelledby="bidones-vacios-titulo">
+          <div className="border-b border-slate-100 px-5 py-4">
+            <h2 id="bidones-vacios-titulo" className="text-base font-semibold text-slate-900">Bidones vacíos por entregar hoy</h2>
+            <p className="mt-1 text-xs text-slate-600">Vacíos recibidos en tus ventas de hoy menos los que bodega ya registró como devueltos.</p>
+          </div>
+          {bidones.isLoading ? (
+            <EstadoVista variante="cargando" mensaje="Cargando bidones vacíos..." />
+          ) : bidones.error ? (
+            <EstadoVista variante="error" mensaje="No fue posible cargar los bidones vacíos de hoy." onReintentar={() => void bidones.refetch()} />
+          ) : !bidones.data?.length ? (
+            <EstadoVista variante="vacio" mensaje="Hoy no has recibido bidones vacíos." />
+          ) : (
+            <ul className="divide-y divide-slate-100">
+              {bidones.data.map((b) => (
+                <li key={b.tipo_empaque_id} data-testid="bidones-vacios" className="flex items-center justify-between gap-3 px-5 py-3">
+                  <span className="text-sm font-medium text-slate-900">{b.empaque_nombre}</span>
+                  <span className={`text-lg font-bold ${b.cantidad < 0 ? 'text-red-700' : 'text-slate-900'}`}>{formatMiles(b.cantidad)}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
       )}
 
       <p className="text-xs text-slate-600">

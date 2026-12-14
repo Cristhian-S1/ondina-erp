@@ -10,7 +10,7 @@ import { useClientesRuta } from '../hooks/useClientesRuta'
 import { useProductosVenta } from '../hooks/useProductosVenta'
 import { useCargaVendedor } from '../hooks/useCargaVendedor'
 import { useRegistrarVenta } from '../hooks/useRegistrarVenta'
-import { registrarVentaSchema, type RegistrarVentaForm, type RegistrarVentaFormInput } from '../schemas'
+import { registrarVentaBaseSchema, registrarVentaSchema, type RegistrarVentaForm, type RegistrarVentaFormInput } from '../schemas'
 import type { DetalleVentaDraft, ProductoVenta } from '../types'
 import { Toast } from '../../../components/Toast'
 import { useToast } from '../../../components/toast-utils'
@@ -38,15 +38,17 @@ const DETALLES_VACIOS: DetalleVentaDraft[] = PRODUCTOS_DEFAULT.map(() => ({
   productoId: '',
   cantidad: 0,
   precioUnitario: 0,
+  envasesRecibidos: 0,
 }))
 
-const draftSchema = registrarVentaSchema.extend({
+const draftSchema = registrarVentaBaseSchema.extend({
   clienteId: z.string(),
   descuento: z.number().min(0),
   detalles: z.array(z.object({
     productoId: z.string(),
     cantidad: z.number().int().min(0),
     precioUnitario: z.number().min(0),
+    envasesRecibidos: z.number().int().min(0).default(0),
   })).min(1),
 })
 
@@ -78,11 +80,13 @@ function construirDefaults(productos: ProductoVenta[] | undefined): RegistrarVen
       metodoPago: 'efectivo',
       descuento: 0,
       observaciones: '',
+      tipoDocumento: '',
+      folioDocumento: '',
       detalles: PRODUCTOS_DEFAULT.slice(0, productos.length).map((nombre) => {
         const p = productos.find((x) => x.nombre === nombre)
         return p
-          ? { productoId: p.id, cantidad: 0, precioUnitario: p.precio_base }
-          : { productoId: '', cantidad: 0, precioUnitario: 0 }
+          ? { productoId: p.id, cantidad: 0, precioUnitario: p.precio_base, envasesRecibidos: 0 }
+          : { productoId: '', cantidad: 0, precioUnitario: 0, envasesRecibidos: 0 }
       }),
     }
   }
@@ -91,6 +95,8 @@ function construirDefaults(productos: ProductoVenta[] | undefined): RegistrarVen
     metodoPago: 'efectivo',
     descuento: 0,
     observaciones: '',
+    tipoDocumento: '',
+    folioDocumento: '',
     detalles: DETALLES_VACIOS,
   }
 }
@@ -263,7 +269,7 @@ function FormularioVenta({ identidad }: { identidad: RefObject<string | undefine
       <section className={`${cardCls} min-w-0`}>
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
           <h2 className="font-semibold">2 · Productos</h2>
-          <button type="button" className={btnSecondary} disabled={!!motivoLimite} aria-describedby={motivoLimite ? limiteId : undefined} onClick={() => append({ productoId: '', cantidad: 0, precioUnitario: 0 })}><PlusCircleIcon className="h-4 w-4" />Agregar producto</button>
+          <button type="button" className={btnSecondary} disabled={!!motivoLimite} aria-describedby={motivoLimite ? limiteId : undefined} onClick={() => append({ productoId: '', cantidad: 0, precioUnitario: 0, envasesRecibidos: 0 })}><PlusCircleIcon className="h-4 w-4" />Agregar producto</button>
           {motivoLimite && <span id={limiteId} className={errorTextCls}>{motivoLimite}</span>}
         </div>
         <div className="@container min-w-0"><div className="min-w-0 @4xl:overflow-x-auto"><table role="table" className="block w-full @4xl:table">
@@ -284,7 +290,14 @@ function FormularioVenta({ identidad }: { identidad: RefObject<string | undefine
           <CampoFormulario etiqueta="Observaciones" error={errors.observaciones?.message}>
             {atributos => <input {...atributos} type="text" maxLength={500} placeholder="Opcional" {...register('observaciones')} />}
           </CampoFormulario>
+          <CampoFormulario etiqueta="Documento entregado" error={errors.tipoDocumento?.message}>
+            {atributos => <select {...atributos} {...register('tipoDocumento')}><option value="">Sin documento</option><option value="boleta">Boleta</option><option value="factura">Factura</option></select>}
+          </CampoFormulario>
+          <CampoFormulario etiqueta="Folio del documento" error={errors.folioDocumento?.message}>
+            {atributos => <input {...atributos} type="text" inputMode="numeric" maxLength={18} placeholder="Solo si entregaste boleta o factura" {...register('folioDocumento')} />}
+          </CampoFormulario>
         </div>
+        <p className="px-5 pb-5 text-xs text-slate-600">Ondina guarda el número de la boleta o factura que emitiste en el SII o en tu talonario; no emite documentos tributarios.</p>
       </section>
       <ResumenFormularioVenta control={control} pendiente={registrar.isPending} bloqueado={!!motivos.length} motivoId={motivoIds.join(' ') || undefined} />
       </fieldset>

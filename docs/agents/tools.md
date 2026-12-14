@@ -11,10 +11,10 @@ Beads is the durable task tracker: `bd prime`, `bd ready`, `bd show`, `bd update
 Keep acceptance and evidence on the issue; link GitHub with `external_ref` when used. Publish or update external issues only within authorization. Do not create a Markdown tracker or close a parent merely because child tasks were created.
 The embedded database and passive exports are local/ignored. Recovery and separate Dolt sync are documented in [.beads/README.md](../../.beads/README.md); never reinitialize the existing database or import a branch's stale export.
 
-## CodeGraph
+## Graphify
 
-When `.codegraph/` exists, begin code discovery with `codegraph explore "symbol or question"` or its configured MCP. Use `codegraph sync` to update the existing index and `codegraph status` to inspect it; do not initialize/upgrade it as incidental setup.
-An index answers structural questions; compilation, integration tests and runtime evidence establish correctness.
+When `graphify-out/graph.json` exists, use `graphify query "<question>"` for architecture and cross-module questions. After code changes, `graphify update .` refreshes the code graph without an LLM; refreshing docs (semantic extraction) uses a model and costs tokens.
+A graph answers structural questions; compilation, integration tests and runtime evidence establish correctness.
 
 ## Mem0 and client configuration
 

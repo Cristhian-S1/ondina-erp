@@ -44,12 +44,22 @@ export interface DetalleVentaInput {
   envases_recibidos: number
 }
 
-// Draft de detalle del formulario. Envases_recibidos siempre va en 0 al backend
-// (HU-05 eliminada del frontend; los envases los registra bodega vía HU-28).
+// Draft de detalle del formulario. envasesRecibidos son los bidones vacíos que el cliente entrega
+// en la venta (HU-05): no suman stock de planta hasta que bodega registra la devolución (HU-28).
 export interface DetalleVentaDraft {
   productoId: string
   cantidad: number
   precioUnitario: number
+  envasesRecibidos: number
+}
+
+// HU-06 (opción A): referencia a una boleta o factura emitida fuera de Ondina.
+export type TipoDocumento = 'boleta' | 'factura'
+
+export interface BidonesVaciosDia {
+  tipo_empaque_id: string
+  empaque_nombre: string
+  cantidad: number
 }
 
 export interface RegistrarVentaArgs {
@@ -58,4 +68,6 @@ export interface RegistrarVentaArgs {
   p_detalles: DetalleVentaInput[]
   p_descuento: number
   p_observaciones: string | undefined
+  p_tipo_documento: TipoDocumento | undefined
+  p_folio_documento: string | undefined
 }

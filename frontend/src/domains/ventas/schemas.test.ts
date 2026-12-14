@@ -93,3 +93,32 @@ describe('HU-01 · registrarVentaSchema', () => {
     expect(res.success).toBe(false)
   })
 })
+describe('HU-05 / HU-06 · registrarVentaSchema', () => {
+  const base = { clienteId: 'c1', metodoPago: 'efectivo', descuento: 0, detalles: [{ productoId: 'p1', cantidad: 2, precioUnitario: 1000 }] }
+
+  it('defaults received containers to 0 and the document to none', () => {
+    const r = registrarVentaSchema.parse(base)
+    expect(r.detalles[0].envasesRecibidos).toBe(0)
+    expect(r.tipoDocumento).toBe('')
+  })
+
+  it('accepts a boleta with a numeric folio and trims it', () => {
+    const r = registrarVentaSchema.parse({ ...base, tipoDocumento: 'boleta', folioDocumento: ' 1234 ' })
+    expect(r.folioDocumento).toBe('1234')
+  })
+
+  it('requires a numeric folio when a document type is chosen', () => {
+    const r = registrarVentaSchema.safeParse({ ...base, tipoDocumento: 'factura', folioDocumento: '12-A' })
+    expect(r.success).toBe(false)
+    expect(r.error?.issues[0].path).toEqual(['folioDocumento'])
+  })
+
+  it('requires the document type when a folio is written', () => {
+    const r = registrarVentaSchema.safeParse({ ...base, folioDocumento: '55' })
+    expect(r.error?.issues[0].path).toEqual(['tipoDocumento'])
+  })
+
+  it('rejects negative received containers', () => {
+    expect(registrarVentaSchema.safeParse({ ...base, detalles: [{ ...base.detalles[0], envasesRecibidos: -1 }] }).success).toBe(false)
+  })
+})

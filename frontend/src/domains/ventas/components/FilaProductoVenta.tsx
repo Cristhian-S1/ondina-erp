@@ -19,7 +19,11 @@ export default function FilaProductoVenta({ control, index, productos, seleccion
   const producto = useController({ control, name: `detalles.${index}.productoId` })
   const cantidad = useController({ control, name: `detalles.${index}.cantidad` })
   const precio = useController({ control, name: `detalles.${index}.precioUnitario` })
+  const envases = useController({ control, name: `detalles.${index}.envasesRecibidos` })
   const productoElegido = productos.find(item => item.id === producto.field.value)
+  // HU-05: casi siempre hay canje, así que los vacíos recibidos siguen a la cantidad hasta que el vendedor los corrija.
+  const esRetornable = (item?: ProductoVenta) => item?.tipo_empaque?.categoria === 'retornable'
+  const retornable = esRetornable(productoElegido)
   const nombre = productoElegido?.nombre ?? `producto ${index + 1}`
   const disponible = carga.get(producto.field.value)
   const excede = disponible !== undefined && Number(cantidad.field.value) > disponible
@@ -41,6 +45,7 @@ export default function FilaProductoVenta({ control, index, productos, seleccion
           producto.field.onChange(event)
           const elegido = productos.find(item => item.id === event.target.value)
           if (elegido) precio.field.onChange(elegido.precio_base)
+          envases.field.onChange(esRetornable(elegido) ? Number(cantidad.field.value) || 0 : 0)
         }}>
           <option value="">Selecciona...</option>
           {productos.map(item => <option key={item.id} value={item.id} disabled={!carga.get(item.id) || seleccionados.some((id, i) => i !== index && id === item.id)}>{item.nombre}{!carga.get(item.id) ? ' (sin carga)' : ''} {item.tipo_empaque ? `(${item.tipo_empaque.nombre})` : ''}{seleccionados.some((id, i) => i !== index && id === item.id) ? ' (ya seleccionado)' : ''}</option>)}
@@ -50,8 +55,16 @@ export default function FilaProductoVenta({ control, index, productos, seleccion
     <td role="cell" className={`order-[-1] flex shrink-0 flex-col items-end self-center @4xl:order-none text-xs leading-tight @4xl:table-cell @4xl:self-auto @4xl:text-sm ${celda}`}><span className="text-slate-600 @4xl:hidden">Disponible</span><span className={`text-sm font-semibold @4xl:font-normal ${excede ? 'text-red-700' : 'text-slate-900 @4xl:text-slate-700'}`}>{formatMiles(disponible)}</span></td>
     <td role="cell" className={`basis-full min-[400px]:basis-[calc(60%-0.375rem)] sm:basis-[calc(50%-0.375rem)] ${etiquetaPareja} ${celda} @4xl:min-w-44`}>
       <CampoFormulario etiqueta={`Cantidad de ${nombre}`} error={cantidad.fieldState.error?.message ?? (excede ? 'Excede tu carga' : undefined)}>
-        {atributos => <InputNumerico {...atributos} {...cantidad.field} value={Number(cantidad.field.value) || 0} onChange={valor => cantidad.field.onChange(valor ?? 0)} />}
+        {atributos => <InputNumerico {...atributos} {...cantidad.field} value={Number(cantidad.field.value) || 0} onChange={valor => {
+          cantidad.field.onChange(valor ?? 0)
+          if (retornable) envases.field.onChange(valor ?? 0)
+        }} />}
       </CampoFormulario>
+      {retornable && <div className="mt-3">
+        <CampoFormulario etiqueta={`Vacíos recibidos de ${nombre}`} error={envases.fieldState.error?.message}>
+          {atributos => <InputNumerico {...atributos} {...envases.field} value={Number(envases.field.value) || 0} onChange={valor => envases.field.onChange(valor ?? 0)} />}
+        </CampoFormulario>
+      </div>}
     </td>
     <td role="cell" className={`grow basis-full min-[400px]:basis-[calc(40%-0.375rem)] sm:basis-[calc(50%-0.375rem)] ${etiquetaPareja} ${celda}`}>
       <CampoFormulario etiqueta={`Precio unitario de ${nombre}`} error={precio.fieldState.error?.message}>
