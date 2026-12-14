@@ -69,7 +69,7 @@ stack only. The responsible owner must approve the target host for each environm
 | Environment | Site URL | Allowed recovery redirect | State |
 | --- | --- | --- | --- |
 | Production | `https://ondina-erp.vercel.app` | `https://ondina-erp.vercel.app/restablecer` | Proposed from the production URL in `health.yml`; verify and approve in the production Supabase panel before release. |
-| Hosted development | Stable URL pending definition by the owner (#39) | The exact approved development origin plus `/restablecer` | No stable development alias is declared by `deploy-develop.yml`; define it before adding a callback. Do not invent an alias or allow preview wildcards. |
+| Hosted development | `https://ondina-erp-dev.vercel.app` | `https://ondina-erp-dev.vercel.app/restablecer` | Alias set by the develop deploy jobs (2026-12-14); approve it in the `ondina-dev` Supabase panel. Do not allow preview wildcards. |
 | Local Vite | Existing site `http://127.0.0.1:3000` retained | `http://127.0.0.1:5173/restablecer` and `http://localhost:5173/restablecer` | Added to the local allowlist to match Vite's default port. Effective at the next normal `supabase start`; no services were restarted for this change. |
 
 A Vite server on another origin/port needs its own exact callback. Do not approve wildcard

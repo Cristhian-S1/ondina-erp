@@ -6,7 +6,7 @@ This guide describes repository configuration. Verify live project settings, env
 
 | Source | Trigger and behavior |
 | --- | --- |
-| `.github/workflows/ci.yml` | PRs and pushes to develop/main run `build` (lint, typecheck/build, privileged-key scan of `dist/`, bundle budget, Vitest) and `migrations-check`; on a push to develop the `deploy-develop` job deploys to Vercel under the GitHub `development` environment only after both jobs succeed. |
+| `.github/workflows/ci.yml` | PRs and pushes to develop/main run `build` (lint, typecheck/build, privileged-key scan of `dist/`, bundle budget, Vitest) and `migrations-check`; on a push to develop the `deploy-develop` job deploys to Vercel under the GitHub `development` environment only after both jobs succeed. It then points `https://ondina-erp-dev.vercel.app` at that deployment. |
 | `.github/workflows/deploy-develop.yml` | Manual only: `workflow_dispatch` with a `ref` input (default `develop`) for a versioned redeploy or rollback of development; `verify` requires successful canonical CI for the resolved SHA before `deploy` can run. |
 | `.github/workflows/deploy-prod.yml` | Push to main (`verify` requires successful canonical CI for the same SHA, reruns lint/build/bundle budget/unit tests, then `deploy` uses `needs: verify` under `production`) plus `workflow_dispatch` with a `ref` input for a versioned redeploy or rollback. |
 | `.github/workflows/health.yml` | Scheduled every 30 minutes plus manual dispatch: checks production availability and Supabase Auth, and maintains the incident issue; see [Health monitoring](#health-monitoring). |
@@ -43,7 +43,7 @@ Separate operational work: verified Supabase backups and recovery (#41; the inte
 | Location | Required configuration |
 | --- | --- |
 | Vercel project | Root Directory `frontend`; use its `vercel.json`, SPA rewrites, security headers, lockfile install and `dist` output. |
-| Vercel environments | `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` for the selected development/preview/production project. These values reach the browser. |
+| Vercel environments | `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`: Production uses `ondina-erp`; Preview and Development use `ondina-dev` (since 2026-12-14). These values reach the browser. |
 | GitHub Actions environment secrets | `VERCEL_TOKEN`, `VERCEL_PROJECT_ID`, `VERCEL_ORG_ID` in `development`/`production`; obtain values from the intended account/project rather than this document. Owner configuration is separate from this repository change. |
 | GitHub Actions monitoring secrets | Optional `MONITOR_EMAIL`, `MONITOR_PASSWORD` for a dedicated effectively read-only account; see [Observability](observability.md#external-configuration-not-applied). |
 | Optional frontend error collector | `VITE_ERROR_DSN` plus an explicitly registered adapter; no collector is active by default. See [transport/CSP proposal](observability.md#optional-transport-and-csp-proposal). |
