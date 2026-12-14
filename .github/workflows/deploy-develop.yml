@@ -78,6 +78,7 @@ jobs:
       cancel-in-progress: false
     environment:
       name: development
+      url: https://ondina-erp-dev.vercel.app
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -103,8 +104,17 @@ jobs:
         run: npm install -g vercel@63.1.2
 
       - name: Deploy a Vercel (ambiente desarrollo / preview)
-        run: vercel --yes
+        id: deploy
+        run: url=$(vercel --yes) && echo "url=$url" >> "$GITHUB_OUTPUT"
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+
+      - name: Apuntar el link fijo de desarrollo
+        # Link estable de develop (Preview, base ondina-dev): https://ondina-erp-dev.vercel.app
+        run: vercel alias set "$DEPLOY_URL" ondina-erp-dev.vercel.app --token="$VERCEL_TOKEN" --scope="$VERCEL_ORG_ID"
+        env:
+          DEPLOY_URL: ${{ steps.deploy.outputs.url }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
