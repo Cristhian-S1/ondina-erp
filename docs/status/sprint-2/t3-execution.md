@@ -2,7 +2,7 @@
 
 [Sprint 2 index](README.md) · Owner: Cristhian-S1 · Prepared 2026-10-25 on `develop` at `42042e8`.
 
-Supervised Orca execution of the T3 share of Sprint 2 (E5, E8, E10), ordered from the smallest to the largest item. Roles and models follow [roles](../../orchestration/roles.md); handoffs and human gates follow [handoffs](../../orchestration/handoffs.md).
+Supervised Orca execution of the T3 share of Sprint 2 (E5, E8, E10), ordered from the smallest to the largest item. Roles and models follow [roles](../../orchestration/README.md#worker-roles-and-ownership); handoffs and human gates follow [handoffs](../../orchestration/README.md#handoffs-review-and-escalation).
 
 ## Re-baseline (verified 2026-10-25)
 

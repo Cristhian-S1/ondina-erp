@@ -98,7 +98,7 @@ Use the recommended option in each stage file unless I choose another.
 - Everything else is read-only. Ask me before touching `frontend/src/lib/**`, `frontend/src/components/**` or `supabase/config.toml`.
 
 ## Constraints
-- Start each issue by running `bd show <id>` and `gh issue view <n>`. Read its stage file. Inspect the relevant code with `codegraph explore "<symbols>"` (or the CodeGraph MCP tool if available) before reading files.
+- Start each issue by running `bd show <id>` and `gh issue view <n>`. Read its stage file. Inspect the relevant code with `graphify query "<question>"` (when `graphify-out/graph.json` exists) before reading files.
 - Admin writes go through `security definer` RPCs with `set search_path = ''`, an explicit check of role, sucursal and `activo`, and a mandatory reason. Revoke execute from `public` and `anon`.
 - The secret/service key lives ONLY in Edge Function secrets. NEVER in `VITE_*`, `frontend/`, logs or Git.
 - Every new rule gets a pgTAP test, including the denied cases (other sucursal, other role, `anon`, last admin).
@@ -158,7 +158,7 @@ Work, one at a time and in this order, on the items assigned to me:
 - NOT `frontend/vercel.json`: write the exact CSP change you need and I will pass it to T3.
 
 ## Constraints
-- Start each issue by running `bd show <id>` and `gh issue view <n>`. Read its stage file. Inspect the code with `codegraph explore "<symbols>"` (or the CodeGraph MCP tool) before reading files.
+- Start each issue by running `bd show <id>` and `gh issue view <n>`. Read its stage file. Inspect the code with `graphify query "<question>"` (when `graphify-out/graph.json` exists) before reading files.
 - **Storage:** private bucket, JPEG/PNG only, ≤ 5 MB. Policies on `storage.objects` allow INSERT and SELECT only, scoped by `storage.foldername(name)` to sucursal and seller. No UPDATE or DELETE, because a seller must never modify a registered expense. Admins view receipts with `createSignedUrl` (≤ 300 s). Store the path, never a public URL.
 - **Data access:** for HU-11, HU-12 and HU-14 use `security invoker` RPCs. Do not open the views to `authenticated`.
 - **Dates:** use America/Santiago for day boundaries.
@@ -219,7 +219,7 @@ Work, one at a time and in this order, on the items assigned to me:
 - Ask me before touching `frontend/src/lib/**`, `frontend/src/components/**`, `package.json` or `package-lock.json`.
 
 ## Constraints
-- Start each issue by running `bd show <id>` and `gh issue view <n>`. Read its stage file. Inspect the code with `codegraph explore "<symbols>"` (or the CodeGraph MCP tool) before reading files.
+- Start each issue by running `bd show <id>` and `gh issue view <n>`. Read its stage file. Inspect the code with `graphify query "<question>"` (when `graphify-out/graph.json` exists) before reading files.
 - **Database authority:** the adjustment window and stock effects are evaluated only in the database; the UI shows the remaining time as a hint only. Add a check that keeps `ventana_ajuste_minutos` between 10 and 20 if none exists.
 - **Bodega RPCs:** reuse the idempotency, lock and reason pattern of `corregir_devolucion`.
 - **Mobile checks:** 375, 412×915, 768 and 1280 px, as #86 requires.
