@@ -158,7 +158,13 @@ jobs:
 
       - name: Apuntar el link fijo de desarrollo
         # Link estable de develop (Preview, base ondina-dev): https://ondina-erp-dev.vercel.app
-        run: vercel alias set "$DEPLOY_URL" ondina-erp-dev.vercel.app --token="$VERCEL_TOKEN" --scope="$VERCEL_ORG_ID"
+        # REST API instead of `vercel alias set`: the CLI fails to load the user with this token.
+        run: |
+          host="${DEPLOY_URL#https://}"
+          id=$(curl -fsS -H "Authorization: Bearer $VERCEL_TOKEN" "https://api.vercel.com/v13/deployments/$host?teamId=$VERCEL_ORG_ID" | jq -r .id)
+          curl -fsS -X POST -H "Authorization: Bearer $VERCEL_TOKEN" -H "Content-Type: application/json" \
+            "https://api.vercel.com/v2/deployments/$id/aliases?teamId=$VERCEL_ORG_ID" -d '{"alias":"ondina-erp-dev.vercel.app"}' > /dev/null
+          echo "Desarrollo: https://ondina-erp-dev.vercel.app" >> "$GITHUB_STEP_SUMMARY"
         env:
           DEPLOY_URL: ${{ steps.deploy.outputs.url }}
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
