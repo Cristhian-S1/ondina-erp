@@ -10,6 +10,7 @@ vi.mock('@/domains/ventas/api', async (importOriginal) => {
   return {
     ...actual,
     obtenerCargaVendedor: vi.fn(),
+    obtenerBidonesVaciosHoy: vi.fn().mockResolvedValue([]),
   }
 })
 
@@ -17,6 +18,15 @@ import * as api from '@/domains/ventas/api'
 
 afterEach(() => {
   vi.mocked(api.obtenerCargaVendedor).mockReset()
+})
+
+describe('HU-05 · bidones vacíos del día', () => {
+  it('shows the empty containers the seller still has to hand in to bodega', async () => {
+    vi.mocked(api.obtenerCargaVendedor).mockResolvedValue([])
+    vi.mocked(api.obtenerBidonesVaciosHoy).mockResolvedValueOnce([{ tipo_empaque_id: 'e1', empaque_nombre: 'Bidón Policarbonato', cantidad: 7 }])
+    renderWithProviders(<Carga />)
+    expect(await screen.findByTestId('bidones-vacios')).toHaveTextContent('Bidón Policarbonato7')
+  })
 })
 
 describe('HU-03 · Carga', () => {

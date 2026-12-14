@@ -3,15 +3,9 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '../../../context/auth-context'
 import { registrarVenta } from '../api'
 import type { RegistrarVentaForm } from '../schemas'
-import type { DetalleVentaInput } from '../types'
+import type { RegistrarVentaArgs } from '../types'
 
-function aArgs(form: RegistrarVentaForm): {
-  p_cliente_id: string
-  p_metodo_pago: RegistrarVentaForm['metodoPago']
-  p_detalles: DetalleVentaInput[]
-  p_descuento: number
-  p_observaciones: string | undefined
-} {
+function aArgs(form: RegistrarVentaForm): RegistrarVentaArgs {
   return {
     p_cliente_id: form.clienteId,
     p_metodo_pago: form.metodoPago,
@@ -19,10 +13,12 @@ function aArgs(form: RegistrarVentaForm): {
       producto_id: d.productoId,
       cantidad: d.cantidad,
       precio_unitario: d.precioUnitario,
-      envases_recibidos: 0,
+      envases_recibidos: d.envasesRecibidos,
     })),
     p_descuento: form.descuento,
     p_observaciones: form.observaciones ? form.observaciones : undefined,
+    p_tipo_documento: form.tipoDocumento || undefined,
+    p_folio_documento: form.tipoDocumento ? form.folioDocumento : undefined,
   }
 }
 
@@ -47,6 +43,7 @@ export function useRegistrarVenta() {
         intento.current = null
       }
       void queryClient.invalidateQueries({ queryKey: ['ventas', 'carga'] })
+      void queryClient.invalidateQueries({ queryKey: ['ventas', 'bidones-vacios'] })
       void queryClient.invalidateQueries({ queryKey: ['ventas', 'historico'] })
       void queryClient.invalidateQueries({ queryKey: ['ventas', 'ranking'] })
       void queryClient.invalidateQueries({ queryKey: ['mi-comision'] })

@@ -10,9 +10,13 @@ import { useCrearGasto } from '../hooks/useCrearGasto'
 import { crearGastoSchema, tipoGastoEnum } from '../schemas'
 import { Toast } from '../../../components/Toast'
 import { useToast } from '../../../components/toast-utils'
-import { btnPrimary, cardCls } from '../../../lib/ui'
+import { btnPrimary, btnSecondary, cardCls } from '../../../lib/ui'
 import { fmtFechaHora, formatMiles } from '../../../lib/format'
 import { mensajeErrorSupabase } from '../../../lib/errors'
+import { useEffect, useRef, useState } from 'react'
+import Dialog from '../../../components/Dialog'
+import { obtenerUrlComprobante } from '../api'
+import { compartirComprobante, prepararComprobante, textoGasto } from '../comprobante'
 
 const TIPOS: { value: 'combustible' | 'averia' | 'otra'; label: string }[] = [
   { value: 'combustible', label: 'Combustible' },
@@ -36,6 +40,45 @@ export default function Gastos() {
   const { data, isLoading, error, refetch } = consulta
   const crear = useCrearGasto()
   const { toast, mostrar, cerrar } = useToast()
+  const inputFoto = useRef<HTMLInputElement>(null)
+  const [foto, setFoto] = useState<{ archivo: File; url: string } | null>(null)
+  const [procesando, setProcesando] = useState(false)
+  const [ultimo, setUltimo] = useState<{ foto: File | null; texto: string } | null>(null)
+  const [verFoto, setVerFoto] = useState<string | null>(null)
+
+  useEffect(() => () => { if (foto) URL.revokeObjectURL(foto.url) }, [foto])
+
+  async function elegirFoto(archivo: File | undefined) {
+    if (!archivo) return
+    setProcesando(true)
+    try {
+      const preparada = await prepararComprobante(archivo)
+      setFoto({ archivo: preparada, url: URL.createObjectURL(preparada) })
+    } catch (err: unknown) {
+      mostrar(err instanceof Error ? err.message : 'No se pudo procesar la foto.', 'error')
+    } finally {
+      setProcesando(false)
+      if (inputFoto.current) inputFoto.current.value = ''
+    }
+  }
+
+  async function compartir() {
+    if (!ultimo) return
+    try {
+      const resultado = await compartirComprobante(ultimo.foto, ultimo.texto)
+      if (resultado === 'whatsapp') mostrar('Tu navegador no permite compartir la foto: se abrió WhatsApp solo con el resumen.', 'exito')
+    } catch (err: unknown) {
+      mostrar(err instanceof Error ? err.message : 'No se pudo compartir.', 'error')
+    }
+  }
+
+  async function abrirFoto(ruta: string) {
+    try {
+      setVerFoto(await obtenerUrlComprobante(ruta))
+    } catch (err: unknown) {
+      mostrar(err instanceof Error ? err.message : 'No fue posible abrir la foto.', 'error')
+    }
+  }
 
   const {
     register,
@@ -49,12 +92,14 @@ export default function Gastos() {
   })
 
   function onSubmit(values: GastoValidado) {
-    crear.mutate(values, {
+    crear.mutate({ ...values, foto: foto?.archivo ?? null }, {
       onSuccess: (res) => {
         if (res.error) {
           mostrar(res.error, 'error')
           return
         }
+        setUltimo({ foto: foto?.archivo ?? null, texto: textoGasto(values, fmtFechaHora(new Date().toISOString())) })
+        setFoto(null)
         reset({ tipo: '', monto: undefined, motivo: '' })
         mostrar('Gasto registrado.', 'exito')
       },
@@ -72,7 +117,7 @@ export default function Gastos() {
       <div>
         <h1 className="text-2xl font-bold text-slate-900">Gastos extras</h1>
         <p className="mt-1 text-sm text-slate-600">
-          Registra gastos de ruta del día. En esta versión no se adjuntan comprobantes.
+          Registra gastos de ruta del día y adjunta la foto de la boleta o vale como respaldo.
         </p>
       </div>
 
@@ -95,12 +140,41 @@ export default function Gastos() {
           </CampoFormulario>
         </div>
 
+        <div className="space-y-2">
+          <label htmlFor="foto-comprobante" className="block text-sm font-medium text-slate-700">Foto del comprobante (opcional)</label>
+          <input id="foto-comprobante" ref={inputFoto} type="file" accept="image/*" capture="environment" disabled={procesando || crear.isPending}
+            className="block w-full text-sm text-slate-700 file:mr-3 file:rounded-lg file:border-0 file:bg-brand-50 file:px-3 file:py-2 file:font-semibold file:text-brand-800"
+            onChange={(event) => void elegirFoto(event.target.files?.[0])} />
+          {procesando && <p role="status" className="text-xs text-slate-600">Procesando foto...</p>}
+          {foto && <div className="flex items-center gap-3">
+            <img src={foto.url} alt="Vista previa del comprobante" className="h-20 w-20 rounded-lg border border-slate-200 object-cover" />
+            <button type="button" className={btnSecondary} onClick={() => setFoto(null)}>Quitar foto</button>
+          </div>}
+        </div>
+
         <div className="flex flex-wrap justify-end">
-          <button type="submit" className={btnPrimary} disabled={crear.isPending}>
+          <button type="submit" className={btnPrimary} disabled={crear.isPending || procesando}>
             {crear.isPending ? 'Registrando...' : 'Registrar gasto'}
           </button>
         </div>
       </form>
+
+      {ultimo && (
+        <section className={`${cardCls} space-y-3 p-5`} aria-labelledby="compartir-gasto">
+          <h2 id="compartir-gasto" className="text-base font-semibold text-slate-900">Gasto registrado</h2>
+          <p className="text-sm text-slate-600">
+            {ultimo.foto ? 'Puedes enviar la foto a administración.' : 'Puedes enviar el resumen a administración.'} WhatsApp te pedirá elegir el chat y confirmar el envío; el respaldo oficial queda guardado en Ondina.
+          </p>
+          <div className="flex flex-wrap gap-3">
+            <button type="button" className={btnPrimary} onClick={() => void compartir()}>Enviar por WhatsApp</button>
+            <button type="button" className={btnSecondary} onClick={() => setUltimo(null)}>Listo</button>
+          </div>
+        </section>
+      )}
+
+      <Dialog open={!!verFoto} onClose={() => setVerFoto(null)} title="Comprobante del gasto" description="El enlace de la foto vence en 2 minutos.">
+        {verFoto && <img src={verFoto} alt="Comprobante del gasto" className="max-h-[70vh] w-full rounded-lg object-contain" />}
+      </Dialog>
 
       <section className={cardCls}>
         <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
@@ -136,8 +210,9 @@ export default function Gastos() {
                     {TIPOS.find((t) => t.value === g.tipo)?.label ?? g.tipo} · {fmtFechaHora(g.creado_en)}
                   </p>
                 </div>
-                <span className="text-sm font-semibold text-slate-900">
-                  {fmtMonto(g.monto)}
+                <span className="flex items-center gap-3">
+                  {g.comprobante_url && <button type="button" className="text-sm font-semibold text-brand-800 underline" onClick={() => void abrirFoto(g.comprobante_url ?? '')}>Ver foto</button>}
+                  <span className="text-sm font-semibold text-slate-900">{fmtMonto(g.monto)}</span>
                 </span>
               </li>
             ))}

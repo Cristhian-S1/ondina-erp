@@ -74,7 +74,7 @@ select is((select count(*) from pg_class c where c.relnamespace='public'::regnam
 select ok(not exists(select 1 from pg_proc p where p.pronamespace in ('public'::regnamespace,'private'::regnamespace) and p.prorettype in ('trigger'::regtype,'event_trigger'::regtype) and has_function_privilege('authenticated',p.oid,'EXECUTE')), 'All public/private trigger helpers deny authenticated execution');
 select ok(not exists(select 1 from pg_proc p where p.pronamespace='public'::regnamespace
  and has_function_privilege('authenticated',p.oid,'EXECUTE')
- and p.proname not in ('registrar_venta','crear_despacho','corregir_devolucion','registrar_devolucion','contar_ventas_jornada','vendedores_sucursal')), 'Authenticated RPC allow-list has exactly the frontend endpoints');
+ and p.proname not in ('registrar_venta','crear_despacho','corregir_devolucion','registrar_devolucion','contar_ventas_jornada','vendedores_sucursal','mis_bidones_vacios')), 'Authenticated RPC allow-list has exactly the frontend endpoints');
 select ok(not exists(select 1 from pg_proc p where p.pronamespace in ('public'::regnamespace,'private'::regnamespace)
  and p.prosecdef and not coalesce(p.proconfig @> array['search_path=""'],false)), 'Every definer has empty search_path');
 select is((select count(*) from pg_constraint where conname like '%_finito_b2' and not convalidated),8::bigint,'All eight finite-money checks remain NOT VALID for remote review');
@@ -480,7 +480,7 @@ set local role authenticated;
 select lives_ok($sql$insert into public.clientes(sucursal_id,vendedor_id,nombre,direccion,creado_por) values ('10000000-0000-0000-0000-000000000001','20000000-0000-0000-0001-000000000004','Admin authorized','Synthetic','20000000-0000-0000-0001-000000000001')$sql$, 'Scoped admin can create seller client in own branch');
 select lives_ok($sql$insert into public.gastos_extras(sucursal_id,vendedor_id,monto,motivo,creado_por) values ('10000000-0000-0000-0000-000000000001','20000000-0000-0000-0001-000000000004',100,'Admin authorized','20000000-0000-0000-0001-000000000001')$sql$, 'Scoped admin can register expense in own branch');
 reset role;
-select ok(has_function_privilege('authenticated','public.registrar_venta(uuid,text,jsonb,numeric,text,uuid)','EXECUTE'),'Frontend endpoint remains callable: registrar_venta(uuid,text,jsonb,numeric,text)');
+select ok(has_function_privilege('authenticated','public.registrar_venta(uuid,text,jsonb,numeric,text,uuid,text,text)','EXECUTE'),'Frontend endpoint remains callable: registrar_venta(uuid,text,jsonb,numeric,text)');
 select ok(has_function_privilege('authenticated','public.crear_despacho(uuid,uuid,uuid,uuid,jsonb,jsonb,uuid)','EXECUTE'),'Frontend endpoint remains callable: crear_despacho(uuid,uuid,uuid,uuid,jsonb,jsonb)');
 select ok(has_function_privilege('authenticated','public.corregir_devolucion(uuid,uuid,jsonb,jsonb,text,uuid)','EXECUTE'),'Frontend endpoint remains callable: corregir_devolucion(uuid,uuid,jsonb,jsonb,text,uuid)');
 create function public.b2_default_acl_probe() returns integer language sql as 'select 1';

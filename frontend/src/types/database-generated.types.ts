@@ -1795,10 +1795,20 @@ export type Database = {
           p_descuento?: number
           p_detalles: Json
           p_idempotency_key?: string
+          p_folio_documento?: string
           p_metodo_pago: string
           p_observaciones?: string
+          p_tipo_documento?: string
         }
         Returns: string
+      }
+      mis_bidones_vacios: {
+        Args: { p_fecha?: string }
+        Returns: {
+          cantidad: number
+          empaque_nombre: string
+          tipo_empaque_id: string
+        }[]
       }
       vendedores_sucursal: {
         Args: { p_sucursal_id: string }
