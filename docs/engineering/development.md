@@ -2,9 +2,7 @@
 
 ## Local work
 
-Use the commands in the [root README](../../README.md). Dependencies and executable frontend tests live in `frontend/`: use Node 22 (`frontend/.nvmrc`), `npm ci` with the lockfile, and copy `frontend/.env.example` to `.env` with development-only values.
-Only public values belong in `VITE_*` (`VITE_SUPABASE_URL` and the anon/publishable key); never a `service_role` key — the CI build fails when `dist/` references it.
-When `supabase/config.toml` exists in the repository, `supabase start` provides an isolated local Supabase stack for development; never copy real data or credentials into it. Until then, use a dedicated development project.
+Setup, environment variables and quality commands are in the [root README](../../README.md).
 Read [architecture](architecture.md), [frontend](frontend.md) or [database](database.md) for the area being changed.
 For demos or manual QA with synthetic data, the [local demo kit](../../scripts/demo/README.md) starts the local stack, seeds demo accounts and runs the app (Linux/macOS and Windows).
 
@@ -40,4 +38,4 @@ The global setup creates one login-capable synthetic account per role and branch
 
 For frontend changes, run lint/build and tests exercising the affected behavior. Vitest/Testing Library does not certify remote RPC, RLS or trigger behavior; use isolated integration evidence for those changes.
 For documentation/configuration, check syntax, references and dated claims. For changed scripts, verify the relevant real workflow without production fixtures. Repeat checks when new changes or unresolved failures justify it.
-Keep tasks and execution status in Beads: run `bd prime` to recover durable context and close work only when its acceptance criteria are met. When `.codegraph/` exists, use CodeGraph to locate and understand code before falling back to ordinary search tools. A screen or successful build does not establish a user story's acceptance; consult [implementation status](../status/user-stories.md).
+Keep tasks and execution status in Beads: run `bd prime` to recover durable context and close work only when its acceptance criteria are met. A screen or successful build does not establish a user story's acceptance; consult [implementation status](../status/user-stories.md).

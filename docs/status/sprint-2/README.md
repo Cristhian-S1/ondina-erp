@@ -72,7 +72,7 @@ Sources: `gh issue list --state all`, `bd list`, `bd ready`, `bd blocked`, the [
 
 - **Verification:** frontend checks run from `frontend/`: `npm run lint`, `npm run build`, `npm run test`. Database checks run on a local stack: `supabase db reset`, `supabase test db`.
 - **Database ownership:** admin writes go through `security definer` RPCs with `search_path = ''`, an explicit role/sucursal/`activo` check, a mandatory reason (`ondina.motivo`) and an idempotency key where retries can duplicate. Stock, compensation and audit stay in the database ([database](../../engineering/database.md)).
-- **Remote actions:** no `supabase db push`, function deploy, secret creation, push, PR or deploy without the human gates in [handoffs](../../orchestration/handoffs.md).
+- **Remote actions:** no `supabase db push`, function deploy, secret creation, push, PR or deploy without the human gates in [handoffs](../../orchestration/README.md#handoffs-review-and-escalation).
 
 ## Research basis
 

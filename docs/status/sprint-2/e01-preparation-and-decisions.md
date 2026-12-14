@@ -19,7 +19,7 @@ Make the fleet dispatchable and turn the open `question` items into recorded dec
 - HU-06: document fields exist in the SQL design only; no SII integration ([story status](../user-stories.md), HU-06 row).
 - HU-07: `ventas/api.ts` inserts `comprobante_url: null`, and no bucket exists. OND-w76.12 warns that the historical `storage.objects` policies are unsafe.
 - HU-16: `frontend/vercel.json` sends `Permissions-Policy: … geolocation=()`, which blocks the browser Geolocation API.
-- `docs/orchestration/profiles.local.json` predates the role assignment in [roles](../../orchestration/roles.md).
+- `docs/orchestration/profiles.local.json` predates the role assignment in [roles](../../orchestration/README.md#worker-roles-and-ownership).
 
 ## Options
 

@@ -14,14 +14,14 @@ Ondina uses React/Vite/TypeScript in `frontend/` and Supabase as its backend. St
 ## Workflow and tools
 
 - Use Beads for tasks, dependencies and durable project context. Run `bd prime` when recovering context and `bd stats` for a summary; close work only when its acceptance criteria are met.
-- When `.codegraph/` exists, use CodeGraph before locating or understanding code. Otherwise use ordinary tools without initializing an index.
+- When `graphify-out/graph.json` exists, use `graphify query "<question>"` for architecture and cross-module questions; use ordinary search for single lookups.
 - Select relevant skills from `.agents/skills/`; retain this shared source and its Claude symlinks. See `docs/skills.md`.
 - Use Mem0 only with the correct user/project scope and available client connection. Read `docs/agents/tools.md` when configuring tools.
 - For requested Orca supervision, read `docs/orchestration/README.md` and load the selected executable's guide. Models remain the user's choice.
 
 ## Invariants
 
-- Keep domain logic under `frontend/src/domains/<domain>/`; presentation uses services/hooks and the shared Supabase client. Use strict TypeScript and `import type` for type-only imports.
+- Keep domain logic under `frontend/src/domains/<domain>/`; pages and hooks go through services, which use the shared Supabase client. Use strict TypeScript and `import type` for type-only imports.
 - Database authorization must enforce identity, role and sucursal; navigation visibility does not replace RLS/grants.
 - Preserve database-owned stock movements, cancellation compensation and audit history. Never store application passwords or privileged client keys.
 - Do not run production `supabase db push` until schema/history reconciliation and isolated verification are complete. Read `docs/engineering/database.md` before database work.

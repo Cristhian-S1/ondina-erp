@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # From Conversation to Specification
 
-Synthesize agreed context; do not restart an interview that has already been resolved. Read the [tooling guide](../../../docs/agents/tools.md) and relevant domain decisions. Use CodeGraph when code evidence is missing.
+Synthesize agreed context; do not restart an interview that has already been resolved. Read the [tooling guide](../../../docs/agents/tools.md) and relevant domain decisions. Query the graphify graph or search the code when evidence is missing.
 
 ## Specification structure
 
