@@ -253,13 +253,30 @@ export async function crearGasto(
 // --- HU-07: comprobante privado del gasto ---
 const BUCKET_COMPROBANTES = 'comprobantes-gastos'
 
+export const TOPE_COMPROBANTES_DIA = 30
+const ERROR_SUBIDA_COMPROBANTE = 'No se pudo subir la foto del comprobante. Revisa tu conexión e inténtalo de nuevo.'
+
 export async function subirComprobanteGasto(ruta: string, foto: File): Promise<{ error: string | null }> {
   try {
     const { error } = await supabase.storage.from(BUCKET_COMPROBANTES).upload(ruta, foto, { contentType: 'image/jpeg', upsert: false })
-    return { error: error ? 'No se pudo subir la foto del comprobante. Revisa tu conexión e inténtalo de nuevo.' : null }
+    if (!error) return { error: null }
+    if (await alcanzoTopeComprobantes(ruta)) {
+      return { error: `Llegaste al máximo de ${TOPE_COMPROBANTES_DIA} fotos de comprobantes por hoy. Podrás registrar más gastos mañana; si es urgente, avisa a administración.` }
+    }
+    return { error: ERROR_SUBIDA_COMPROBANTE }
   } catch {
-    return { error: 'No se pudo subir la foto del comprobante. Revisa tu conexión e inténtalo de nuevo.' }
+    return { error: ERROR_SUBIDA_COMPROBANTE }
   }
+}
+
+// The database enforces the daily cap (Chile day); this only chooses the message after a rejected upload.
+async function alcanzoTopeComprobantes(ruta: string): Promise<boolean> {
+  const carpeta = ruta.slice(0, ruta.lastIndexOf('/'))
+  const { data, error } = await supabase.storage.from(BUCKET_COMPROBANTES)
+    .list(carpeta, { limit: 100, sortBy: { column: 'created_at', order: 'desc' } })
+  if (error || !data) return false
+  const hoy = jornadaGastos()
+  return data.filter((objeto) => objeto.created_at && fechaGastos.format(new Date(objeto.created_at)) === hoy).length >= TOPE_COMPROBANTES_DIA
 }
 
 export async function obtenerUrlComprobante(ruta: string): Promise<string> {
