@@ -43,9 +43,10 @@ it.each([true, false])('expense mutation success=%s invalidates pages and day to
   const { client, wrapper } = setup()
   const keys = [['ventas', 'gastos', 'hoy', 'user-1', 'lista', 9], ['ventas', 'gastos', 'hoy', 'user-1', 'total']]
   keys.forEach(key => client.setQueryData(key, 'cached'))
+  vi.mocked(api.subirComprobanteGasto).mockResolvedValue({ error: null })
   vi.mocked(api.crearGasto).mockResolvedValue({ error: success ? null : 'Error público' })
   const { result } = renderHook(() => useCrearGasto(), { wrapper })
-  await act(async () => { await result.current.mutateAsync({ tipo: 'otra', monto: 10, motivo: 'Prueba' }) })
+  await act(async () => { await result.current.mutateAsync({ tipo: 'otra', monto: 10, motivo: 'Prueba', foto: new File(['x'], 'f.jpg', { type: 'image/jpeg' }) }) })
   for (const key of keys) expect(client.getQueryState(key)?.isInvalidated).toBe(success)
 })
 

@@ -124,9 +124,9 @@ select throws_like($sql$insert into public.gastos_extras(id,sucursal_id,vendedor
   values ('71000000-0000-0000-0000-000000000002','10000000-0000-0000-0000-000000000001','20000000-0000-0000-0001-000000000004','otra',100,'x','20000000-0000-0000-0001-000000000004',
   '10000000-0000-0000-0000-000000000001/20000000-0000-0000-0001-000000000004/71000000-0000-0000-0000-000000000002.jpg')$sql$,
   '%no se ha subido%', 'An expense cannot reference a receipt that was not uploaded');
-select lives_ok($sql$insert into public.gastos_extras(sucursal_id,vendedor_id,tipo,monto,motivo,creado_por)
+select throws_like($sql$insert into public.gastos_extras(sucursal_id,vendedor_id,tipo,monto,motivo,creado_por)
   values ('10000000-0000-0000-0000-000000000001','20000000-0000-0000-0001-000000000004','otra',100,'Sin comprobante','20000000-0000-0000-0001-000000000004')$sql$,
-  'An expense without a receipt is still accepted');
+  '%foto del comprobante%', 'An expense without a receipt is rejected');
 reset role;
 
 select * from finish();

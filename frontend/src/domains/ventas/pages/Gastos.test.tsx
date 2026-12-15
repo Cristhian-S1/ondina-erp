@@ -12,8 +12,15 @@ vi.mock('@/domains/ventas/api', async (importOriginal) => {
     obtenerTotalGastosHoy: vi.fn().mockResolvedValue(0),
     obtenerGastosHoy: vi.fn(),
     crearGasto: vi.fn(),
+    subirComprobanteGasto: vi.fn().mockResolvedValue({ error: null }),
   }
 })
+vi.mock('@/domains/ventas/comprobante', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/domains/ventas/comprobante')>()),
+  prepararComprobante: vi.fn(async (archivo: File) => archivo),
+}))
+URL.createObjectURL = vi.fn(() => 'blob:foto')
+URL.revokeObjectURL = vi.fn()
 
 import * as api from '@/domains/ventas/api'
 
@@ -82,10 +89,17 @@ describe('HU-07 · Gastos — validación de formulario', () => {
     setNativeValue(motivoInput, 'Bencina')
 
     fireEvent.click(screen.getByRole('button', { name: /Registrar gasto/i }))
+    expect(await screen.findByText('Adjunta la foto de la boleta o vale para registrar el gasto.')).toBeInTheDocument()
+    expect(api.crearGasto).not.toHaveBeenCalled()
+
+    fireEvent.change(screen.getByLabelText('Foto del comprobante'), { target: { files: [new File(['x'], 'boleta.jpg', { type: 'image/jpeg' })] } })
+    await screen.findByAltText('Vista previa del comprobante')
+    fireEvent.click(screen.getByRole('button', { name: /Registrar gasto/i }))
 
     await waitFor(() => {
       expect(api.crearGasto).toHaveBeenCalledTimes(1)
     })
+    expect(api.subirComprobanteGasto).toHaveBeenCalledTimes(1)
 
     await waitFor(() => {
       expect(screen.getByText('Gasto registrado.')).toBeInTheDocument()

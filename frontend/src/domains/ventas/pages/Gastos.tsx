@@ -10,7 +10,7 @@ import { useCrearGasto } from '../hooks/useCrearGasto'
 import { crearGastoSchema, tipoGastoEnum } from '../schemas'
 import { Toast } from '../../../components/Toast'
 import { useToast } from '../../../components/toast-utils'
-import { btnPrimary, btnSecondary, cardCls } from '../../../lib/ui'
+import { btnPrimary, btnSecondary, cardCls, errorTextCls } from '../../../lib/ui'
 import { fmtFechaHora, formatMiles } from '../../../lib/format'
 import { mensajeErrorSupabase } from '../../../lib/errors'
 import { useEffect, useRef, useState } from 'react'
@@ -43,7 +43,8 @@ export default function Gastos() {
   const inputFoto = useRef<HTMLInputElement>(null)
   const [foto, setFoto] = useState<{ archivo: File; url: string } | null>(null)
   const [procesando, setProcesando] = useState(false)
-  const [ultimo, setUltimo] = useState<{ foto: File | null; texto: string } | null>(null)
+  const [faltaFoto, setFaltaFoto] = useState(false)
+  const [ultimo, setUltimo] = useState<{ foto: File; texto: string } | null>(null)
   const [verFoto, setVerFoto] = useState<string | null>(null)
 
   useEffect(() => () => { if (foto) URL.revokeObjectURL(foto.url) }, [foto])
@@ -54,6 +55,7 @@ export default function Gastos() {
     try {
       const preparada = await prepararComprobante(archivo)
       setFoto({ archivo: preparada, url: URL.createObjectURL(preparada) })
+      setFaltaFoto(false)
     } catch (err: unknown) {
       mostrar(err instanceof Error ? err.message : 'No se pudo procesar la foto.', 'error')
     } finally {
@@ -92,13 +94,19 @@ export default function Gastos() {
   })
 
   function onSubmit(values: GastoValidado) {
-    crear.mutate({ ...values, foto: foto?.archivo ?? null }, {
+    // Every expense needs its receipt photo; the database rejects one without it too.
+    if (!foto) {
+      setFaltaFoto(true)
+      return
+    }
+    const archivo = foto.archivo
+    crear.mutate({ ...values, foto: archivo }, {
       onSuccess: (res) => {
         if (res.error) {
           mostrar(res.error, 'error')
           return
         }
-        setUltimo({ foto: foto?.archivo ?? null, texto: textoGasto(values, fmtFechaHora(new Date().toISOString())) })
+        setUltimo({ foto: archivo, texto: textoGasto(values, fmtFechaHora(new Date().toISOString())) })
         setFoto(null)
         reset({ tipo: '', monto: undefined, motivo: '' })
         mostrar('Gasto registrado.', 'exito')
@@ -141,10 +149,12 @@ export default function Gastos() {
         </div>
 
         <div className="space-y-2">
-          <label htmlFor="foto-comprobante" className="block text-sm font-medium text-slate-700">Foto del comprobante (opcional)</label>
+          <label htmlFor="foto-comprobante" className="block text-sm font-medium text-slate-700">Foto del comprobante</label>
           <input id="foto-comprobante" ref={inputFoto} type="file" accept="image/*" capture="environment" disabled={procesando || crear.isPending}
+            aria-required="true" aria-invalid={faltaFoto} aria-describedby={faltaFoto ? 'foto-comprobante-error' : undefined}
             className="block w-full text-sm text-slate-700 file:mr-3 file:rounded-lg file:border-0 file:bg-brand-50 file:px-3 file:py-2 file:font-semibold file:text-brand-800"
             onChange={(event) => void elegirFoto(event.target.files?.[0])} />
+          {faltaFoto && <p id="foto-comprobante-error" role="alert" className={errorTextCls}>Adjunta la foto de la boleta o vale para registrar el gasto.</p>}
           {procesando && <p role="status" className="text-xs text-slate-600">Procesando foto...</p>}
           {foto && <div className="flex items-center gap-3">
             <img src={foto.url} alt="Vista previa del comprobante" className="h-20 w-20 rounded-lg border border-slate-200 object-cover" />
@@ -163,7 +173,7 @@ export default function Gastos() {
         <section className={`${cardCls} space-y-3 p-5`} aria-labelledby="compartir-gasto">
           <h2 id="compartir-gasto" className="text-base font-semibold text-slate-900">Gasto registrado</h2>
           <p className="text-sm text-slate-600">
-            {ultimo.foto ? 'Puedes enviar la foto a administración.' : 'Puedes enviar el resumen a administración.'} WhatsApp te pedirá elegir el chat y confirmar el envío; el respaldo oficial queda guardado en Ondina.
+            Puedes enviar la foto a administración. WhatsApp te pedirá elegir el chat y confirmar el envío; el respaldo oficial queda guardado en Ondina.
           </p>
           <div className="flex flex-wrap gap-3">
             <button type="button" className={btnPrimary} onClick={() => void compartir()}>Enviar por WhatsApp</button>
