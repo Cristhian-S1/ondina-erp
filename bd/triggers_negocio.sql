@@ -1,3 +1,7 @@
+-- HISTÓRICO: NO EJECUTAR. La fuente vigente del esquema es supabase/migrations/ (ver bd/README.md).
+-- Aplicar este archivo revierte el endurecimiento de seguridad (vistas, RLS por sucursal); el bloque siguiente lo detiene.
+do $$ begin raise exception 'bd/%: archivo histórico, no ejecutar; usa supabase/migrations/', 'triggers_negocio.sql'; end $$;
+
 -- ============================================================================
 -- Triggers de negocio — Ondina (esquema final)
 -- ============================================================================
