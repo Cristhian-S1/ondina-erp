@@ -16,7 +16,7 @@ export function useCrearGasto() {
       const id = crypto.randomUUID()
       const ruta = rutaComprobante(perfil.sucursal_id, perfil.id, id)
       const subida = await subirComprobanteGasto(ruta, input.foto)
-      // shortcut: a photo uploaded before a failed insert stays as an orphan object; add a cleanup job if it becomes common.
+      // A photo uploaded before a failed insert is removed by the nightly limpiar-comprobantes-huerfanos job.
       if (subida.error) return { error: subida.error }
       const payload: CrearGastoPayload = {
         id,
