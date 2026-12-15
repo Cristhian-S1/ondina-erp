@@ -20,7 +20,9 @@ import {
   obtenerMiComision,
   obtenerRankingVendedores,
   registrarVenta,
+  subirComprobanteGasto,
 } from '@/domains/ventas/api'
+import { rutaComprobante } from '@/domains/ventas/comprobante'
 import { cargaVendedor, createJourneyContext, stockProducto, type JourneyContext } from './support/context'
 
 const ID_CLIENTE_SEED_B = '50000000-0000-0000-0000-000000000002'
@@ -188,7 +190,13 @@ describe('Recorrido vendedor · HU-07 gasto del día', () => {
   it('registra el gasto y aparece en los gastos de hoy', async () => {
     const seller = await ctx.actAs('vendedor-a')
     const motivo = `Peaje B5 ${ctx.fixtures.runId}`
+    const id = crypto.randomUUID()
+    const ruta = rutaComprobante(ctx.fixtures.sucursales.A, seller.user.id, id)
+    const subida = await subirComprobanteGasto(ruta, new File([new Uint8Array([0xff, 0xd8, 0xff, 0xd9])], 'boleta.jpg', { type: 'image/jpeg' }))
+    expect(subida.error).toBeNull()
     const { error } = await crearGasto({
+      id,
+      comprobante_url: ruta,
       tipo: 'combustible',
       monto: 5000,
       motivo,
