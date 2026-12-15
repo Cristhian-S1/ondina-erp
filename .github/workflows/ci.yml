@@ -146,7 +146,9 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
 
       - name: Setup Vercel CLI
-        run: npm install -g vercel@63.1.2
+        run: |
+          npm ci --prefix "$GITHUB_WORKSPACE/.github/vercel-cli" --ignore-scripts --no-audit --no-fund
+          echo "$GITHUB_WORKSPACE/.github/vercel-cli/node_modules/.bin" >> "$GITHUB_PATH"
 
       - name: Deploy a Vercel (ambiente desarrollo / preview)
         id: deploy

@@ -35,7 +35,7 @@ npm run test
 | Path | Purpose |
 | --- | --- |
 | `frontend/` | React/Vite/TypeScript application, domain services and Vitest/Testing Library tests. |
-| `bd/` | SQL design, business objects and diagrams. |
+| `bd/` | Historical SQL design and diagrams; never run it (see `bd/README.md`). |
 | `supabase/migrations/` | Versioned migrations; reconcile them with remote schema/history before deployment. |
 | `.github/workflows/` | Declared CI and Vercel deployment workflows; the development deploy runs only after the CI checks pass. |
 | `docs/` | [Task-based documentation index](docs/README.md). |

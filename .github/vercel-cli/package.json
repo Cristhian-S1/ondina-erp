@@ -1,0 +1,8 @@
+{
+  "name": "ondina-vercel-cli",
+  "private": true,
+  "description": "Pins the Vercel CLI and its whole dependency tree for the deploy jobs (security audit #13).",
+  "dependencies": {
+    "vercel": "63.1.2"
+  }
+}

@@ -1,3 +1,7 @@
+-- HISTÓRICO: NO EJECUTAR. La fuente vigente del esquema es supabase/migrations/ (ver bd/README.md).
+-- Aplicar este archivo revierte el endurecimiento de seguridad (vistas, RLS por sucursal); el bloque siguiente lo detiene.
+do $$ begin raise exception 'bd/%: archivo histórico, no ejecutar; usa supabase/migrations/', 'drop_todo.sql'; end $$;
+
 -- Limpia todas las tablas de Ondina (con CASCADE por las claves foráneas).
 -- NO borra auth.users: tus usuarios y contraseñas se mantienen.
 -- Ejecutar en Supabase: SQL Editor → New query → Run
