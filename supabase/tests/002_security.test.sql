@@ -2,6 +2,8 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 select no_plan();
+-- This file checks RLS on expense rows; the receipt-photo rule has its own coverage in 006.
+alter table public.gastos_extras disable trigger gastos_comprobante_obligatorio_b7;
 -- Nonempty fixtures in two branches and a second seller in branch A.
 insert into auth.users(id,aud,role,email) values ('20000000-0000-0000-0001-000000000014','authenticated','authenticated','peer@example.invalid');
 insert into public.perfiles(id,sucursal_id,nombres,apellidos,rol)
