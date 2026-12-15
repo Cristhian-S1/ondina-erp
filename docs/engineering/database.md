@@ -185,3 +185,9 @@ and the remote gates are in [reconciliation](../../supabase/reconciliation.md#b6
 - **RB-6, non-concurrent index creation.** The B1, B3 and B4 indexes use plain `CREATE INDEX`, which blocks writes
   while it builds. Acceptable at the measured remote volume (38 sales and 16 dispatches on 2026-10-13). Larger volumes
   need `CREATE INDEX CONCURRENTLY` outside a transaction, run as separate statements.
+
+## Scheduled jobs
+
+Migration `20261216120000_retencion_y_limites.sql` schedules two `pg_cron` jobs: `retencion-ubicaciones-vendedores` deletes GPS pings older than 90 days, and `limpiar-comprobantes-huerfanos` calls the Edge Function of the same name, which removes receipt photos that no expense points at after 24 hours. Storage objects cannot be deleted with SQL, which is why the second job goes through the function.
+
+Each project needs, once and outside migrations: the function deployed (`supabase functions deploy limpiar-comprobantes-huerfanos`), a random `CRON_SECRET` function secret, and two Vault secrets read by the job, `project_url` (`https://<ref>.supabase.co`) and `cron_secret` (the same value as `CRON_SECRET`). Without them the nightly call fails and nothing is deleted. Check results in `net._http_response`.

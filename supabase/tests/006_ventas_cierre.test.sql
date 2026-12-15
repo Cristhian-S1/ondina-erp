@@ -129,5 +129,25 @@ select throws_like($sql$insert into public.gastos_extras(sucursal_id,vendedor_id
   '%foto del comprobante%', 'An expense without a receipt is rejected');
 reset role;
 
+-- Audit follow-ups: daily receipt cap (#20) and orphan listing (#21) ----------
+reset role;
+insert into storage.objects(bucket_id, name)
+  select 'comprobantes-gastos', format('10000000-0000-0000-0000-000000000001/20000000-0000-0000-0001-000000000004/%s.jpg', gen_random_uuid())
+  from generate_series(1, 30);
+select pg_temp.como((select seller_a from ids));
+set local role authenticated;
+select throws_ok($sql$insert into storage.objects(bucket_id, name) values ('comprobantes-gastos',
+  '10000000-0000-0000-0000-000000000001/20000000-0000-0000-0001-000000000004/71000000-0000-0000-0000-000000000031.jpg')$sql$,
+  '42501', null, 'A seller cannot upload more than 30 receipts in one day');
+reset role;
+insert into storage.objects(bucket_id, name, created_at) values ('comprobantes-gastos',
+  '10000000-0000-0000-0000-000000000001/20000000-0000-0000-0001-000000000004/72000000-0000-0000-0000-000000000001.jpg', now() - interval '2 days');
+select ok(exists(select 1 from public.comprobantes_huerfanos(24) where name like '%72000000-0000-0000-0000-000000000001.jpg'),
+  'An old receipt with no expense is listed as an orphan');
+select ok(not exists(select 1 from public.comprobantes_huerfanos(24) h join public.gastos_extras g on g.comprobante_url = h.name),
+  'A receipt linked to an expense is never listed as an orphan');
+select ok(not has_function_privilege('authenticated', 'public.comprobantes_huerfanos(integer)', 'EXECUTE'), 'Only the service role lists orphans');
+select ok(exists(select 1 from cron.job where jobname = 'retencion-ubicaciones-vendedores'), 'GPS retention job is scheduled');
+
 select * from finish();
 rollback;
