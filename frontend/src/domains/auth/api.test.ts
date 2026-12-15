@@ -2,7 +2,7 @@ import { beforeEach, expect, it, vi } from 'vitest'
 import { actualizarPassword, solicitarRecuperacion } from './api'
 import { restablecerSchema, solicitudSchema } from './schemas'
 
-const auth = vi.hoisted(() => ({ resetPasswordForEmail: vi.fn(), updateUser: vi.fn() }))
+const auth = vi.hoisted(() => ({ resetPasswordForEmail: vi.fn(), updateUser: vi.fn(), signOut: vi.fn() }))
 vi.mock('../../lib/supabase', () => ({ supabase: { auth } }))
 beforeEach(() => vi.resetAllMocks())
 
@@ -18,10 +18,12 @@ it('does not expose backend recovery errors or account existence', async () => {
   await expect(solicitarRecuperacion('persona@example.invalid', 'https://app.example/restablecer'))
     .rejects.toThrow('No fue posible enviar el enlace. Espera un minuto e intenta nuevamente.')
 })
-it('updates only the password', async () => {
+it('updates the password and revokes the other sessions', async () => {
   auth.updateUser.mockResolvedValue({ error: null })
+  auth.signOut.mockResolvedValue({ error: null })
   await actualizarPassword('NuevaClave2026')
   expect(auth.updateUser).toHaveBeenCalledWith({ password: 'NuevaClave2026' })
+  expect(auth.signOut).toHaveBeenCalledWith({ scope: 'others' })
 })
 it.each(['session_not_found', 'session_expired', 'refresh_token_not_found', 'otp_expired', 'bad_jwt'])(
   'maps invalid recovery session %s into an actionable Spanish message', async (code) => {

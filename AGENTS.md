@@ -24,7 +24,7 @@ Ondina uses React/Vite/TypeScript in `frontend/` and Supabase as its backend. St
 - Keep domain logic under `frontend/src/domains/<domain>/`; pages and hooks go through services, which use the shared Supabase client. Use strict TypeScript and `import type` for type-only imports.
 - Database authorization must enforce identity, role and sucursal; navigation visibility does not replace RLS/grants.
 - Preserve database-owned stock movements, cancellation compensation and audit history. Never store application passwords or privileged client keys.
-- Do not run production `supabase db push` until schema/history reconciliation and isolated verification are complete. Read `docs/engineering/database.md` before database work.
+- Production has every migration in `supabase/migrations/` applied; judge its current policies from the full chain, not from the baseline snapshot alone. Run production `supabase db push` only with explicit user approval, after the same migration passes on ondina-dev, a production backup and a dry run. `bd/` is historical and must never be run. Read `docs/engineering/database.md` before database work.
 
 ## Verification and delivery
 

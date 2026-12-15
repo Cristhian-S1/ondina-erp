@@ -7,7 +7,11 @@ export async function solicitarRecuperacion(email: string, redirectTo: string): 
 
 export async function actualizarPassword(password: string): Promise<void> {
   const { error } = await supabase.auth.updateUser({ password })
-  if (!error) return
+  if (!error) {
+    // Revoke the account's other sessions so a stolen one dies with the old password; the password is already changed, so a failure here is not reported as one.
+    await supabase.auth.signOut({ scope: 'others' }).catch(() => undefined)
+    return
+  }
   if (['session_not_found', 'session_expired', 'refresh_token_not_found', 'otp_expired', 'bad_jwt'].includes(error.code ?? '')) {
     throw new Error('El enlace expiró, ya fue utilizado o no es válido. Solicita otro enlace.')
   }

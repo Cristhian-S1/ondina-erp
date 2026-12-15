@@ -1,3 +1,7 @@
+-- HISTÓRICO: NO EJECUTAR. La fuente vigente del esquema es supabase/migrations/ (ver bd/README.md).
+-- Aplicar este archivo revierte el endurecimiento de seguridad (vistas, RLS por sucursal); el bloque siguiente lo detiene.
+do $$ begin raise exception 'bd/%: archivo histórico, no ejecutar; usa supabase/migrations/', 'ondina_schema_supabase.sql'; end $$;
+
 -- Ondina - esquema relacional final para Supabase
 -- Esquema definitivo: tablas, relaciones, restricciones y reglas esenciales.
 -- No incluye vistas, datos semilla, configuración de Storage ni funciones de reportes;
