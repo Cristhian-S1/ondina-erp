@@ -15,6 +15,7 @@ vi.mock('@/domains/administracion/api', () => ({
   obtenerReporte: vi.fn(),
   obtenerVendedores: vi.fn(),
   obtenerSeguimientoClientes: vi.fn(),
+  HISTORIAL_PAGINA: 50,
   obtenerHistorialCliente: vi.fn(),
   configurarDiasInactividad: vi.fn(),
   guardarProducto: vi.fn(),
@@ -94,6 +95,6 @@ it('alerts inactive customers and opens a customer history', async () => {
   expect(screen.queryByLabelText('Días sin compra para alertar')).not.toBeInTheDocument()
   fireEvent.click(screen.getByText('Almacén Sol'))
   expect(await screen.findByText(/2 × Bidón 20 L/)).toBeInTheDocument()
-  expect(api.obtenerHistorialCliente).toHaveBeenCalledWith('c1')
+  expect(api.obtenerHistorialCliente).toHaveBeenCalledWith('c1', 0)
   expect(api.obtenerSeguimientoClientes).toHaveBeenCalledWith(undefined)
 })

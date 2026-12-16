@@ -6,9 +6,10 @@ import SucursalSelector from '../../../components/SucursalSelector'
 import { obtenerProductos } from '../../../lib/catalog'
 import { fmtFecha, formatCantidad, formatMiles } from '../../../lib/format'
 import { inicioPeriodo, useJornadaSantiago } from '../../../lib/jornada'
-import { cardCls, inputCls, labelCls } from '../../../lib/ui'
+import { btnSecondary, cardCls, inputCls, labelCls } from '../../../lib/ui'
 import type { Agrupacion, TotalesReporte } from '../api'
 import { useReporte, useVendedores } from '../hooks/useAdministracion'
+import { descargarCsv, reporteACsv } from '../exportar'
 
 const AGRUPACIONES: { valor: Agrupacion; etiqueta: string }[] = [
   { valor: 'dia', etiqueta: 'Diario' },
@@ -69,9 +70,19 @@ export default function Reportes() {
       <div>
         <h1 className="text-2xl font-bold text-slate-900">Reportes de ventas</h1>
         <p className="mt-1 text-sm text-slate-600">Montos netos de descuentos, sin ventas anuladas. El rango que incluye hoy se actualiza cada minuto.</p>
+        <p className="mt-1 hidden text-sm text-slate-600 print:block">Del {fmtFecha(desde)} al {fmtFecha(hasta)}</p>
+        {r && rangoValido && (
+          <div className="mt-3 flex flex-wrap gap-2 print:hidden">
+            <button type="button" className={btnSecondary}
+              onClick={() => descargarCsv(`reporte-ventas-${desde}-a-${hasta}.csv`, reporteACsv(r, (p) => etiquetaPeriodo(p, agrupacion)))}>
+              Descargar Excel (CSV)
+            </button>
+            <button type="button" className={btnSecondary} onClick={() => window.print()}>Imprimir o guardar PDF</button>
+          </div>
+        )}
       </div>
 
-      <div className={`${cardCls} grid gap-4 p-4 sm:grid-cols-2 lg:grid-cols-3`}>
+      <div className={`${cardCls} grid gap-4 p-4 sm:grid-cols-2 lg:grid-cols-3 print:hidden`}>
         <label className={labelCls}>Desde
           <input type="date" className={inputCls} value={desde} max={hoy} onChange={(e) => setDesde(e.target.value)} />
         </label>

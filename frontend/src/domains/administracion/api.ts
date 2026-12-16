@@ -88,14 +88,16 @@ export interface VentaHistorial {
   venta_detalles: { cantidad: number; subtotal: number; producto: { nombre: string } | null }[]
 }
 
-// shortcut: last 200 sales only; add paging if a customer outgrows it.
-export async function obtenerHistorialCliente(clienteId: string): Promise<VentaHistorial[]> {
+export const HISTORIAL_PAGINA = 50
+
+export async function obtenerHistorialCliente(clienteId: string, pagina: number): Promise<VentaHistorial[]> {
   const { data, error } = await supabase
     .from('ventas')
     .select('id, creado_en, total, descuento, metodo_pago, anulado, vendedor:perfiles!ventas_vendedor_id_sucursal_id_fkey(nombres, apellidos), venta_detalles(cantidad, subtotal, producto:productos(nombre))')
     .eq('cliente_id', clienteId)
     .order('creado_en', { ascending: false })
-    .limit(200)
+    .order('id')
+    .range(pagina * HISTORIAL_PAGINA, (pagina + 1) * HISTORIAL_PAGINA - 1)
     .returns<VentaHistorial[]>()
   if (error) fallar(error)
   return data ?? []
