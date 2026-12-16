@@ -32,9 +32,10 @@ interface Props {
   despachoExpandido: string | null
   setDespachoExpandido: (valor: string | null) => void
   onDevolucion: () => void
+  onAnular?: (despacho: PaginaDespachos['despachos'][number]) => void
 }
 
-export default function HistorialDespachos({ pagina, productos, tiposEmpaque, despachoExpandido, setDespachoExpandido, onDevolucion }: Props) {
+export default function HistorialDespachos({ pagina, productos, tiposEmpaque, despachoExpandido, setDespachoExpandido, onDevolucion, onAnular }: Props) {
   const { despachos: despachosFiltrados = [], despachoDetalles = [], despachoEnvases = [], desvProducto = [], desvEnvase = [] } = pagina ?? {}
   const detallesDeDespacho = (despachoId: string) =>
     despachoDetalles.filter((d) => d.despacho_id === despachoId)
@@ -95,6 +96,9 @@ export default function HistorialDespachos({ pagina, productos, tiposEmpaque, de
                     <span className="rounded-full bg-brand-600 px-2.5 py-1 text-xs font-semibold text-white">
                       {formatMiles(d.totalUnidades)} unid.
                     </span>
+                    {d.anulado && (
+                      <span className="rounded-full bg-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-700">Anulado</span>
+                    )}
                     {llegada && (
                       <span className="rounded-full bg-emerald-700 px-2.5 py-1 text-xs font-semibold text-white">
                         Llegada {fmtHora(llegada)}
@@ -113,7 +117,8 @@ export default function HistorialDespachos({ pagina, productos, tiposEmpaque, de
 
                 {expandido && (
                   <DetalleDespacho d={d} detalles={detalles} envases={envasesDeDespacho(d.id)}
-                    devs={devs} llegada={llegada} productos={productos} tiposEmpaque={tiposEmpaque} onDevolucion={onDevolucion} />
+                    devs={devs} llegada={llegada} productos={productos} tiposEmpaque={tiposEmpaque} onDevolucion={onDevolucion}
+                    onAnular={onAnular ? () => onAnular(d) : undefined} />
                 )}
               </li>
             )

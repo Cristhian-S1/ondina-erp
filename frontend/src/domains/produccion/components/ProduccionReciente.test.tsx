@@ -2,14 +2,29 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { renderWithProviders as render } from '../../../test/render'
 import ProduccionReciente from './ProduccionReciente'
-import { obtenerHistorialProduccion } from '../api'
+import { anularProduccion, obtenerHistorialProduccion } from '../api'
 
-vi.mock('../api', () => ({ TAMANO_PRODUCCION: 10, obtenerPaginaHistorial: vi.fn(async (filtros: Parameters<typeof obtenerHistorialProduccion>[0]) => { const filas = await obtenerHistorialProduccion(filtros); return { filas, total: filas.length } }), obtenerHistorialProduccion: vi.fn() }))
+vi.mock('../api', () => ({ TAMANO_PRODUCCION: 10, obtenerPaginaHistorial: vi.fn(async (filtros: Parameters<typeof obtenerHistorialProduccion>[0]) => { const filas = await obtenerHistorialProduccion(filtros); return { filas, total: filas.length } }), obtenerHistorialProduccion: vi.fn(), anularProduccion: vi.fn() }))
 const productos = [{ id: 'p1', nombre: 'Hielo 5kg', activo: true }, { id: 'p2', nombre: 'Agua 20L', activo: true }] as never
 const recientes = [{ id: 'r1', producto_id: 'p1', cantidad: 10, creado_en: '2026-10-13T15:00:00Z', observaciones: null }] as never
 beforeEach(() => vi.clearAllMocks())
 
 describe('F3 · ProduccionReciente', () => {
+  it('solo administración ve Anular y debe indicar un motivo', async () => {
+    const { unmount } = render(<ProduccionReciente perfilId="u" sucursalId="s" productos={productos} recientes={recientes} />)
+    expect(screen.queryByRole('button', { name: /Anular producción/ })).not.toBeInTheDocument()
+    unmount()
+    vi.mocked(anularProduccion).mockResolvedValue()
+    render(<ProduccionReciente perfilId="u" sucursalId="s" productos={productos} recientes={recientes} esAdmin />)
+    fireEvent.click(screen.getByRole('button', { name: /Anular producción de Hielo 5kg/ }))
+    const confirmar = screen.getByRole('button', { name: 'Confirmar anulación' })
+    expect(confirmar).toBeDisabled()
+    fireEvent.change(screen.getByLabelText('Motivo de la anulación'), { target: { value: 'Registrada dos veces' } })
+    fireEvent.click(confirmar)
+    await waitFor(() => expect(anularProduccion).toHaveBeenCalledWith('r1', 'Registrada dos veces'))
+  })
+
+
   it('sin filtros muestra la lista reciente sin consultar el historial', () => {
     render(<ProduccionReciente perfilId="u" sucursalId="s" productos={productos} recientes={recientes} />)
     expect(screen.getByText('Hielo 5kg', { selector: 'td' })).toBeInTheDocument()

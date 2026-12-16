@@ -16,6 +16,10 @@ import Paginacion from '../../../components/Paginacion'
 import { usePaginaBodega } from '../hooks/usePaginaBodega'
 import { filtrosHistorial } from '../hooks/filtrosHistorial'
 import { useJornadaSantiago } from '../../../lib/jornada'
+import DialogoAnulacion from '../../../components/DialogoAnulacion'
+import { formatMiles } from '../../../lib/format'
+import { anularDespacho } from '../api'
+import type { PaginaDespachos } from '../components/despachos.types'
 
 export default function Despachos() {
   return <AmbitoBodega>{(sucursalId, setOcupado) => <DespachosSucursal sucursalId={sucursalId} setOcupado={setOcupado} />}</AmbitoBodega>
@@ -38,6 +42,21 @@ function DespachosSucursal({ sucursalId, setOcupado }: { sucursalId: string; set
     isError: recursos.isError || historial.isError, data: recursos.data && historial.data }
   const load = () => historial.actualizar()
   const { toast, mostrar, cerrar } = useToast()
+  const [anulando, setAnulando] = useState<PaginaDespachos['despachos'][number] | null>(null)
+  const [anulacion, setAnulacion] = useState<{ pendiente: boolean; error: string | null }>({ pendiente: false, error: null })
+  async function confirmarAnulacion(motivo: string) {
+    if (!anulando) return
+    setAnulacion({ pendiente: true, error: null })
+    try {
+      await anularDespacho(anulando.id, motivo)
+      setAnulando(null)
+      setAnulacion({ pendiente: false, error: null })
+      mostrar('Despacho anulado.')
+      await load()
+    } catch (e) {
+      setAnulacion({ pendiente: false, error: e instanceof Error ? e.message : 'No se pudo anular el despacho.' })
+    }
+  }
 
   const errorCompleto = datos.isError && !datos.data
   const vistaBloqueada = errorCompleto || datos.isPending
@@ -75,13 +94,17 @@ function DespachosSucursal({ sucursalId, setOcupado }: { sucursalId: string; set
               setVendedorFiltro={setVendedorFiltro} setDespachoExpandido={setDespachoExpandido} />
             <HistorialDespachos pagina={historial.data} productos={productos} tiposEmpaque={tiposEmpaque}
               despachoExpandido={despachoExpandido} setDespachoExpandido={setDespachoExpandido}
-              onDevolucion={() => navigate('/devoluciones')} />
+              onDevolucion={() => navigate('/devoluciones')}
+              onAnular={perfil?.rol === 'administrador' ? (d) => { setAnulacion({ pendiente: false, error: null }); setAnulando(d) } : undefined} />
             <Paginacion pagina={historial.pagina} total={historial.data?.total ?? 0}
               onCambiar={historial.setPagina} cargando={historial.isFetching || enviando} etiqueta="Paginación de despachos" />
           </section>
           <DevolucionesHistorialDespachos pagina={historial.data} productos={productos} tiposEmpaque={tiposEmpaque} />
         </div>
       </>}
+      <DialogoAnulacion abierto={!!anulando} titulo="Anular despacho" pendiente={anulacion.pendiente} error={anulacion.error}
+        onCerrar={() => setAnulando(null)} onConfirmar={(motivo) => void confirmarAnulacion(motivo)}
+        impacto={anulando && <p>Vuelven a bodega las {formatMiles(anulando.totalUnidades)} unidades despachadas a {anulando.vendedorNombre}, menos lo ya devuelto, y se descuentan de su carga. Solo se puede anular un despacho del día que el vendedor aún no haya vendido.</p>} />
       <ModalNuevoDespacho open={modalOpen && !vistaBloqueada} sucursalId={sucursalId} recursos={recursos.data}
         errorLectura={datos.isError} onClose={() => setModalOpen(false)} onActualizar={load}
         setOcupado={valor => { setEnviando(valor); setOcupado(valor) }}
