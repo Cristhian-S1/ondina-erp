@@ -64,7 +64,7 @@ export default function ProduccionReciente({ perfilId, sucursalId, productos, re
         onCambiar={filtrando ? setPagina : paginacion?.setPagina ?? (() => {})}
         cargando={filtrando ? consulta.isFetching : paginacion?.isFetching} etiqueta="Paginación de producción reciente" />}
     </section>
-    <DialogoAnulacion abierto={!!anulando} titulo="Anular producción" pendiente={anular.isPending} error={anular.error?.message ?? null}
+    <DialogoAnulacion key={anulando?.id ?? "cerrado"} abierto={!!anulando} titulo="Anular producción" pendiente={anular.isPending} error={anular.error?.message ?? null}
       onCerrar={() => setAnulando(null)} onConfirmar={(motivo) => anular.mutate(motivo)}
       impacto={anulando && <p>Salen de bodega {formatMiles(anulando.cantidad)} unidades de {nombre(anulando.producto_id)} y vuelven los envases usados. Solo se puede anular la producción del día que aún no se haya despachado.</p>} />
   </div>

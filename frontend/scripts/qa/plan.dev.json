@@ -1,0 +1,17 @@
+[
+  { "email": "admin.global@ondina-dev.test",
+    "rutas": ["/reportes", "/seguimiento-clientes", "/usuarios", "/administracion", "/auditoria", "/ubicaciones", "/despachos", "/devoluciones", "/stock", "/produccion/historial", "/produccion/indicadores", "/ventas/dia"],
+    "sinMonkey": ["/usuarios", "/administracion", "/seguimiento-clientes", "/despachos", "/devoluciones", "/ventas/dia"] },
+  { "email": "admin.a@ondina-dev.test",
+    "rutas": ["/reportes", "/seguimiento-clientes", "/usuarios", "/administracion", "/ventas/dia"],
+    "sinMonkey": ["/usuarios", "/ventas/dia"] },
+  { "email": "vendedor.b@ondina-dev.test",
+    "rutas": ["/ventas", "/ventas/registrar", "/clientes", "/gastos", "/carga", "/mi-comision", "/ranking-vendedores"],
+    "denegadas": ["/usuarios", "/reportes", "/despachos"] },
+  { "email": "bodega.a@ondina-dev.test",
+    "rutas": ["/despachos", "/devoluciones", "/stock"],
+    "denegadas": ["/usuarios", "/ventas/registrar"] },
+  { "email": "produccion.a@ondina-dev.test",
+    "rutas": ["/produccion/registrar", "/produccion/envases", "/produccion/historial", "/produccion/indicadores", "/produccion/incidencias"],
+    "denegadas": ["/usuarios", "/despachos"] }
+]
