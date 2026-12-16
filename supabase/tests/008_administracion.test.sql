@@ -61,6 +61,10 @@ select is((select activo from public.productos where id = (select producto from 
 select throws_ok($sql$select public.guardar_producto(null,'Bidón prueba 8L','agua',null,1500,true)$sql$, '22023', null, 'Duplicate product names are rejected');
 select throws_ok($sql$select public.guardar_producto(null,'X','agua',null,1500,true)$sql$, '22023', null, 'A too-short name is rejected');
 select throws_ok($sql$select public.guardar_producto('40000000-0000-0000-0000-000000000001','Agua','hielo',null,1000,true)$sql$, 'P0001', null, 'The type of a product with sales is historical');
+-- #139: wholesale and apartment prices are optional per product.
+select lives_ok($sql$select public.guardar_producto((select producto from t),'Bidón prueba 8L','agua',null,1500,true,1000,2000)$sql$, 'Global admin sets wholesale and apartment prices');
+select is((select array[precio_mayor, precio_departamento] from public.productos where id = (select producto from t)), array[1000,2000]::numeric[], 'Both list prices are stored');
+select throws_ok($sql$select public.guardar_producto((select producto from t),'Bidón prueba 8L','agua',null,1500,true,-1,null)$sql$, '22023', null, 'A negative wholesale price is rejected');
 
 select throws_ok($sql$select public.nueva_regla_comision('agua',null,null)$sql$, '22023', null, 'A rule needs a percentage or a fixed amount');
 select throws_ok($sql$select public.nueva_regla_comision('agua',150,null)$sql$, '22023', null, 'A percentage over 100 is rejected');

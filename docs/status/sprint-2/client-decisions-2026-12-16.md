@@ -35,7 +35,7 @@ The Ondina administrator for the Arica branch answered the development questionn
 
 ## Price list received
 
-The catalog stores one price per product; the list has up to three (wholesale, unit, apartment delivery). Modelling this is #139.
+Implemented in #139: each product has a unit price (`precio_base`) and optional wholesale (`precio_mayor`) and apartment (`precio_departamento`) prices. The sale form uses the wholesale price for `mayorista` customers and the apartment price for the new `departamento` customer type; an empty list price falls back to the unit price. Price changes are audited with the catalog. The prices below still have to be entered in Administración → Catálogo. Sellers can still edit the line price until #150.
 
 | Product | Wholesale | Unit | Other |
 | --- | --- | --- | --- |

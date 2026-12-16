@@ -32,6 +32,9 @@ export interface Producto {
   tipo: TipoProducto
   tipo_empaque_id: string | null
   precio_base: number
+  // #139: optional list prices; null means the unit price applies.
+  precio_mayor?: number | null
+  precio_departamento?: number | null
   activo: boolean
   creado_en: string
 }
