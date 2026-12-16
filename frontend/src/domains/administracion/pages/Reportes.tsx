@@ -29,7 +29,7 @@ function Fila({ titulo, detalle, fila, extra }: { titulo: string; detalle?: stri
     <li className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
       <div>
         <p className="font-medium text-slate-900">{titulo}</p>
-        <p className="text-xs text-slate-600">{formatCantidad(fila.ventas)} ventas · {formatCantidad(fila.unidades)} unidades{detalle ? ` · ${detalle}` : ''}</p>
+        <p className="text-xs text-slate-600">{formatCantidad(fila.ventas)} {fila.ventas === 1 ? 'venta' : 'ventas'} · {formatCantidad(fila.unidades)} {fila.unidades === 1 ? 'unidad' : 'unidades'}{detalle ? ` · ${detalle}` : ''}</p>
       </div>
       <div className="text-right">
         <p className="font-semibold text-slate-900">${formatMiles(fila.total)}</p>
