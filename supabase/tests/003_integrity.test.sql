@@ -60,7 +60,10 @@ select is((select total from ventas),500::numeric,'BD-09 discount header recalcu
 select is((select sum(base_comision) from v_comision_vendedor),500::numeric,'D-COM-1 commission uses net base');
 select throws_ok($q$update reglas_comision set porcentaje=25 where tipo_producto='agua' and vigente_hasta is null$q$,'P0001',null,'Historical rate edits rejected');
 select set_config('request.jwt.claim.sub','20000000-0000-0000-0001-000000000004',true);
+-- Historical discount fixture (predates #140, which limits new discounts to administration).
+alter table ventas disable trigger venta_descuento_admin;
 insert into ventas(id,sucursal_id,vendedor_id,cliente_id,metodo_pago,total,descuento,creado_por,creado_en) values('64000000-0000-0000-0000-000000000003','10000000-0000-0000-0000-000000000001','20000000-0000-0000-0001-000000000004','50000000-0000-0000-0000-000000000001','efectivo',0,300,'20000000-0000-0000-0001-000000000004','2026-07-01 01:00Z');
+alter table ventas enable trigger venta_descuento_admin;
 insert into venta_detalles(venta_id,producto_id,cantidad,precio_unitario) values('64000000-0000-0000-0000-000000000003','40000000-0000-0000-0000-000000000001',1,1000),('64000000-0000-0000-0000-000000000003','40000000-0000-0000-0000-000000000004',1,500);
 set local timezone='UTC';
 select is((select base_comision from v_comision_vendedor where jornada='2026-06-30' and tipo='agua'),800::numeric,'Prorated net base water: 1000 minus 200');

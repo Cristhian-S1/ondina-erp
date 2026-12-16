@@ -49,14 +49,14 @@ select results_eq($sql$select accion, motivo, usuario_id from public.auditoria w
   $sql$values ('ANULACION'::text, 'Venta registrada dos veces'::text, '20000000-0000-0000-0001-000000000001'::uuid)$sql$,
   'The audit keeps actor, reason and the before/after rows');
 
--- A sale from a previous day cannot be cancelled.
+-- #61: a sale from a previous day can be cancelled (units go to bodega; see 012).
 set local session_replication_role = replica;
 update public.ventas set anulado = false, creado_en = now() - interval '2 days' where id = (select venta from t);
 set local session_replication_role = origin;
 select pg_temp.como((select admin_a from t));
 set local role authenticated;
-select throws_like($sql$select public.anular_venta((select venta from t), 'Venta registrada dos veces')$sql$,
-  '%ventas del día%', 'Only sales of the current day can be cancelled');
+select lives_ok($sql$select public.anular_venta((select venta from t), 'Venta registrada dos veces')$sql$,
+  'A sale from a previous day can be cancelled');
 reset role;
 
 -- Expenses.

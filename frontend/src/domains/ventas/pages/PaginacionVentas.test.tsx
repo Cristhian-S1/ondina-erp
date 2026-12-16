@@ -25,10 +25,10 @@ it('paginates the cartera and exposes the exact total', async () => {
 it('paginates expenses without changing the complete daily total', async () => {
   renderWithProviders(<Gastos />)
   await screen.findByText('Gasto visible')
-  expect(screen.getByText('Total: $ 9.999')).toBeInTheDocument()
+  expect(screen.getByText('Total aprobado: $ 9.999')).toBeInTheDocument()
   fireEvent.click(screen.getByRole('button', { name: 'Página siguiente' }))
   await waitFor(() => expect(api.obtenerPaginaGastos).toHaveBeenLastCalledWith(expect.anything(), '2026-10-14', 2))
-  expect(screen.getByText('Total: $ 9.999')).toBeInTheDocument()
+  expect(screen.getByText('Total aprobado: $ 9.999')).toBeInTheDocument()
 })
 
 it('shows empty expenses without pagination buttons and a separately valid zero total', async () => {
@@ -36,7 +36,7 @@ it('shows empty expenses without pagination buttons and a separately valid zero 
   vi.mocked(api.obtenerTotalGastosHoy).mockResolvedValue(0)
   renderWithProviders(<Gastos />)
   await screen.findByText('No has registrado gastos hoy.')
-  expect(screen.getByText('Total: $ 0')).toBeInTheDocument()
+  expect(screen.getByText('Total aprobado: $ 0')).toBeInTheDocument()
   expect(screen.queryByRole('button', { name: 'Página anterior' })).not.toBeInTheDocument()
   expect(screen.queryByRole('button', { name: 'Página siguiente' })).not.toBeInTheDocument()
 })

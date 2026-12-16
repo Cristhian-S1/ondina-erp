@@ -623,11 +623,15 @@ export type Database = {
           comprobante_url: string | null
           creado_en: string
           creado_por: string
+          estado: string
           id: string
           modificado_en: string | null
           modificado_por: string | null
           monto: number
           motivo: string
+          motivo_revision: string | null
+          revisado_en: string | null
+          revisado_por: string | null
           sucursal_id: string
           tipo: string
           vendedor_id: string
@@ -637,11 +641,15 @@ export type Database = {
           comprobante_url?: string | null
           creado_en?: string
           creado_por: string
+          estado?: string
           id?: string
           modificado_en?: string | null
           modificado_por?: string | null
           monto: number
           motivo: string
+          motivo_revision?: string | null
+          revisado_en?: string | null
+          revisado_por?: string | null
           sucursal_id: string
           tipo?: string
           vendedor_id: string
@@ -651,11 +659,15 @@ export type Database = {
           comprobante_url?: string | null
           creado_en?: string
           creado_por?: string
+          estado?: string
           id?: string
           modificado_en?: string | null
           modificado_por?: string | null
           monto?: number
           motivo?: string
+          motivo_revision?: string | null
+          revisado_en?: string | null
+          revisado_por?: string | null
           sucursal_id?: string
           tipo?: string
           vendedor_id?: string
@@ -1771,6 +1783,10 @@ export type Database = {
         Args: { p_motivo: string; p_venta_id: string }
         Returns: undefined
       }
+      aplicar_descuento_venta: {
+        Args: { p_descuento: number; p_motivo: string; p_venta_id: string }
+        Returns: undefined
+      }
       clientes_seguimiento: {
         Args: { p_sucursal_id?: string }
         Returns: {
@@ -1890,6 +1906,10 @@ export type Database = {
           p_productos: Json
         }
         Returns: string
+      }
+      revisar_gasto: {
+        Args: { p_aprobar: boolean; p_gasto_id: string; p_motivo?: string }
+        Returns: undefined
       }
       reporte_ventas: {
         Args: {

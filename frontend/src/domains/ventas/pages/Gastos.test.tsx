@@ -118,7 +118,7 @@ it('FE-05 · conserva los datos ingresados si falla la lectura del historial', a
   expect(await screen.findByRole('alert')).toHaveTextContent('No fue posible cargar los gastos de hoy')
   expect(screen.getByPlaceholderText('Descripción breve')).toHaveValue('Bencina de la ruta')
   expect(screen.queryByText('No has registrado gastos hoy.')).not.toBeInTheDocument()
-  expect(screen.getByText('Total: —')).toBeInTheDocument()
+  expect(screen.getByText('Total aprobado: —')).toBeInTheDocument()
 })
 
 it('UX-17/A1-12 · exige elegir tipo y enlaza todos los errores con nombres estables', async () => {
@@ -141,7 +141,7 @@ it('UX-17 · historial y total muestran moneda chilena con símbolo y miles', as
   setup()
   vi.mocked(api.obtenerGastosHoy).mockResolvedValue([{ id: 'g1', monto: 5000, motivo: 'Bencina', tipo: 'combustible', anulado: false, creado_en: '2026-10-13T02:15:59Z', creado_por: 'vendedor-1', vendedor_id: 'vendedor-1', sucursal_id: 's1' }])
   renderWithProviders(<Gastos />, { perfil: PERFIL })
-  expect(await screen.findByText('Total: $ 5.000')).toBeInTheDocument()
+  expect(await screen.findByText('Total aprobado: $ 5.000')).toBeInTheDocument()
   expect(screen.getByText('$ 5.000', { exact: true })).toBeInTheDocument()
 })
 
