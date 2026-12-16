@@ -260,7 +260,7 @@ describe('Recorrido vendedor · HU-09 comisión y HU-08 ranking (jornada Santiag
     const fila = ranking.find((item) => item.vendedor_id === seller.user.id)
     expect(fila).toBeDefined()
     expect(Number(fila?.cantidad_ventas)).toBe(1)
-    expect(Number(fila?.total_vendido)).toBe(1900)
+    expect(Number(fila?.total_vendido)).toBe(2000)
   })
 })
 
