@@ -1,4 +1,4 @@
-import { btnSecondary } from '../../../lib/ui'
+import { btnDangerOutline, btnSecondary } from '../../../lib/ui'
 import { fmtFecha, formatMiles } from '../../../lib/format'
 import type { PaginaDespachos, RecursosDespacho } from './despachos.types'
 
@@ -11,9 +11,11 @@ interface Props {
   productos: RecursosDespacho['productos']
   tiposEmpaque: RecursosDespacho['tiposEmpaque']
   onDevolucion: () => void
+  // Only for administrators; the RPC re-checks role, branch and day.
+  onAnular?: () => void
 }
 
-export default function DetalleDespacho({ d, detalles, envases, devs, llegada, productos, tiposEmpaque, onDevolucion }: Props) {
+export default function DetalleDespacho({ d, detalles, envases, devs, llegada, productos, tiposEmpaque, onDevolucion, onAnular }: Props) {
   return (
     <div id={`despacho-${d.id}`} className="space-y-3 border-t border-slate-100 px-4 py-3">
       <div>
@@ -119,13 +121,14 @@ export default function DetalleDespacho({ d, detalles, envases, devs, llegada, p
         </div>
       )}
 
-      <button
-        type="button"
-        className={btnSecondary}
-        onClick={onDevolucion}
-      >
-        Registrar devolución
-      </button>
+      {d.anulado ? (
+        <p className="text-sm font-medium text-slate-600">Despacho anulado: sus movimientos se revirtieron.</p>
+      ) : (
+        <div className="flex flex-wrap gap-2">
+          <button type="button" className={btnSecondary} onClick={onDevolucion}>Registrar devolución</button>
+          {onAnular && <button type="button" className={btnDangerOutline} onClick={onAnular}>Anular despacho</button>}
+        </div>
+      )}
     </div>
   )
 }

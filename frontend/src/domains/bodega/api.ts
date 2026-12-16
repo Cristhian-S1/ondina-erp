@@ -1,7 +1,7 @@
 import { rangoPagina } from '../../lib/paginacion'
 import type { Pagina } from '../../lib/paginacion'
 import { supabase } from '../../lib/supabase'
-import { mensajeErrorSupabase } from '../../lib/errors'
+import { mensajeErrorSupabase, mensajeNegocio } from '../../lib/errors'
 import type { Perfil } from '../../types'
 import type {
   CargaVendedor,
@@ -293,4 +293,9 @@ export async function registrarDevolucion(
   } catch (error: unknown) {
     return { error: mensajeErrorSupabase(error) }
   }
+}
+
+export async function anularDespacho(despachoId: string, motivo: string): Promise<void> {
+  const { error } = await supabase.rpc('anular_despacho', { p_despacho_id: despachoId, p_motivo: motivo })
+  if (error) throw new Error(mensajeNegocio(error), { cause: error })
 }
