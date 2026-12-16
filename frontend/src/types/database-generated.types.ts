@@ -1052,6 +1052,7 @@ export type Database = {
           id: string
           monto_fijo: number | null
           porcentaje: number | null
+          producto_id: string | null
           tipo_producto: string
           vigente_desde: string
           vigente_hasta: string | null
@@ -1061,6 +1062,7 @@ export type Database = {
           id?: string
           monto_fijo?: number | null
           porcentaje?: number | null
+          producto_id?: string | null
           tipo_producto: string
           vigente_desde?: string
           vigente_hasta?: string | null
@@ -1070,6 +1072,7 @@ export type Database = {
           id?: string
           monto_fijo?: number | null
           porcentaje?: number | null
+          producto_id?: string | null
           tipo_producto?: string
           vigente_desde?: string
           vigente_hasta?: string | null
@@ -1508,6 +1511,7 @@ export type Database = {
           porcentaje: number | null
           tipo: string | null
           vendedor_id: string | null
+          unidades: number | null
           ventas_del_tipo: number | null
         }
         Relationships: []
@@ -1875,7 +1879,7 @@ export type Database = {
       es_rol: { Args: { p_rol: string }; Returns: boolean }
       mi_sucursal: { Args: never; Returns: string }
       nueva_regla_comision: {
-        Args: { p_monto_fijo?: number; p_porcentaje?: number; p_tipo: string }
+        Args: { p_monto_fijo?: number; p_porcentaje?: number; p_producto_id?: string; p_tipo: string }
         Returns: undefined
       }
       registrar_devolucion: {

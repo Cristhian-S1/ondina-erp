@@ -54,6 +54,17 @@ Excluded: Mapbox GL JS. It is proprietary, needs a token, and requires a commerc
 - `Permissions-Policy`: `geolocation=(self)`; keep `camera=(), microphone=(), payment=()` unless [E7](e07-gasto-receipt-whatsapp.md) decides otherwise.
 - CSP for option A: `img-src 'self' data: https://tile.openstreetmap.org` (or the chosen provider host). Keep `Referrer-Policy: strict-origin-when-cross-origin`, because the OSM policy requires a valid Referer.
 
+## Client decision (2026-12-16)
+
+Answers to the open scope questions above:
+
+- Purpose: coordinate deliveries and orders, seller safety, and confirm customer visits.
+- View: the day's route, not only the last point.
+- Retention: 30 days.
+- Every seller has working hours in their contract (capture only within those hours).
+- The development team drafts the notice to sellers; the company delivers it.
+- Source: [client decisions](client-decisions-2026-12-16.md).
+
 ## Acceptance criteria
 
 - [ ] Purpose, notice, hours, precision, frequency and retention are approved and recorded before any capture code merges.

@@ -124,7 +124,7 @@ export default function MiComision() {
       <div className="space-y-3">
         {comisionesJornada.map((item) => (
           <div
-            key={`${item.jornada}-${item.tipo}`}
+            key={`${item.jornada}-${item.tipo}-${item.porcentaje}-${item.monto_fijo}`}
             className={`${cardCls} p-4`}
           >
             <div className="flex items-center justify-between gap-3">
@@ -142,8 +142,8 @@ export default function MiComision() {
               </div>
 
               <div>
-                <p className="text-slate-600">Ventas</p>
-                <p className="text-slate-900">{formatMiles(item.ventas_del_tipo)}</p>
+                <p className="text-slate-600">Unidades</p>
+                <p className="text-slate-900">{formatMiles(item.unidades)}</p>
               </div>
 
               <div>
@@ -156,7 +156,7 @@ export default function MiComision() {
               </div>
 
               <div>
-                <p className="text-slate-600">Monto fijo</p>
+                <p className="text-slate-600">Monto por unidad</p>
                 <p className="text-slate-900">
                   {item.monto_fijo !== null
                     ? formatearMoneda(item.monto_fijo)

@@ -17,7 +17,7 @@ const etiquetaTipo = (t: TipoProducto) => TIPOS.find((x) => x.valor === t)?.etiq
 function describirRegla(r: Pick<ReglaComision, 'porcentaje' | 'monto_fijo'>) {
   const partes = []
   if (r.porcentaje != null) partes.push(`${r.porcentaje}% de la venta`)
-  if (r.monto_fijo != null) partes.push(`$${formatMiles(r.monto_fijo)} por venta`)
+  if (r.monto_fijo != null) partes.push(`${formatMiles(r.monto_fijo)} por unidad`)
   return partes.join(' + ') || 'Sin comisión'
 }
 
@@ -113,18 +113,26 @@ function Catalogo({ editable }: { editable: boolean }) {
 
 function Comisiones({ editable }: { editable: boolean }) {
   const { reglas, nueva } = useReglasComision()
+  const { productos } = useCatalogo()
   const [tipo, setTipo] = useState<TipoProducto>('agua')
+  const [productoId, setProductoId] = useState('')
   const [porcentaje, setPorcentaje] = useState('')
   const [monto, setMonto] = useState('')
   const pct = porcentaje.trim() === '' ? null : Number(porcentaje.replace(',', '.'))
   const fijo = monto.trim() === '' ? null : parseMiles(monto)
   const valido = (pct != null || fijo != null) && (pct == null || (Number.isFinite(pct) && pct >= 0 && pct <= 100))
-  const vigentes = TIPOS.map((t) => ({ ...t, regla: reglas.data?.find((r) => r.tipo_producto === t.valor && !r.vigente_hasta) }))
+  const nombreProducto = (id: string | null) => productos.data?.find((p) => p.id === id)?.nombre
+  // A product rule wins over its type rule, so both are shown as current.
+  const vigentes = (reglas.data ?? []).filter((r) => !r.vigente_hasta).map((r) => ({
+    id: r.id, regla: r,
+    etiqueta: r.producto_id ? (nombreProducto(r.producto_id) ?? 'Producto') : `${etiquetaTipo(r.tipo_producto)} (todos)`,
+  }))
+  const productosDelTipo = (productos.data ?? []).filter((p) => p.tipo === tipo)
 
   function enviar(e: React.FormEvent) {
     e.preventDefault()
     if (!valido) return
-    nueva.mutate({ tipo, porcentaje: pct, montoFijo: fijo }, { onSuccess: () => { setPorcentaje(''); setMonto('') } })
+    nueva.mutate({ tipo, porcentaje: pct, montoFijo: fijo, productoId: productoId || null }, { onSuccess: () => { setPorcentaje(''); setMonto('') } })
   }
 
   return (
@@ -136,36 +144,43 @@ function Comisiones({ editable }: { editable: boolean }) {
         : (
           <>
             <div className="grid gap-3 sm:grid-cols-2">
+              {vigentes.length === 0 && <p className="text-sm text-slate-600">Sin reglas vigentes.</p>}
               {vigentes.map((v) => (
-                <div key={v.valor} className={`${cardCls} p-4`}>
+                <div key={v.id} className={`${cardCls} p-4`}>
                   <p className="text-sm text-slate-600">{v.etiqueta} · vigente</p>
-                  <p className="mt-1 font-semibold text-slate-900">{v.regla ? describirRegla(v.regla) : 'Sin regla'}</p>
-                  {v.regla && <p className="text-xs text-slate-500">Desde {fmtFechaHora(v.regla.vigente_desde)}</p>}
+                  <p className="mt-1 font-semibold text-slate-900">{describirRegla(v.regla)}</p>
+                  <p className="text-xs text-slate-500">Desde {fmtFechaHora(v.regla.vigente_desde)}</p>
                 </div>
               ))}
             </div>
             {editable && (
-              <form className={`${cardCls} grid gap-4 p-4 sm:grid-cols-4 sm:items-end`} onSubmit={enviar}>
+              <form className={`${cardCls} grid gap-4 p-4 sm:grid-cols-5 sm:items-end`} onSubmit={enviar}>
                 <label className={labelCls}>Tipo
-                  <select className={inputCls} value={tipo} onChange={(e) => setTipo(e.target.value as TipoProducto)}>
+                  <select className={inputCls} value={tipo} onChange={(e) => { setTipo(e.target.value as TipoProducto); setProductoId('') }}>
                     {TIPOS.map((t) => <option key={t.valor} value={t.valor}>{t.etiqueta}</option>)}
+                  </select>
+                </label>
+                <label className={labelCls}>Producto
+                  <select className={inputCls} value={productoId} onChange={(e) => setProductoId(e.target.value)}>
+                    <option value="">Todos los de este tipo</option>
+                    {productosDelTipo.map((p) => <option key={p.id} value={p.id}>{p.nombre}</option>)}
                   </select>
                 </label>
                 <label className={labelCls}>Porcentaje (%)
                   <input className={inputCls} inputMode="decimal" value={porcentaje} onChange={(e) => setPorcentaje(e.target.value)} />
                 </label>
-                <label className={labelCls}>Monto fijo por venta
+                <label className={labelCls}>Monto fijo por unidad
                   <input className={inputCls} inputMode="numeric" value={monto} onChange={(e) => setMonto(formatMilesInput(e.target.value))} />
                 </label>
                 <button type="submit" className={btnPrimary} disabled={!valido || nueva.isPending}>{nueva.isPending ? 'Guardando...' : 'Aplicar nueva regla'}</button>
-                {nueva.error && <p role="alert" className={`${errorBlockCls} sm:col-span-4`}>{nueva.error.message}</p>}
+                {nueva.error && <p role="alert" className={`${errorBlockCls} sm:col-span-5`}>{nueva.error.message}</p>}
               </form>
             )}
             <details className={`${cardCls} p-4`}>
               <summary className="cursor-pointer text-sm font-medium text-slate-700">Historial de reglas</summary>
               <ul className="mt-3 divide-y divide-slate-100 text-sm">{reglas.data.map((r) => (
                 <li key={r.id} className="flex flex-wrap justify-between gap-2 py-2">
-                  <span className="text-slate-900">{etiquetaTipo(r.tipo_producto)}: {describirRegla(r)}</span>
+                  <span className="text-slate-900">{r.producto_id ? (nombreProducto(r.producto_id) ?? 'Producto') : etiquetaTipo(r.tipo_producto)}: {describirRegla(r)}</span>
                   <span className="text-slate-600">{fmtFechaHora(r.vigente_desde)} → {r.vigente_hasta ? fmtFechaHora(r.vigente_hasta) : 'vigente'}</span>
                 </li>))}</ul>
             </details>

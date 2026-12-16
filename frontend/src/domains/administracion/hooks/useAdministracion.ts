@@ -41,8 +41,9 @@ export function useReglasComision() {
   const queryClient = useQueryClient()
   const reglas = useQuery({ queryKey: ['comisiones', 'reglas'], queryFn: obtenerReglasComision })
   const nueva = useMutation({
-    mutationFn: ({ tipo, porcentaje, montoFijo }: { tipo: TipoProducto; porcentaje: number | null; montoFijo: number | null }) =>
-      nuevaReglaComision(tipo, porcentaje, montoFijo),
+    mutationFn: ({ tipo, porcentaje, montoFijo, productoId = null }: {
+      tipo: TipoProducto; porcentaje: number | null; montoFijo: number | null; productoId?: string | null
+    }) => nuevaReglaComision(tipo, porcentaje, montoFijo, productoId),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['comisiones'] }),
   })
   return { reglas, nueva }

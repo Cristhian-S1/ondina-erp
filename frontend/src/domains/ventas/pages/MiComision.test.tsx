@@ -43,7 +43,7 @@ describe('MiComision query', () => {
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(new Date('2026-10-31T15:00:00Z'))
     vi.mocked(obtenerMiComision).mockResolvedValue([
-      { jornada: '2026-10-31', tipo: 'hielo', comision: 1500, base_comision: 30000, ventas_del_tipo: 3, porcentaje: 5, monto_fijo: null },
+      { jornada: '2026-10-31', tipo: 'hielo', comision: 1500, base_comision: 30000, ventas_del_tipo: 3, porcentaje: 5, monto_fijo: null, unidades: 3 },
     ] as never)
     renderWithProviders(<MiComision />)
     expect(await screen.findByText('Jornada: 31 de octubre de 2026')).toBeInTheDocument()

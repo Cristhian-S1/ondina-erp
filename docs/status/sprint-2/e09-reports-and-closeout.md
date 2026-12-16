@@ -32,6 +32,12 @@ Administrators see and export sales, expenses (with receipts) and commissions by
 - Quote every field and neutralize text cells that start with `= + - @`, tab or CR, while keeping numbers numeric ([OWASP CSV injection](https://owasp.org/www-community/attacks/CSV_Injection)).
 - Interpret "tiempo real" as refresh-on-open plus a manual refresh. Realtime would need a separate decision.
 
+## Client decision (2026-12-16)
+
+- Only the owner needs read-only access to reports (#146).
+- Electronic receipts stay deferred: they use the free SII service and invoice on request (HU-06 #68).
+- Source: [client decisions](client-decisions-2026-12-16.md).
+
 ## Acceptance criteria
 
 - [ ] Report totals equal the fixture SQL sums, with cancelled sales handled by the ratified rule (pgTAP).
