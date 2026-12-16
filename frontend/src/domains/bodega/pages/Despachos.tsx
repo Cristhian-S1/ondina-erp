@@ -102,7 +102,7 @@ function DespachosSucursal({ sucursalId, setOcupado }: { sucursalId: string; set
           <DevolucionesHistorialDespachos pagina={historial.data} productos={productos} tiposEmpaque={tiposEmpaque} />
         </div>
       </>}
-      <DialogoAnulacion abierto={!!anulando} titulo="Anular despacho" pendiente={anulacion.pendiente} error={anulacion.error}
+      <DialogoAnulacion key={anulando?.id ?? "cerrado"} abierto={!!anulando} titulo="Anular despacho" pendiente={anulacion.pendiente} error={anulacion.error}
         onCerrar={() => setAnulando(null)} onConfirmar={(motivo) => void confirmarAnulacion(motivo)}
         impacto={anulando && <p>Vuelven a bodega las {formatMiles(anulando.totalUnidades)} unidades despachadas a {anulando.vendedorNombre}, menos lo ya devuelto, y se descuentan de su carga. Solo se puede anular un despacho del día que el vendedor aún no haya vendido.</p>} />
       <ModalNuevoDespacho open={modalOpen && !vistaBloqueada} sucursalId={sucursalId} recursos={recursos.data}
