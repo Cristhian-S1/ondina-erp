@@ -1759,6 +1759,26 @@ export type Database = {
         Args: { p_motivo: string; p_venta_id: string }
         Returns: undefined
       }
+      clientes_seguimiento: {
+        Args: { p_sucursal_id?: string }
+        Returns: {
+          cliente_id: string
+          compras: number
+          dias_configurados: number
+          dias_sin_comprar: number
+          inactivo: boolean
+          nombre: string
+          sucursal_id: string
+          total_comprado: number
+          ultima_compra: string | null
+          vendedor: string | null
+          vendedor_id: string
+        }[]
+      }
+      configurar_dias_inactividad: {
+        Args: { p_dias: number }
+        Returns: undefined
+      }
       contar_ventas_jornada: {
         Args: { p_vendedor_id: string }
         Returns: number
@@ -1788,6 +1808,10 @@ export type Database = {
       }
       es_rol: { Args: { p_rol: string }; Returns: boolean }
       mi_sucursal: { Args: never; Returns: string }
+      nueva_regla_comision: {
+        Args: { p_monto_fijo?: number; p_porcentaje?: number; p_tipo: string }
+        Returns: undefined
+      }
       registrar_devolucion: {
         Args: {
           p_despacho_id: string
@@ -1796,6 +1820,17 @@ export type Database = {
           p_productos: Json
         }
         Returns: string
+      }
+      reporte_ventas: {
+        Args: {
+          p_agrupacion?: string
+          p_desde: string
+          p_hasta: string
+          p_producto_id?: string
+          p_sucursal_id?: string
+          p_vendedor_id?: string
+        }
+        Returns: Json
       }
       registrar_venta: {
         Args: {
@@ -1807,6 +1842,17 @@ export type Database = {
           p_metodo_pago: string
           p_observaciones?: string
           p_tipo_documento?: string
+        }
+        Returns: string
+      }
+      guardar_producto: {
+        Args: {
+          p_activo: boolean
+          p_id?: string
+          p_nombre: string
+          p_precio_base: number
+          p_tipo: string
+          p_tipo_empaque_id?: string
         }
         Returns: string
       }

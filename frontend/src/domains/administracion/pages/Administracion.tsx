@@ -1,10 +1,192 @@
-import ModulePage from '../../../components/ModulePage'
+import { useState } from 'react'
+import { useAuth } from '../../../context/auth-context'
+import Dialog from '../../../components/Dialog'
+import EstadoVista from '../../../components/EstadoVista'
+import { fmtFechaHora, formatMiles, formatMilesInput, parseMiles } from '../../../lib/format'
+import { btnPrimary, btnSecondary, cardCls, errorBlockCls, inputCls, labelCls } from '../../../lib/ui'
+import type { Producto, TipoProducto } from '../../../types'
+import type { ProductoInput, ReglaComision } from '../api'
+import { useCatalogo, useGuardarProducto, useReglasComision } from '../hooks/useAdministracion'
+
+const TIPOS: { valor: TipoProducto; etiqueta: string }[] = [
+  { valor: 'agua', etiqueta: 'Agua' },
+  { valor: 'hielo', etiqueta: 'Hielo' },
+]
+const etiquetaTipo = (t: TipoProducto) => TIPOS.find((x) => x.valor === t)?.etiqueta ?? t
+
+function describirRegla(r: Pick<ReglaComision, 'porcentaje' | 'monto_fijo'>) {
+  const partes = []
+  if (r.porcentaje != null) partes.push(`${r.porcentaje}% de la venta`)
+  if (r.monto_fijo != null) partes.push(`$${formatMiles(r.monto_fijo)} por venta`)
+  return partes.join(' + ') || 'Sin comisión'
+}
+
+function FormularioProducto({ producto, onClose }: { producto: Producto | 'nuevo'; onClose: () => void }) {
+  const { empaques } = useCatalogo()
+  const guardar = useGuardarProducto()
+  const inicial = producto === 'nuevo' ? null : producto
+  const [form, setForm] = useState({
+    nombre: inicial?.nombre ?? '',
+    tipo: inicial?.tipo ?? 'agua' as TipoProducto,
+    empaque: inicial?.tipo_empaque_id ?? '',
+    precio: inicial ? formatMilesInput(String(inicial.precio_base)) : '',
+    activo: inicial?.activo ?? true,
+  })
+  const nombreValido = form.nombre.trim().length >= 2 && form.nombre.trim().length <= 80
+  const valido = nombreValido && form.precio !== ''
+
+  function enviar(e: React.FormEvent) {
+    e.preventDefault()
+    if (!valido) return
+    const datos: ProductoInput = {
+      id: inicial?.id, nombre: form.nombre, tipo: form.tipo, tipo_empaque_id: form.empaque || null,
+      precio_base: parseMiles(form.precio), activo: form.activo,
+    }
+    guardar.mutate(datos, { onSuccess: onClose })
+  }
+
+  return (
+    <form className="space-y-4" onSubmit={enviar}>
+      <label className={labelCls}>Nombre
+        <input className={inputCls} value={form.nombre} maxLength={80} onChange={(e) => setForm({ ...form, nombre: e.target.value })} />
+      </label>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <label className={labelCls}>Tipo
+          <select className={inputCls} value={form.tipo} onChange={(e) => setForm({ ...form, tipo: e.target.value as TipoProducto })}>
+            {TIPOS.map((t) => <option key={t.valor} value={t.valor}>{t.etiqueta}</option>)}
+          </select>
+        </label>
+        <label className={labelCls}>Empaque
+          <select className={inputCls} value={form.empaque} onChange={(e) => setForm({ ...form, empaque: e.target.value })}>
+            <option value="">Sin empaque</option>
+            {empaques.data?.map((t) => <option key={t.id} value={t.id}>{t.nombre}{t.activo ? '' : ' (inactivo)'}</option>)}
+          </select>
+        </label>
+      </div>
+      <label className={labelCls}>Precio base
+        <input className={inputCls} inputMode="numeric" value={form.precio} onChange={(e) => setForm({ ...form, precio: formatMilesInput(e.target.value) })} />
+      </label>
+      <label className="flex items-center gap-2 text-sm text-slate-700">
+        <input type="checkbox" checked={form.activo} onChange={(e) => setForm({ ...form, activo: e.target.checked })} />
+        Activo (disponible en ventas, despacho y producción)
+      </label>
+      {inicial && <p className="text-xs text-slate-500">Un producto con ventas o producción conserva su tipo y empaque, y no se elimina: se desactiva.</p>}
+      {guardar.error && <p role="alert" className={errorBlockCls}>{guardar.error.message}</p>}
+      <div className="flex justify-end gap-2">
+        <button type="button" className={btnSecondary} onClick={onClose}>Cancelar</button>
+        <button type="submit" className={btnPrimary} disabled={!valido || guardar.isPending}>{guardar.isPending ? 'Guardando...' : 'Guardar producto'}</button>
+      </div>
+    </form>
+  )
+}
+
+function Catalogo({ editable }: { editable: boolean }) {
+  const { productos, empaques } = useCatalogo()
+  const [editando, setEditando] = useState<Producto | 'nuevo' | null>(null)
+  const nombreEmpaque = (id: string | null) => empaques.data?.find((t) => t.id === id)?.nombre ?? 'Sin empaque'
+
+  return (
+    <section className="space-y-3" aria-labelledby="titulo-catalogo">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="titulo-catalogo" className="text-lg font-semibold text-slate-900">Catálogo de productos</h2>
+        {editable && <button type="button" className={btnPrimary} onClick={() => setEditando('nuevo')}>Nuevo producto</button>}
+      </div>
+      {productos.isPending ? <EstadoVista variante="cargando" mensaje="Cargando productos..." />
+        : productos.error ? <EstadoVista variante="error" mensaje={productos.error.message} onReintentar={() => void productos.refetch()} />
+        : productos.data.length === 0 ? <EstadoVista variante="vacio" mensaje="Aún no hay productos." />
+        : <ul className="grid gap-3 sm:grid-cols-2">{productos.data.map((p) => (
+          <li key={p.id} className={`${cardCls} flex items-start justify-between gap-3 p-4 ${p.activo ? '' : 'opacity-60'}`}>
+            <div>
+              <p className="font-medium text-slate-900">{p.nombre}</p>
+              <p className="text-sm text-slate-600">{etiquetaTipo(p.tipo)} · {nombreEmpaque(p.tipo_empaque_id)} · ${formatMiles(p.precio_base)}</p>
+              {!p.activo && <p className="text-xs font-medium text-slate-500">Inactivo</p>}
+            </div>
+            {editable && <button type="button" className={btnSecondary} onClick={() => setEditando(p)} aria-label={`Editar ${p.nombre}`}>Editar</button>}
+          </li>))}</ul>}
+      <Dialog open={!!editando} onClose={() => setEditando(null)} title={editando === 'nuevo' ? 'Nuevo producto' : 'Editar producto'}
+        description="El cambio queda disponible de inmediato en ventas, despacho y producción.">
+        {editando && <FormularioProducto key={editando === 'nuevo' ? 'nuevo' : editando.id} producto={editando} onClose={() => setEditando(null)} />}
+      </Dialog>
+    </section>
+  )
+}
+
+function Comisiones({ editable }: { editable: boolean }) {
+  const { reglas, nueva } = useReglasComision()
+  const [tipo, setTipo] = useState<TipoProducto>('agua')
+  const [porcentaje, setPorcentaje] = useState('')
+  const [monto, setMonto] = useState('')
+  const pct = porcentaje.trim() === '' ? null : Number(porcentaje.replace(',', '.'))
+  const fijo = monto.trim() === '' ? null : parseMiles(monto)
+  const valido = (pct != null || fijo != null) && (pct == null || (Number.isFinite(pct) && pct >= 0 && pct <= 100))
+  const vigentes = TIPOS.map((t) => ({ ...t, regla: reglas.data?.find((r) => r.tipo_producto === t.valor && !r.vigente_hasta) }))
+
+  function enviar(e: React.FormEvent) {
+    e.preventDefault()
+    if (!valido) return
+    nueva.mutate({ tipo, porcentaje: pct, montoFijo: fijo }, { onSuccess: () => { setPorcentaje(''); setMonto('') } })
+  }
+
+  return (
+    <section className="space-y-3" aria-labelledby="titulo-comisiones">
+      <h2 id="titulo-comisiones" className="text-lg font-semibold text-slate-900">Comisiones</h2>
+      <p className="text-sm text-slate-600">Una regla nueva rige desde el momento en que se guarda. Las ventas anteriores conservan la regla con la que se hicieron.</p>
+      {reglas.isPending ? <EstadoVista variante="cargando" mensaje="Cargando reglas..." />
+        : reglas.error ? <EstadoVista variante="error" mensaje={reglas.error.message} onReintentar={() => void reglas.refetch()} />
+        : (
+          <>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {vigentes.map((v) => (
+                <div key={v.valor} className={`${cardCls} p-4`}>
+                  <p className="text-sm text-slate-600">{v.etiqueta} · vigente</p>
+                  <p className="mt-1 font-semibold text-slate-900">{v.regla ? describirRegla(v.regla) : 'Sin regla'}</p>
+                  {v.regla && <p className="text-xs text-slate-500">Desde {fmtFechaHora(v.regla.vigente_desde)}</p>}
+                </div>
+              ))}
+            </div>
+            {editable && (
+              <form className={`${cardCls} grid gap-4 p-4 sm:grid-cols-4 sm:items-end`} onSubmit={enviar}>
+                <label className={labelCls}>Tipo
+                  <select className={inputCls} value={tipo} onChange={(e) => setTipo(e.target.value as TipoProducto)}>
+                    {TIPOS.map((t) => <option key={t.valor} value={t.valor}>{t.etiqueta}</option>)}
+                  </select>
+                </label>
+                <label className={labelCls}>Porcentaje (%)
+                  <input className={inputCls} inputMode="decimal" value={porcentaje} onChange={(e) => setPorcentaje(e.target.value)} />
+                </label>
+                <label className={labelCls}>Monto fijo por venta
+                  <input className={inputCls} inputMode="numeric" value={monto} onChange={(e) => setMonto(formatMilesInput(e.target.value))} />
+                </label>
+                <button type="submit" className={btnPrimary} disabled={!valido || nueva.isPending}>{nueva.isPending ? 'Guardando...' : 'Aplicar nueva regla'}</button>
+                {nueva.error && <p role="alert" className={`${errorBlockCls} sm:col-span-4`}>{nueva.error.message}</p>}
+              </form>
+            )}
+            <details className={`${cardCls} p-4`}>
+              <summary className="cursor-pointer text-sm font-medium text-slate-700">Historial de reglas</summary>
+              <ul className="mt-3 divide-y divide-slate-100 text-sm">{reglas.data.map((r) => (
+                <li key={r.id} className="flex flex-wrap justify-between gap-2 py-2">
+                  <span className="text-slate-900">{etiquetaTipo(r.tipo_producto)}: {describirRegla(r)}</span>
+                  <span className="text-slate-600">{fmtFechaHora(r.vigente_desde)} → {r.vigente_hasta ? fmtFechaHora(r.vigente_hasta) : 'vigente'}</span>
+                </li>))}</ul>
+            </details>
+          </>
+        )}
+    </section>
+  )
+}
 
 export default function Administracion() {
+  const { perfil } = useAuth()
+  const editable = !perfil?.sucursal_id
   return (
-    <ModulePage
-      title="Administración"
-      description="Perfiles, catálogos, sucursales y configuración."
-    />
+    <div className="space-y-8">
+      <div>
+        <h1 className="text-2xl font-bold text-slate-900">Administración</h1>
+        <p className="mt-1 text-sm text-slate-600">Catálogo único de productos y reglas de comisión para todas las sucursales.</p>
+      </div>
+      {!editable && <p role="note" className="rounded-2xl bg-slate-50 px-4 py-3 text-sm text-slate-700">Solo la administración general puede modificar el catálogo y las comisiones. Aquí puedes consultarlos.</p>}
+      <Catalogo editable={editable} />
+      <Comisiones editable={editable} />
+    </div>
   )
 }
