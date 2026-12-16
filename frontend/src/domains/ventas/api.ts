@@ -253,13 +253,30 @@ export async function crearGasto(
 // --- HU-07: comprobante privado del gasto ---
 const BUCKET_COMPROBANTES = 'comprobantes-gastos'
 
+export const TOPE_COMPROBANTES_DIA = 30
+const ERROR_SUBIDA_COMPROBANTE = 'No se pudo subir la foto del comprobante. Revisa tu conexión e inténtalo de nuevo.'
+
 export async function subirComprobanteGasto(ruta: string, foto: File): Promise<{ error: string | null }> {
   try {
     const { error } = await supabase.storage.from(BUCKET_COMPROBANTES).upload(ruta, foto, { contentType: 'image/jpeg', upsert: false })
-    return { error: error ? 'No se pudo subir la foto del comprobante. Revisa tu conexión e inténtalo de nuevo.' : null }
+    if (!error) return { error: null }
+    if (await alcanzoTopeComprobantes(ruta)) {
+      return { error: `Llegaste al máximo de ${TOPE_COMPROBANTES_DIA} fotos de comprobantes por hoy. Podrás registrar más gastos mañana; si es urgente, avisa a administración.` }
+    }
+    return { error: ERROR_SUBIDA_COMPROBANTE }
   } catch {
-    return { error: 'No se pudo subir la foto del comprobante. Revisa tu conexión e inténtalo de nuevo.' }
+    return { error: ERROR_SUBIDA_COMPROBANTE }
   }
+}
+
+// The database enforces the daily cap (Chile day); this only chooses the message after a rejected upload.
+async function alcanzoTopeComprobantes(ruta: string): Promise<boolean> {
+  const carpeta = ruta.slice(0, ruta.lastIndexOf('/'))
+  const { data, error } = await supabase.storage.from(BUCKET_COMPROBANTES)
+    .list(carpeta, { limit: 100, sortBy: { column: 'created_at', order: 'desc' } })
+  if (error || !data) return false
+  const hoy = jornadaGastos()
+  return data.filter((objeto) => objeto.created_at && fechaGastos.format(new Date(objeto.created_at)) === hoy).length >= TOPE_COMPROBANTES_DIA
 }
 
 export async function obtenerUrlComprobante(ruta: string): Promise<string> {
@@ -405,4 +422,83 @@ export async function obtenerResumenVenta(id: string): Promise<{ id: string; tot
   } catch (cause: unknown) {
     throw new Error('No fue posible cargar el resumen de la venta. Inténtalo de nuevo.', { cause })
   }
+}
+
+// --- HU-13: administración anula ventas y gastos del día con motivo; la base compensa carga y audita ---
+export interface VentaDia {
+  id: string
+  creado_en: string
+  total: number
+  metodo_pago: string
+  tipo_documento: string | null
+  folio_documento: string | null
+  anulado: boolean
+  vendedor: { nombres: string; apellidos: string } | null
+  cliente: { nombre: string } | null
+  venta_detalles: { cantidad: number; subtotal: number; producto: { nombre: string } | null }[]
+}
+
+export interface GastoDia {
+  id: string
+  creado_en: string
+  tipo: string
+  monto: number
+  motivo: string | null
+  anulado: boolean
+  vendedor: { nombres: string; apellidos: string } | null
+}
+
+function rangoHoy() {
+  const inicio = new Date()
+  inicio.setHours(0, 0, 0, 0)
+  const fin = new Date(inicio)
+  fin.setDate(fin.getDate() + 1)
+  return { desde: inicio.toISOString(), hasta: fin.toISOString() }
+}
+
+export async function obtenerVentasDia(sucursalId: string): Promise<VentaDia[]> {
+  const { desde, hasta } = rangoHoy()
+  const { data, error } = await supabase
+    .from('ventas')
+    .select('id, creado_en, total, metodo_pago, tipo_documento, folio_documento, anulado, vendedor:perfiles!ventas_vendedor_id_sucursal_id_fkey(nombres, apellidos), cliente:clientes!ventas_cliente_id_sucursal_id_fkey(nombre), venta_detalles(cantidad, subtotal, producto:productos(nombre))')
+    .eq('sucursal_id', sucursalId)
+    .gte('creado_en', desde)
+    .lt('creado_en', hasta)
+    .order('creado_en', { ascending: false })
+    // shortcut: shows the first 300 sales of the day; paginate if a branch ever sells more.
+    .limit(300)
+    .returns<VentaDia[]>()
+  if (error) throw new Error('No fue posible cargar las ventas del día. Inténtalo de nuevo.', { cause: error })
+  return (data ?? []).map((venta) => ({ ...venta, total: Number(venta.total) }))
+}
+
+export async function obtenerGastosDia(sucursalId: string): Promise<GastoDia[]> {
+  const { desde, hasta } = rangoHoy()
+  const { data, error } = await supabase
+    .from('gastos_extras')
+    .select('id, creado_en, tipo, monto, motivo, anulado, vendedor:perfiles!gastos_extras_vendedor_id_sucursal_id_fkey(nombres, apellidos)')
+    .eq('sucursal_id', sucursalId)
+    .gte('creado_en', desde)
+    .lt('creado_en', hasta)
+    .order('creado_en', { ascending: false })
+    .limit(300)
+    .returns<GastoDia[]>()
+  if (error) throw new Error('No fue posible cargar los gastos del día. Inténtalo de nuevo.', { cause: error })
+  return (data ?? []).map((gasto) => ({ ...gasto, monto: Number(gasto.monto) }))
+}
+
+// The cancellation functions raise their own Spanish, user-facing messages for these codes.
+function mensajeAnulacion(error: unknown): string {
+  const { code, message } = (error ?? {}) as { code?: string; message?: string }
+  return code && ['22023', 'P0002', '42501'].includes(code) && message ? message : mensajeErrorSupabase(error)
+}
+
+export async function anularVenta(ventaId: string, motivo: string): Promise<void> {
+  const { error } = await supabase.rpc('anular_venta', { p_venta_id: ventaId, p_motivo: motivo.trim() })
+  if (error) throw new Error(mensajeAnulacion(error), { cause: error })
+}
+
+export async function anularGasto(gastoId: string, motivo: string): Promise<void> {
+  const { error } = await supabase.rpc('anular_gasto', { p_gasto_id: gastoId, p_motivo: motivo.trim() })
+  if (error) throw new Error(mensajeAnulacion(error), { cause: error })
 }

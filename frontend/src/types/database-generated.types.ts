@@ -1751,6 +1751,14 @@ export type Database = {
       }
     }
     Functions: {
+      anular_gasto: {
+        Args: { p_gasto_id: string; p_motivo: string }
+        Returns: undefined
+      }
+      anular_venta: {
+        Args: { p_motivo: string; p_venta_id: string }
+        Returns: undefined
+      }
       contar_ventas_jornada: {
         Args: { p_vendedor_id: string }
         Returns: number
