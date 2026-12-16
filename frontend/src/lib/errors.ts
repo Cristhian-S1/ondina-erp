@@ -150,3 +150,9 @@ export function mensajeErrorAutenticacion(error: unknown): string {
   if (message === 'Invalid login credentials') return mensajeCredenciales
   return mensajeAutenticacionGenerico
 }
+
+// Business RPCs raise Spanish messages with these codes; anything else gets the generic mapping.
+export function mensajeNegocio(error: unknown): string {
+  const { code, message } = (error ?? {}) as { code?: string; message?: string }
+  return code && ['22023', 'P0001', 'P0002', '42501'].includes(code) && message ? message : mensajeErrorSupabase(error)
+}

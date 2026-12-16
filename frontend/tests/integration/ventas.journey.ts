@@ -103,7 +103,7 @@ describe('Recorrido vendedor · HU-01 registrar venta', () => {
       p_cliente_id: cliente?.id as string,
       p_metodo_pago: 'efectivo',
       p_detalles: [{ producto_id: productoId, cantidad: 2, precio_unitario: 1000, envases_recibidos: 0 }],
-      p_descuento: 100,
+      p_descuento: 0,
       p_observaciones: 'Venta B5',
       p_idempotency_key: idempotencyKey,
     })
@@ -124,8 +124,19 @@ describe('Recorrido vendedor · HU-01 registrar venta', () => {
       anulado: false,
       creado_por: seller.user.id,
     })
-    expect(Number((ventaFila as { descuento: number }).descuento)).toBe(100)
-    expect(Number((ventaFila as { total: number }).total)).toBe(1900)
+    expect(Number((ventaFila as { descuento: number }).descuento)).toBe(0)
+    expect(Number((ventaFila as { total: number }).total)).toBe(2000)
+
+    // #140: a seller cannot register a discount.
+    const conDescuento = await registrarVenta({
+      p_cliente_id: cliente?.id as string,
+      p_metodo_pago: 'efectivo',
+      p_detalles: [{ producto_id: productoId, cantidad: 1, precio_unitario: 1000, envases_recibidos: 0 }],
+      p_descuento: 100,
+      p_idempotency_key: crypto.randomUUID(),
+    })
+    expect(conDescuento.error).toBeTruthy()
+    expect(conDescuento.id).toBeFalsy()
 
     const { data: detalle, error: detalleError } = await ctx.verifier
       .from('venta_detalles')
@@ -154,7 +165,7 @@ describe('Recorrido vendedor · HU-01 registrar venta', () => {
       p_cliente_id: cliente?.id as string,
       p_metodo_pago: 'efectivo',
       p_detalles: [{ producto_id: productoId, cantidad: 2, precio_unitario: 1000, envases_recibidos: 0 }],
-      p_descuento: 100,
+      p_descuento: 0,
       p_observaciones: 'Venta B5',
       p_idempotency_key: idempotencyKey,
     })
@@ -238,7 +249,7 @@ describe('Recorrido vendedor · HU-09 comisión y HU-08 ranking (jornada Santiag
     const comisiones = await obtenerMiComision(seller.user.id)
     const agua = comisiones.find((item) => item.jornada === jornadaSantiago() && item.tipo === 'agua')
     expect(agua).toBeDefined()
-    expect(Number(agua?.base_comision)).toBe(1900)
+    expect(Number(agua?.base_comision)).toBe(2000)
     expect(Number(agua?.ventas_del_tipo)).toBe(1)
     expect(Number(agua?.comision)).toBe(0)
 
@@ -249,7 +260,7 @@ describe('Recorrido vendedor · HU-09 comisión y HU-08 ranking (jornada Santiag
     const fila = ranking.find((item) => item.vendedor_id === seller.user.id)
     expect(fila).toBeDefined()
     expect(Number(fila?.cantidad_ventas)).toBe(1)
-    expect(Number(fila?.total_vendido)).toBe(1900)
+    expect(Number(fila?.total_vendido)).toBe(2000)
   })
 })
 

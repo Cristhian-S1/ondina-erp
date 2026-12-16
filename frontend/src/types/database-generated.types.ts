@@ -623,11 +623,15 @@ export type Database = {
           comprobante_url: string | null
           creado_en: string
           creado_por: string
+          estado: string
           id: string
           modificado_en: string | null
           modificado_por: string | null
           monto: number
           motivo: string
+          motivo_revision: string | null
+          revisado_en: string | null
+          revisado_por: string | null
           sucursal_id: string
           tipo: string
           vendedor_id: string
@@ -637,11 +641,15 @@ export type Database = {
           comprobante_url?: string | null
           creado_en?: string
           creado_por: string
+          estado?: string
           id?: string
           modificado_en?: string | null
           modificado_por?: string | null
           monto: number
           motivo: string
+          motivo_revision?: string | null
+          revisado_en?: string | null
+          revisado_por?: string | null
           sucursal_id: string
           tipo?: string
           vendedor_id: string
@@ -651,11 +659,15 @@ export type Database = {
           comprobante_url?: string | null
           creado_en?: string
           creado_por?: string
+          estado?: string
           id?: string
           modificado_en?: string | null
           modificado_por?: string | null
           monto?: number
           motivo?: string
+          motivo_revision?: string | null
+          revisado_en?: string | null
+          revisado_por?: string | null
           sucursal_id?: string
           tipo?: string
           vendedor_id?: string
@@ -1008,6 +1020,8 @@ export type Database = {
           id: string
           nombre: string
           precio_base: number
+          precio_departamento: number | null
+          precio_mayor: number | null
           tipo: string
           tipo_empaque_id: string | null
         }
@@ -1017,6 +1031,8 @@ export type Database = {
           id?: string
           nombre: string
           precio_base: number
+          precio_departamento?: number | null
+          precio_mayor?: number | null
           tipo: string
           tipo_empaque_id?: string | null
         }
@@ -1026,6 +1042,8 @@ export type Database = {
           id?: string
           nombre?: string
           precio_base?: number
+          precio_departamento?: number | null
+          precio_mayor?: number | null
           tipo?: string
           tipo_empaque_id?: string | null
         }
@@ -1052,6 +1070,7 @@ export type Database = {
           id: string
           monto_fijo: number | null
           porcentaje: number | null
+          producto_id: string | null
           tipo_producto: string
           vigente_desde: string
           vigente_hasta: string | null
@@ -1061,6 +1080,7 @@ export type Database = {
           id?: string
           monto_fijo?: number | null
           porcentaje?: number | null
+          producto_id?: string | null
           tipo_producto: string
           vigente_desde?: string
           vigente_hasta?: string | null
@@ -1070,6 +1090,7 @@ export type Database = {
           id?: string
           monto_fijo?: number | null
           porcentaje?: number | null
+          producto_id?: string | null
           tipo_producto?: string
           vigente_desde?: string
           vigente_hasta?: string | null
@@ -1453,6 +1474,93 @@ export type Database = {
           },
         ]
       }
+      visitas_sin_compra: {
+        Row: {
+          cliente_id: string
+          creado_en: string
+          id: string
+          motivo: string
+          observacion: string | null
+          sucursal_id: string
+          vendedor_id: string
+        }
+        Insert: {
+          cliente_id: string
+          creado_en?: string
+          id?: string
+          motivo: string
+          observacion?: string | null
+          sucursal_id: string
+          vendedor_id: string
+        }
+        Update: {
+          cliente_id?: string
+          creado_en?: string
+          id?: string
+          motivo?: string
+          observacion?: string | null
+          sucursal_id?: string
+          vendedor_id?: string
+        }
+        Relationships: []
+      }
+      pedidos: {
+        Row: {
+          canal: string
+          cerrado_en: string | null
+          cliente_id: string
+          creado_en: string
+          creado_por: string
+          detalle: string
+          estado: string
+          id: string
+          motivo_cierre: string | null
+          sucursal_id: string
+          vendedor_id: string
+        }
+        Insert: {
+          canal: string
+          cerrado_en?: string | null
+          cliente_id: string
+          creado_en?: string
+          creado_por: string
+          detalle: string
+          estado?: string
+          id?: string
+          motivo_cierre?: string | null
+          sucursal_id: string
+          vendedor_id: string
+        }
+        Update: {
+          canal?: string
+          cerrado_en?: string | null
+          cliente_id?: string
+          creado_en?: string
+          creado_por?: string
+          detalle?: string
+          estado?: string
+          id?: string
+          motivo_cierre?: string | null
+          sucursal_id?: string
+          vendedor_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pedidos_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pedidos_vendedor_id_fkey"
+            columns: ["vendedor_id"]
+            isOneToOne: false
+            referencedRelation: "perfiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       v_bidones_vacios_vendedor: {
@@ -1508,6 +1616,7 @@ export type Database = {
           porcentaje: number | null
           tipo: string | null
           vendedor_id: string | null
+          unidades: number | null
           ventas_del_tipo: number | null
         }
         Relationships: []
@@ -1751,13 +1860,117 @@ export type Database = {
       }
     }
     Functions: {
+      anular_despacho: {
+        Args: { p_despacho_id: string; p_motivo: string }
+        Returns: undefined
+      }
       anular_gasto: {
         Args: { p_gasto_id: string; p_motivo: string }
+        Returns: undefined
+      }
+      anular_produccion: {
+        Args: { p_motivo: string; p_produccion_id: string }
         Returns: undefined
       }
       anular_venta: {
         Args: { p_motivo: string; p_venta_id: string }
         Returns: undefined
+      }
+      aplicar_descuento_venta: {
+        Args: { p_descuento: number; p_motivo: string; p_venta_id: string }
+        Returns: undefined
+      }
+      registrar_visita_sin_compra: {
+        Args: { p_cliente_id: string; p_motivo: string; p_observacion?: string }
+        Returns: string
+      }
+      registrar_pedido: {
+        Args: { p_canal: string; p_cliente_id: string; p_detalle: string; p_vendedor_id?: string }
+        Returns: string
+      }
+      cerrar_pedido: {
+        Args: { p_entregado: boolean; p_motivo?: string; p_pedido_id: string }
+        Returns: undefined
+      }
+      clientes_seguimiento: {
+        Args: { p_sucursal_id?: string }
+        Returns: {
+          cliente_id: string
+          compras: number
+          dias_configurados: number
+          dias_sin_comprar: number
+          inactivo: boolean
+          nombre: string
+          sucursal_id: string
+          total_comprado: number
+          ultima_compra: string | null
+          ultima_visita: string | null
+          vendedor: string | null
+          vendedor_id: string
+          visitas_sin_compra: number
+        }[]
+      }
+      actualizar_usuario: {
+        Args: {
+          p_id: string
+          p_apellidos: string
+          p_nombres: string
+          p_rol: string
+          p_rut?: string | null
+          p_sucursal_id?: string | null
+          p_telefono?: string | null
+        }
+        Returns: undefined
+      }
+      autorizar_cambio_password: {
+        Args: { p_id: string }
+        Returns: undefined
+      }
+      cambiar_estado_usuario: {
+        Args: { p_activo: boolean; p_id: string }
+        Returns: undefined
+      }
+      configurar_dias_inactividad: {
+        Args: { p_dias: number }
+        Returns: undefined
+      }
+      listar_usuarios: {
+        Args: { p_sucursal_id?: string }
+        Returns: {
+          activo: boolean
+          apellidos: string
+          creado_en: string
+          email: string
+          id: string
+          nombres: string
+          rol: string
+          rut: string | null
+          sucursal_id: string | null
+          telefono: string | null
+        }[]
+      }
+      preparar_alta_usuario: {
+        Args: {
+          p_apellidos: string
+          p_nombres: string
+          p_rol: string
+          p_rut?: string | null
+          p_sucursal_id?: string | null
+          p_telefono?: string | null
+        }
+        Returns: undefined
+      }
+      registrar_perfil_usuario: {
+        Args: {
+          p_id: string
+          p_apellidos: string
+          p_nombres: string
+          p_rol: string
+          p_rut?: string | null
+          p_sucursal_id?: string | null
+          p_telefono?: string | null
+        }
+        Returns: string
       }
       contar_ventas_jornada: {
         Args: { p_vendedor_id: string }
@@ -1788,6 +2001,10 @@ export type Database = {
       }
       es_rol: { Args: { p_rol: string }; Returns: boolean }
       mi_sucursal: { Args: never; Returns: string }
+      nueva_regla_comision: {
+        Args: { p_monto_fijo?: number; p_porcentaje?: number; p_producto_id?: string; p_tipo: string }
+        Returns: undefined
+      }
       registrar_devolucion: {
         Args: {
           p_despacho_id: string
@@ -1796,6 +2013,21 @@ export type Database = {
           p_productos: Json
         }
         Returns: string
+      }
+      revisar_gasto: {
+        Args: { p_aprobar: boolean; p_gasto_id: string; p_motivo?: string }
+        Returns: undefined
+      }
+      reporte_ventas: {
+        Args: {
+          p_agrupacion?: string
+          p_desde: string
+          p_hasta: string
+          p_producto_id?: string
+          p_sucursal_id?: string
+          p_vendedor_id?: string
+        }
+        Returns: Json
       }
       registrar_venta: {
         Args: {
@@ -1807,6 +2039,19 @@ export type Database = {
           p_metodo_pago: string
           p_observaciones?: string
           p_tipo_documento?: string
+        }
+        Returns: string
+      }
+      guardar_producto: {
+        Args: {
+          p_activo: boolean
+          p_id?: string
+          p_nombre: string
+          p_precio_base: number
+          p_precio_departamento?: number
+          p_precio_mayor?: number
+          p_tipo: string
+          p_tipo_empaque_id?: string
         }
         Returns: string
       }

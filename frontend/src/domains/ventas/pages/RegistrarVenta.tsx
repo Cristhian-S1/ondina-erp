@@ -21,6 +21,7 @@ import { btnSecondary, cardCls, errorTextCls, thCls } from '../../../lib/ui'
 import { PlusCircleIcon } from '../../../components/icons'
 import CampoFormulario from '../../../components/CampoFormulario'
 import FilaProductoVenta from '../components/FilaProductoVenta'
+import { precioParaCliente } from '../precios'
 import PersistenciaBorradorVenta from '../components/PersistenciaBorradorVenta'
 import ResumenFormularioVenta from '../components/ResumenFormularioVenta'
 import ResumenVentaConfirmada from '../components/ResumenVentaConfirmada'
@@ -113,6 +114,8 @@ export default function RegistrarVenta() {
 
 function FormularioVenta({ identidad }: { identidad: RefObject<string | undefined> }) {
   const { perfil } = useAuth()
+  // #140: discounts are applied by administration, not by sellers.
+  const puedeDescontar = perfil?.rol !== 'vendedor'
   const storageKey = perfil ? `${STORAGE_PREFIX}${perfil.id}` : null
   const [draft] = useState(() => storageKey ? cargarDraft(storageKey) : null)
   const [confirmada, setConfirmada] = useState<{ id: string; cliente: string } | null>(null)
@@ -174,6 +177,19 @@ function FormularioVenta({ identidad }: { identidad: RefObject<string | undefine
   }, [confirmada, setFocus])
   const idsSeleccionados = useWatch({ control, name: 'detalles', compute: detalles => detalles.map(item => item.productoId).join('|') }).split('|')
   const productoPorId = useMemo(() => new Map((productos.data ?? []).map(item => [item.id, item])), [productos.data])
+  // #139: each line's price follows the selected customer's price list.
+  const clienteId = useWatch({ control, name: 'clienteId' })
+  const tipoCliente = clientes.data?.find(item => item.id === clienteId)?.tipo ?? null
+  const catalogo = useMemo(() => (productos.data ?? []).map(item => ({ ...item, precio_base: precioParaCliente(item, tipoCliente) })), [productos.data, tipoCliente])
+  const tipoAnterior = useRef(tipoCliente)
+  useEffect(() => {
+    if (tipoAnterior.current === tipoCliente) return
+    tipoAnterior.current = tipoCliente
+    getValues('detalles').forEach((detalle, index) => {
+      const producto = productoPorId.get(detalle.productoId)
+      if (producto) setValue(`detalles.${index}.precioUnitario`, precioParaCliente(producto, tipoCliente), { shouldDirty: true })
+    })
+  }, [tipoCliente, productoPorId, getValues, setValue])
   const cargaPorProducto = useMemo(() => new Map((carga.data ?? []).map(item => [item.producto_id, item.cantidad])), [carga.data])
   const esAdmin = perfil?.rol === 'administrador'
   const errorLectura = clientes.error || productos.error || carga.error
@@ -216,7 +232,7 @@ function FormularioVenta({ identidad }: { identidad: RefObject<string | undefine
   function onSubmit(values: RegistrarVentaForm) {
     if (motivos.length) return
     if (values.detalles.length > maxProductos) return setError('detalles', { type: 'catalogo', message: `El catálogo tiene ${maxProductos} productos activos. Quita las filas adicionales antes de confirmar.` })
-    const limpio = { ...values, detalles: values.detalles.filter(item => item.productoId && item.cantidad > 0) }
+    const limpio = { ...values, descuento: puedeDescontar ? values.descuento : 0, detalles: values.detalles.filter(item => item.productoId && item.cantidad > 0) }
     if (!limpio.detalles.length) return setError('detalles.0.cantidad', { type: 'validacion', message: 'Agrega al menos un producto con cantidad mayor a 0.' }, { shouldFocus: true })
     const errCarga = validarCarga(values)
     if (errCarga) return setError(`detalles.${errCarga.index}.cantidad`, { type: 'carga', message: errCarga.mensaje }, { shouldFocus: true })
@@ -274,7 +290,7 @@ function FormularioVenta({ identidad }: { identidad: RefObject<string | undefine
         </div>
         <div className="@container min-w-0"><div className="min-w-0 @4xl:overflow-x-auto"><table role="table" className="block w-full @4xl:table">
           <thead role="rowgroup" className="sr-only @4xl:not-sr-only @4xl:table-header-group"><tr role="row" className="bg-slate-50">{['Producto', 'Disponible', 'Cantidad', 'Precio unit.', 'Subtotal', ''].map((titulo, index) => <th role="columnheader" scope="col" key={index} className={thCls}>{titulo}</th>)}</tr></thead>
-          <tbody role="rowgroup" className="block space-y-3 bg-slate-50 p-2 sm:p-3 @4xl:table-row-group @4xl:space-y-0 @4xl:bg-transparent @4xl:p-0">{fields.map((field, index) => <FilaProductoVenta key={field.id} control={control} index={index} productos={productos.data ?? []} seleccionados={idsSeleccionados} carga={cargaPorProducto} puedeQuitar={fields.length > 1} onQuitar={() => remove(index)} />)}</tbody>
+          <tbody role="rowgroup" className="block space-y-3 bg-slate-50 p-2 sm:p-3 @4xl:table-row-group @4xl:space-y-0 @4xl:bg-transparent @4xl:p-0">{fields.map((field, index) => <FilaProductoVenta key={field.id} control={control} index={index} productos={catalogo} seleccionados={idsSeleccionados} carga={cargaPorProducto} puedeQuitar={fields.length > 1} onQuitar={() => remove(index)} />)}</tbody>
         </table></div></div>
         {errors.detalles?.message && <p className={`px-5 py-2 ${errorTextCls}`}>{errors.detalles.message}</p>}
       </section>
@@ -284,9 +300,9 @@ function FormularioVenta({ identidad }: { identidad: RefObject<string | undefine
           <CampoFormulario etiqueta="Método de pago" error={errors.metodoPago?.message}>
             {atributos => <select {...atributos} {...register('metodoPago')}>{METODOS.map(item => <option key={item.value} value={item.value}>{item.label}</option>)}</select>}
           </CampoFormulario>
-          <CampoFormulario etiqueta="Descuento (CLP)" error={errors.descuento?.message}>
+          {puedeDescontar && <CampoFormulario etiqueta="Descuento (CLP)" error={errors.descuento?.message}>
             {atributos => <Controller control={control} name="descuento" render={({ field }) => <InputNumerico {...atributos} {...field} value={Number(field.value) || 0} onChange={valor => field.onChange(valor ?? 0)} conFlechas={false} />} />}
-          </CampoFormulario>
+          </CampoFormulario>}
           <CampoFormulario etiqueta="Observaciones" error={errors.observaciones?.message}>
             {atributos => <input {...atributos} type="text" maxLength={500} placeholder="Opcional" {...register('observaciones')} />}
           </CampoFormulario>

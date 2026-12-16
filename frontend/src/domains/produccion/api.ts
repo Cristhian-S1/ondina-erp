@@ -2,7 +2,7 @@ import { rangoPagina } from '../../lib/paginacion'
 import type { Pagina } from '../../lib/paginacion'
 import { supabase } from '../../lib/supabase'
 import { obtenerTiposEmpaque } from '../../lib/catalog'
-import { mensajeErrorSupabase } from '../../lib/errors'
+import { mensajeErrorSupabase, mensajeNegocio } from '../../lib/errors'
 import type { TipoEmpaque } from '../../types'
 import type {
   EnvaseDisponible,
@@ -206,4 +206,9 @@ export async function registrarIncidencia(datos: NuevaIncidenciaProduccion): Pro
   } catch (error: unknown) {
     return mensajeErrorSupabase(error)
   }
+}
+
+export async function anularProduccion(produccionId: string, motivo: string): Promise<void> {
+  const { error } = await supabase.rpc('anular_produccion', { p_produccion_id: produccionId, p_motivo: motivo })
+  if (error) throw new Error(mensajeNegocio(error), { cause: error })
 }

@@ -180,7 +180,7 @@ function ProduccionSucursal({ sucursalId, seccion, setOcupado }: { sucursalId: s
         <button disabled={guardando || catalogoInvalido} className={btnPrimary}>{guardando ? 'Registrando...' : 'Registrar producción'}</button>
       </form>
       {!catalogoInvalido && <EstadoConsulta consulta={consulta.producciones} cargando="Cargando producción reciente...">
-        <ProduccionReciente perfilId={perfil?.id ?? ''} sucursalId={sucursalId} productos={productos} recientes={consulta.producciones.data ?? []} paginacion={consulta.producciones} />
+        <ProduccionReciente perfilId={perfil?.id ?? ''} sucursalId={sucursalId} productos={productos} recientes={consulta.producciones.data ?? []} paginacion={consulta.producciones} esAdmin={perfil?.rol === 'administrador'} />
       </EstadoConsulta>}
     </div>}
 

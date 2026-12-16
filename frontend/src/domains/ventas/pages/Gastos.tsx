@@ -190,7 +190,7 @@ export default function Gastos() {
         <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
           <h2 className="text-base font-semibold text-slate-900">Gastos de hoy</h2>
           <span className="text-sm font-semibold text-slate-700">
-            {error || isLoading || consulta.errorTotal || consulta.cargandoTotal || totalHoy === undefined ? 'Total: —' : `Total: ${fmtMonto(totalHoy)}`}
+            {error || isLoading || consulta.errorTotal || consulta.cargandoTotal || totalHoy === undefined ? 'Total aprobado: —' : `Total aprobado: ${fmtMonto(totalHoy)}`}
           </span>
         </div>
         {consulta.errorTotal && !error && <EstadoVista variante="error" mensaje="No fue posible cargar el total de gastos. Inténtalo de nuevo." onReintentar={() => void refetch()} />}
@@ -210,15 +210,20 @@ export default function Gastos() {
                 <div className="min-w-0">
                   <p className="truncate text-sm font-medium text-slate-900">
                     {g.motivo}
-                    {g.anulado && (
+                    {g.anulado ? (
                       <span className="ml-2 rounded-full bg-red-50 px-2 py-0.5 text-xs text-red-700">
                         Anulado
                       </span>
-                    )}
+                    ) : g.estado === 'pendiente' ? (
+                      <span className="ml-2 rounded-full bg-amber-50 px-2 py-0.5 text-xs text-amber-800">Esperando aprobación</span>
+                    ) : g.estado === 'rechazado' ? (
+                      <span className="ml-2 rounded-full bg-red-50 px-2 py-0.5 text-xs text-red-700">Rechazado</span>
+                    ) : null}
                   </p>
                   <p className="text-xs text-slate-600">
                     {TIPOS.find((t) => t.value === g.tipo)?.label ?? g.tipo} · {fmtFechaHora(g.creado_en)}
                   </p>
+                  {g.estado === 'rechazado' && g.motivo_revision && <p className="text-xs text-red-700">Motivo: {g.motivo_revision}</p>}
                 </div>
                 <span className="flex items-center gap-3">
                   {g.comprobante_url && <button type="button" className="text-sm font-semibold text-brand-800 underline" onClick={() => void abrirFoto(g.comprobante_url ?? '')}>Ver foto</button>}

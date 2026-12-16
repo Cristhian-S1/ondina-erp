@@ -37,6 +37,14 @@ For HU-12 the alert surface needs its own choice:
 
 Recommended: the in-app list, with the threshold editable by an administrator.
 
+## Client decision (2026-12-16)
+
+- Inactive after 30 days (unchanged). On inactivity: notify the seller, let the administrator reassign the customer and record the removal of goods on loan.
+- When a seller leaves, their customers are split among the other sellers.
+- Required customer data: name, address, phone, RUT, map location, visit days, shop name and owner, goods on loan; track company containers held by each customer (no deposit). Tracked in #141.
+- Visits without a sale are recorded with a reason (#142, implemented: `registrar_visita_sin_compra`, table `visitas_sin_compra`); phone/WhatsApp orders are recorded and assigned (#143, implemented: "Pedidos" screen, `registrar_pedido`/`cerrar_pedido`).
+- Source: [client decisions](client-decisions-2026-12-16.md).
+
 ## Acceptance criteria
 
 - [ ] A seller sees history only for customers of their sucursal (pgTAP with two sucursales and two sellers).

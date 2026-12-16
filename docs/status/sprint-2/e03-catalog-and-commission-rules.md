@@ -41,6 +41,12 @@ Administrators maintain products and container types, including deactivation wit
 
 **Recommendation: A, including the simulation RPC.** #63 asks to "probar el resultado antes de activar"; define it in E1 as a recalculation over a past period that writes nothing.
 
+## Client decision (2026-12-16)
+
+- Commission is a fixed amount per unit sold, per product (20 L $100, 10 L $40, ice $40), the same for every seller and paid weekly. Implemented in #138: `monto_fijo` multiplies the units of each line, and a rule may target one product, which wins over the rule for its type. Percentage rules keep the prorated net base (D-COM-1); the client's per-unit model does not depend on discounts.
+- The price list has wholesale, unit and apartment prices; the catalog stores one price per product (#139).
+- Source: [client decisions](client-decisions-2026-12-16.md).
+
 ## Acceptance criteria
 
 - [ ] Creating a duplicate product (normalized name) fails (pgTAP).

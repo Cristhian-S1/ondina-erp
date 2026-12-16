@@ -39,3 +39,16 @@ The global setup creates one login-capable synthetic account per role and branch
 For frontend changes, run lint/build and tests exercising the affected behavior. Vitest/Testing Library does not certify remote RPC, RLS or trigger behavior; use isolated integration evidence for those changes.
 For documentation/configuration, check syntax, references and dated claims. For changed scripts, verify the relevant real workflow without production fixtures. Repeat checks when new changes or unresolved failures justify it.
 Keep tasks and execution status in Beads: run `bd prime` to recover durable context and close work only when its acceptance criteria are met. A screen or successful build does not establish a user story's acceptance; consult [implementation status](../status/user-stories.md).
+
+## Browser QA walk and monkey test
+
+`frontend/scripts/qa/recorrer.mjs` signs in as each role in `scripts/qa/plan.dev.json` and visits its routes at 390px and 1280px. It reports console and page errors, HTTP responses of 400 or more, horizontal overflow, error alerts, unexpected redirects, and denied routes that open. `npm run qa:monkey` also runs [gremlins.js](https://github.com/marmelab/gremlins.js) with a fixed seed (400 random actions per page), except on the `sinMonkey` pages, where random clicks could deactivate users or change the catalog.
+
+Run it against a local Vite server connected to ondina-dev, never against production (the script refuses the production URL):
+
+```bash
+npm run dev -- --port 5199
+QA_BASE_URL=http://localhost:5199 QA_CUENTAS=/path/outside/repo/ondina-dev-usuarios.txt npm run qa:monkey
+```
+
+`QA_CUENTAS` points to a local file with `email password` lines; it never goes into the repository. Set `CHROME` to a browser path if Playwright's own browser is not installed (`npx playwright install chromium`). The monkey can create test records in ondina-dev.

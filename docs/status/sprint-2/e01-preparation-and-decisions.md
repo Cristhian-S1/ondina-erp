@@ -41,6 +41,10 @@ Make the fleet dispatchable and turn the open `question` items into recorded dec
 | WhatsApp | Which sending mode? | Share sheet (user confirms) / Cloud API automatic notification / both phased ([E7](e07-gasto-receipt-whatsapp.md)) |
 | HU-16 | What is the map for, and is location tracking allowed? | See [E8](e08-map-and-gps.md) |
 
+## Client decision (2026-12-16)
+
+The questionnaire answers are recorded in [client decisions](client-decisions-2026-12-16.md). They settle inactivity (30 days), credit (none), receipts (deferred), commissions (per unit) and GPS scope, and add new work: offline sales (#145), visits without a sale (#142), phone orders (#143), discount and expense approval (#140, #144), customer data and loan goods (#141), price tiers (#139) and an owner read-only role (#146).
+
 ## Acceptance criteria
 
 - [ ] Each of the five items has a dated Decision section in its Beads issue (or a new issue for WhatsApp).

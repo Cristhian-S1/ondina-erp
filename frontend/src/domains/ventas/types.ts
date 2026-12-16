@@ -5,7 +5,7 @@
 import type { Database } from '../../types/database-generated.types'
 import type { Producto, TipoEmpaque } from '../../types'
 
-export type TipoCliente = 'mayorista' | 'minorista' | 'ocasional'
+export type TipoCliente = 'mayorista' | 'minorista' | 'ocasional' | 'departamento'
 export type MetodoPago = 'efectivo' | 'transferencia'
 export type TipoGasto = 'combustible' | 'averia' | 'otra'
 

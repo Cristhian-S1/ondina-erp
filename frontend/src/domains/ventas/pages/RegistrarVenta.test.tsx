@@ -123,7 +123,7 @@ describe('HU-01 · RegistrarVenta — cantidad 0', () => {
 
     // Cantidades ahora son textbox con formato miles (vacío = 0)
     const cantidadInputs = screen.getAllByRole('textbox') as HTMLInputElement[]
-    // Orden: row0 cantidad, row0 precio, row1 cantidad, row1 precio, row2 cantidad, row2 precio, descuento, observaciones
+    // Orden: row0 cantidad, row0 precio, row1 cantidad, row1 precio, row2 cantidad, row2 precio, observaciones (sin descuento para vendedores)
     const row0Cantidad = cantidadInputs[0] as HTMLInputElement
     setNativeValue(row0Cantidad, '5')
 
@@ -367,7 +367,12 @@ it('FX2 R4-01 · cliente ausente del catálogo se limpia y avisa sin enviarlo oc
   expect(api.registrarVenta).not.toHaveBeenCalled()
 })
 
-it.each(['precio', 'descuento'])('FX2 R4-02 · total cero por %s requiere confirmación explícita', async (caso) => {
+it('#140 · el vendedor no ve el campo de descuento', async () => {
+  await renderForm()
+  expect(screen.queryByLabelText('Descuento (CLP)')).not.toBeInTheDocument()
+})
+
+it.each(['precio'])('FX2 R4-02 · total cero por %s requiere confirmación explícita', async (caso) => {
   await renderForm()
   fireEvent.change(screen.getByLabelText('Cliente de tu cartera'), { target: { value: 'c1' } })
   fireEvent.change(screen.getByLabelText('Cantidad de Bidón POL'), { target: { value: '2' } })
@@ -467,4 +472,17 @@ describe('M1 · tarjeta individual por línea de producto', () => {
     })
     expect(screen.getAllByLabelText(/^Cantidad de /)).toHaveLength(tarjetas.length)
   })
+})
+
+it('#139 · el precio de cada línea sigue la lista del cliente elegido', async () => {
+  setup()
+  vi.mocked(api.obtenerProductosVenta).mockResolvedValue(PRODUCTOS.map(p => p.id === 'p1' ? { ...p, precio_mayor: 800 } : p))
+  vi.mocked(api.obtenerClientesRuta).mockResolvedValue([...CLIENTES, { ...CLIENTES[0], id: 'c2', nombre: 'Distribuidora Norte', tipo: 'mayorista' }])
+  renderWithProviders(<RegistrarVenta />, { perfil: PERFIL })
+  const precio = await screen.findByRole('textbox', { name: 'Precio unitario de Bidón POL' })
+  expect(precio).toHaveValue('1.000')
+  fireEvent.change(screen.getByLabelText('Cliente de tu cartera'), { target: { value: 'c2' } })
+  await waitFor(() => expect(precio).toHaveValue('800'))
+  fireEvent.change(screen.getByLabelText('Cliente de tu cartera'), { target: { value: 'c1' } })
+  await waitFor(() => expect(precio).toHaveValue('1.000'))
 })

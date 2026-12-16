@@ -55,6 +55,51 @@ export async function obtenerPaginaClientes(perfil: Perfil, sucursalSeleccionada
   } catch (error: unknown) { throw new Error(mensajeErrorSupabase(error), { cause: error }) }
 }
 
+// --- #142: visitas sin compra ---
+export async function registrarVisitaSinCompra(clienteId: string, motivo: string, observacion: string): Promise<void> {
+  const { error } = await supabase.rpc('registrar_visita_sin_compra', {
+    p_cliente_id: clienteId, p_motivo: motivo, p_observacion: observacion.trim() || undefined,
+  })
+  if (error) throw new Error(mensajeErrorSupabase(error), { cause: error })
+}
+
+// --- #143: pedidos por teléfono o WhatsApp ---
+export interface Pedido {
+  id: string
+  canal: 'telefono' | 'whatsapp' | 'presencial'
+  detalle: string
+  estado: 'pendiente' | 'entregado' | 'cancelado'
+  motivo_cierre: string | null
+  creado_en: string
+  cerrado_en: string | null
+  cliente: { nombre: string; direccion: string; telefono: string | null } | null
+  vendedor: { nombres: string; apellidos: string } | null
+}
+
+// Pending orders plus those closed in the last 7 days; RLS limits rows to the caller's scope.
+export async function obtenerPedidos(sucursalId?: string): Promise<Pedido[]> {
+  const desde = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString()
+  let consulta = supabase.from('pedidos')
+    .select('id, canal, detalle, estado, motivo_cierre, creado_en, cerrado_en, cliente:clientes(nombre, direccion, telefono), vendedor:perfiles!pedidos_vendedor_id_fkey(nombres, apellidos)')
+    .or(`estado.eq.pendiente,creado_en.gte.${desde}`)
+  if (sucursalId) consulta = consulta.eq('sucursal_id', sucursalId)
+  const { data, error } = await consulta.order('creado_en', { ascending: false }).limit(200).returns<Pedido[]>()
+  if (error) throw new Error('No fue posible cargar los pedidos. Inténtalo de nuevo.', { cause: error })
+  return data ?? []
+}
+
+export async function registrarPedido(clienteId: string, canal: string, detalle: string, vendedorId?: string): Promise<void> {
+  const { error } = await supabase.rpc('registrar_pedido', {
+    p_cliente_id: clienteId, p_canal: canal, p_detalle: detalle.trim(), p_vendedor_id: vendedorId || undefined,
+  })
+  if (error) throw new Error(mensajeErrorSupabase(error), { cause: error })
+}
+
+export async function cerrarPedido(pedidoId: string, entregado: boolean, motivo?: string): Promise<void> {
+  const { error } = await supabase.rpc('cerrar_pedido', { p_pedido_id: pedidoId, p_entregado: entregado, p_motivo: motivo?.trim() || undefined })
+  if (error) throw new Error(mensajeErrorSupabase(error), { cause: error })
+}
+
 // --- HU-02: crear cliente ---
 export interface CrearClientePayload {
   nombre: string
@@ -115,7 +160,7 @@ export async function obtenerProductosVenta(): Promise<ProductoVenta[]> {
     const { data, error } = await supabase
       .from('productos')
       .select(
-        'id, nombre, tipo, tipo_empaque_id, precio_base, activo, creado_en, tipos_empaque(id, nombre, categoria)',
+        'id, nombre, tipo, tipo_empaque_id, precio_base, precio_mayor, precio_departamento, activo, creado_en, tipos_empaque(id, nombre, categoria)',
       )
       .eq('activo', true)
       .order('nombre')
@@ -190,7 +235,7 @@ export async function obtenerPaginaGastos(perfil: Perfil, dia: string, pagina = 
   try {
     const [desde, hasta] = limitesGastos(dia)
     const { data, count, error } = await supabase.from('gastos_extras')
-      .select('id, tipo, monto, motivo, creado_en, anulado, vendedor_id, sucursal_id, comprobante_url', { count: 'exact' })
+      .select('id, tipo, monto, motivo, creado_en, anulado, estado, motivo_revision, vendedor_id, sucursal_id, comprobante_url', { count: 'exact' })
       .eq('vendedor_id', perfil.id).eq('sucursal_id', perfil.sucursal_id ?? '')
       .gte('creado_en', desde).lt('creado_en', hasta)
       .order('creado_en', { ascending: false }).order('id', { ascending: false })
@@ -208,7 +253,7 @@ export async function obtenerTotalGastosHoy(perfil: Perfil, dia: string): Promis
     let total = 0
     for (let offset = 0; ; offset += 500) {
       const { data, count, error } = await supabase.from('gastos_extras').select('monto', { count: 'exact' })
-        .eq('vendedor_id', perfil.id).eq('sucursal_id', perfil.sucursal_id ?? '').eq('anulado', false)
+        .eq('vendedor_id', perfil.id).eq('sucursal_id', perfil.sucursal_id ?? '').eq('anulado', false).eq('estado', 'aprobado')
         .gte('creado_en', desde).lt('creado_en', hasta)
         .order('id', { ascending: true }).range(offset, offset + 499).returns<{ monto: number }[]>()
       if (error) throw new Error('No fue posible cargar el total de gastos. Inténtalo de nuevo.')
@@ -334,6 +379,7 @@ export interface ComisionVendedor {
   monto_fijo: number | null
   ventas_del_tipo: number
   comision: number
+  unidades: number
 }
 
 export async function obtenerMiComision(
@@ -445,19 +491,22 @@ export interface GastoDia {
   monto: number
   motivo: string | null
   anulado: boolean
+  estado: 'pendiente' | 'aprobado' | 'rechazado'
+  motivo_revision: string | null
   vendedor: { nombres: string; apellidos: string } | null
 }
 
-function rangoHoy() {
-  const inicio = new Date()
+// dia: YYYY-MM-DD in local time; empty means today.
+function rangoDia(dia?: string) {
+  const inicio = dia ? new Date(`${dia}T00:00:00`) : new Date()
   inicio.setHours(0, 0, 0, 0)
   const fin = new Date(inicio)
   fin.setDate(fin.getDate() + 1)
   return { desde: inicio.toISOString(), hasta: fin.toISOString() }
 }
 
-export async function obtenerVentasDia(sucursalId: string): Promise<VentaDia[]> {
-  const { desde, hasta } = rangoHoy()
+export async function obtenerVentasDia(sucursalId: string, dia?: string): Promise<VentaDia[]> {
+  const { desde, hasta } = rangoDia(dia)
   const { data, error } = await supabase
     .from('ventas')
     .select('id, creado_en, total, metodo_pago, tipo_documento, folio_documento, anulado, vendedor:perfiles!ventas_vendedor_id_sucursal_id_fkey(nombres, apellidos), cliente:clientes!ventas_cliente_id_sucursal_id_fkey(nombre), venta_detalles(cantidad, subtotal, producto:productos(nombre))')
@@ -472,11 +521,11 @@ export async function obtenerVentasDia(sucursalId: string): Promise<VentaDia[]> 
   return (data ?? []).map((venta) => ({ ...venta, total: Number(venta.total) }))
 }
 
-export async function obtenerGastosDia(sucursalId: string): Promise<GastoDia[]> {
-  const { desde, hasta } = rangoHoy()
+export async function obtenerGastosDia(sucursalId: string, dia?: string): Promise<GastoDia[]> {
+  const { desde, hasta } = rangoDia(dia)
   const { data, error } = await supabase
     .from('gastos_extras')
-    .select('id, creado_en, tipo, monto, motivo, anulado, vendedor:perfiles!gastos_extras_vendedor_id_sucursal_id_fkey(nombres, apellidos)')
+    .select('id, creado_en, tipo, monto, motivo, anulado, estado, motivo_revision, vendedor:perfiles!gastos_extras_vendedor_id_sucursal_id_fkey(nombres, apellidos)')
     .eq('sucursal_id', sucursalId)
     .gte('creado_en', desde)
     .lt('creado_en', hasta)
@@ -500,5 +549,17 @@ export async function anularVenta(ventaId: string, motivo: string): Promise<void
 
 export async function anularGasto(gastoId: string, motivo: string): Promise<void> {
   const { error } = await supabase.rpc('anular_gasto', { p_gasto_id: gastoId, p_motivo: motivo.trim() })
+  if (error) throw new Error(mensajeAnulacion(error), { cause: error })
+}
+
+// #140: only administration discounts a sale, after it is registered.
+export async function aplicarDescuentoVenta(ventaId: string, descuento: number, motivo: string): Promise<void> {
+  const { error } = await supabase.rpc('aplicar_descuento_venta', { p_venta_id: ventaId, p_descuento: descuento, p_motivo: motivo.trim() })
+  if (error) throw new Error(mensajeAnulacion(error), { cause: error })
+}
+
+// #144: expenses wait for approval; a rejection needs a reason.
+export async function revisarGasto(gastoId: string, aprobar: boolean, motivo?: string): Promise<void> {
+  const { error } = await supabase.rpc('revisar_gasto', { p_gasto_id: gastoId, p_aprobar: aprobar, p_motivo: motivo?.trim() || undefined })
   if (error) throw new Error(mensajeAnulacion(error), { cause: error })
 }

@@ -420,3 +420,7 @@ enabled = true
 [functions.limpiar-comprobantes-huerfanos]
 # Called by pg_cron with x-cron-secret, not with a user JWT.
 verify_jwt = false
+
+[functions.admin-usuarios]
+# Called from the browser with the user session; the RPCs authorize each action.
+verify_jwt = true

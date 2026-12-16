@@ -37,6 +37,10 @@ Prepared 2026-10-21 on `develop` at `edaa424`. This is a plan with options per s
 | W6 | E6 |
 | W7 | E8 (if ratified) and E9, then Documentation |
 
+## Client decisions (2026-12-16)
+
+The Arica administrator answered the development questionnaire. The [client decisions](client-decisions-2026-12-16.md) page records every answer, its impact and its issue (#135 closed; follow-up work in #138–#146). Stage pages below carry a short "Client decision" section where an answer changes their scope.
+
 ## Status of issues and stories (2026-10-21)
 
 Sources: `gh issue list --state all`, `bd list`, `bd ready`, `bd blocked`, the [story status matrix](../user-stories.md) and the code paths named in each stage.
