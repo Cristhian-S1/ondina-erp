@@ -1474,6 +1474,63 @@ export type Database = {
           },
         ]
       }
+      pedidos: {
+        Row: {
+          canal: string
+          cerrado_en: string | null
+          cliente_id: string
+          creado_en: string
+          creado_por: string
+          detalle: string
+          estado: string
+          id: string
+          motivo_cierre: string | null
+          sucursal_id: string
+          vendedor_id: string
+        }
+        Insert: {
+          canal: string
+          cerrado_en?: string | null
+          cliente_id: string
+          creado_en?: string
+          creado_por: string
+          detalle: string
+          estado?: string
+          id?: string
+          motivo_cierre?: string | null
+          sucursal_id: string
+          vendedor_id: string
+        }
+        Update: {
+          canal?: string
+          cerrado_en?: string | null
+          cliente_id?: string
+          creado_en?: string
+          creado_por?: string
+          detalle?: string
+          estado?: string
+          id?: string
+          motivo_cierre?: string | null
+          sucursal_id?: string
+          vendedor_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pedidos_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pedidos_vendedor_id_fkey"
+            columns: ["vendedor_id"]
+            isOneToOne: false
+            referencedRelation: "perfiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       v_bidones_vacios_vendedor: {
@@ -1791,6 +1848,14 @@ export type Database = {
       }
       aplicar_descuento_venta: {
         Args: { p_descuento: number; p_motivo: string; p_venta_id: string }
+        Returns: undefined
+      }
+      registrar_pedido: {
+        Args: { p_canal: string; p_cliente_id: string; p_detalle: string; p_vendedor_id?: string }
+        Returns: string
+      }
+      cerrar_pedido: {
+        Args: { p_entregado: boolean; p_motivo?: string; p_pedido_id: string }
         Returns: undefined
       }
       clientes_seguimiento: {

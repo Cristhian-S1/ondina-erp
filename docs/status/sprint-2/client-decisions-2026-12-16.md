@@ -11,7 +11,7 @@ The Ondina administrator for the Arica branch answered the development questionn
 | 3 | Inactive customer action | Notify the customer's seller; the administrator can reassign the customer; record the removal of goods on loan | Reassignment and loan-goods record are missing | #141 |
 | 4 | Seller leaves | Their customers are split among the other sellers | Bulk reassignment is missing | #141 |
 | 5 | Visits without a sale | Record them with a reason | New table and screen | #142 |
-| 6 | Phone/WhatsApp orders | Record them and assign them to a seller | New capability | #143 |
+| 6 | Phone/WhatsApp orders | Record them and assign them to a seller | Implemented: "Pedidos" screen; admin or seller records the order, it is assigned to a seller of the customer's branch, who marks it delivered or cancelled (with reason) | #143 |
 | 7 | Credit | No credit sales | Nothing to build | — |
 | 8 | Discounts | No special prices per customer; every discount needs authorization | Implemented: sellers register at list price (enforced in the database); the branch administrator applies a discount with a reason in "Ventas del día" (`aplicar_descuento_venta`) | #140 |
 | 9 | Cancellation window | Always, with authorization | Implemented: any day; past-day units return to bodega ([E6](e06-corrections-and-cancellation.md)) | HU-13 #61 |

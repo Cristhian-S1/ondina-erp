@@ -55,6 +55,43 @@ export async function obtenerPaginaClientes(perfil: Perfil, sucursalSeleccionada
   } catch (error: unknown) { throw new Error(mensajeErrorSupabase(error), { cause: error }) }
 }
 
+// --- #143: pedidos por teléfono o WhatsApp ---
+export interface Pedido {
+  id: string
+  canal: 'telefono' | 'whatsapp' | 'presencial'
+  detalle: string
+  estado: 'pendiente' | 'entregado' | 'cancelado'
+  motivo_cierre: string | null
+  creado_en: string
+  cerrado_en: string | null
+  cliente: { nombre: string; direccion: string; telefono: string | null } | null
+  vendedor: { nombres: string; apellidos: string } | null
+}
+
+// Pending orders plus those closed in the last 7 days; RLS limits rows to the caller's scope.
+export async function obtenerPedidos(sucursalId?: string): Promise<Pedido[]> {
+  const desde = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString()
+  let consulta = supabase.from('pedidos')
+    .select('id, canal, detalle, estado, motivo_cierre, creado_en, cerrado_en, cliente:clientes(nombre, direccion, telefono), vendedor:perfiles!pedidos_vendedor_id_fkey(nombres, apellidos)')
+    .or(`estado.eq.pendiente,creado_en.gte.${desde}`)
+  if (sucursalId) consulta = consulta.eq('sucursal_id', sucursalId)
+  const { data, error } = await consulta.order('creado_en', { ascending: false }).limit(200).returns<Pedido[]>()
+  if (error) throw new Error('No fue posible cargar los pedidos. Inténtalo de nuevo.', { cause: error })
+  return data ?? []
+}
+
+export async function registrarPedido(clienteId: string, canal: string, detalle: string, vendedorId?: string): Promise<void> {
+  const { error } = await supabase.rpc('registrar_pedido', {
+    p_cliente_id: clienteId, p_canal: canal, p_detalle: detalle.trim(), p_vendedor_id: vendedorId || undefined,
+  })
+  if (error) throw new Error(mensajeErrorSupabase(error), { cause: error })
+}
+
+export async function cerrarPedido(pedidoId: string, entregado: boolean, motivo?: string): Promise<void> {
+  const { error } = await supabase.rpc('cerrar_pedido', { p_pedido_id: pedidoId, p_entregado: entregado, p_motivo: motivo?.trim() || undefined })
+  if (error) throw new Error(mensajeErrorSupabase(error), { cause: error })
+}
+
 // --- HU-02: crear cliente ---
 export interface CrearClientePayload {
   nombre: string
