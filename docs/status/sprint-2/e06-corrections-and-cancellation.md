@@ -33,6 +33,12 @@ Administrators cancel or correct sales, dispatches, production and expenses with
 - That keeps the `002_security` assertion valid and avoids shipping other sucursales' full OLD/NEW JSON.
 - Define the expense rule (add `gastos_extras` to `proteger_movimiento` plus a cancellation flag) in E1, because [E7](e07-gasto-receipt-whatsapp.md) attaches receipts to the same rows.
 
+## Client decision (2026-12-16)
+
+- A sale can be cancelled at any time with authorization; no field corrections were requested, so cancel-and-register-again closes HU-13.
+- Open decision: cancellation is limited to the same day because the database compensation returns units to the seller's load (`trg_venta_anular`, and the dispatch/production triggers). For a past day that load was already settled in bodega, so restoring it would invent stock. Allowing past-day cancellation needs a compensation rule (for example, to bodega stock, or no stock movement with an audit note) agreed with the client before the restriction is lifted.
+- Source: [client decisions](client-decisions-2026-12-16.md).
+
 ## Acceptance criteria
 
 - [ ] Cancelling a sale compensates stock/carga exactly once; a second cancellation fails without a second movement (pgTAP).

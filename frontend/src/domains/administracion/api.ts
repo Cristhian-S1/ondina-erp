@@ -135,6 +135,7 @@ export async function guardarProducto(p: ProductoInput): Promise<string> {
 export interface ReglaComision {
   id: string
   tipo_producto: TipoProducto
+  producto_id: string | null
   porcentaje: number | null
   monto_fijo: number | null
   vigente_desde: string
@@ -144,7 +145,7 @@ export interface ReglaComision {
 export async function obtenerReglasComision(): Promise<ReglaComision[]> {
   const { data, error } = await supabase
     .from('reglas_comision')
-    .select('id, tipo_producto, porcentaje, monto_fijo, vigente_desde, vigente_hasta')
+    .select('id, tipo_producto, producto_id, porcentaje, monto_fijo, vigente_desde, vigente_hasta')
     .order('vigente_desde', { ascending: false })
     .limit(50)
     .returns<ReglaComision[]>()
@@ -152,11 +153,14 @@ export async function obtenerReglasComision(): Promise<ReglaComision[]> {
   return data ?? []
 }
 
-export async function nuevaReglaComision(tipo: TipoProducto, porcentaje: number | null, montoFijo: number | null): Promise<void> {
+export async function nuevaReglaComision(
+  tipo: TipoProducto, porcentaje: number | null, montoFijo: number | null, productoId: string | null = null,
+): Promise<void> {
   const { error } = await supabase.rpc('nueva_regla_comision', {
     p_tipo: tipo,
     p_porcentaje: porcentaje ?? undefined,
     p_monto_fijo: montoFijo ?? undefined,
+    p_producto_id: productoId ?? undefined,
   })
   if (error) fallar(error)
 }

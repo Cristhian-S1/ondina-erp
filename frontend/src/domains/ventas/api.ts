@@ -334,6 +334,7 @@ export interface ComisionVendedor {
   monto_fijo: number | null
   ventas_del_tipo: number
   comision: number
+  unidades: number
 }
 
 export async function obtenerMiComision(

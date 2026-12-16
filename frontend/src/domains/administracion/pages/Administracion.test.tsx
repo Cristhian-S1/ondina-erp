@@ -62,7 +62,7 @@ it('creates a product with the parsed price and applies a new commission rule', 
 
   fireEvent.change(await screen.findByLabelText('Porcentaje (%)'), { target: { value: '7,5' } })
   fireEvent.click(screen.getByRole('button', { name: 'Aplicar nueva regla' }))
-  await waitFor(() => expect(api.nuevaReglaComision).toHaveBeenCalledWith('agua', 7.5, null))
+  await waitFor(() => expect(api.nuevaReglaComision).toHaveBeenCalledWith('agua', 7.5, null, null))
 })
 
 it('shows report totals for the branch of a branch administrator', async () => {
