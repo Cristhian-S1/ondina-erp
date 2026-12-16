@@ -6,9 +6,10 @@ import { useCarteraPaginada } from '../hooks/useCarteraPaginada'
 import Paginacion from '../../../components/Paginacion'
 import EstadoVista from '../../../components/EstadoVista'
 import { fmtFecha } from '../../../lib/format'
-import { btnPrimary, cardCls, inputCls, labelCls, tdCls, thCls } from '../../../lib/ui'
+import { btnPrimary, btnSecondary, cardCls, inputCls, labelCls, tdCls, thCls } from '../../../lib/ui'
 import { PlusCircleIcon, UsersIcon } from '../../../components/icons'
 import RegistrarCliente from './RegistrarCliente'
+import VisitaSinCompra from '../components/VisitaSinCompra'
 
 const TIPO_ETIQUETA: Record<string, string> = {
   mayorista: 'Mayorista',
@@ -39,6 +40,8 @@ function ClientesCartera() {
   const { data, isLoading, error, refetch } = consulta
   const faltaSeleccion = esAdmin && (!sucursalId || !vendedorId)
   const [modalOpen, setModalOpen] = useState(false)
+  const [visita, setVisita] = useState<{ id: string; nombre: string } | null>(null)
+  const [visitaOk, setVisitaOk] = useState('')
 
   return (
     <div className="space-y-6">
@@ -114,6 +117,7 @@ function ClientesCartera() {
                     <th className={thCls}>Dirección</th>
                     <th className={thCls}>Teléfono</th>
                     <th className={thCls}>Registrado</th>
+                    {!esAdmin && <th className={thCls}><span className="sr-only">Acciones</span></th>}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -137,6 +141,7 @@ function ClientesCartera() {
                       <td className={tdCls}>{c.direccion}</td>
                       <td className={tdCls}>{c.telefono ?? '—'}</td>
                       <td className={tdCls}>{fmtFecha(c.creado_en)}</td>
+                      {!esAdmin && <td className={tdCls}><button type="button" className={btnSecondary} onClick={() => setVisita(c)} aria-label={`Visita sin compra a ${c.nombre}`}>Visita sin compra</button></td>}
                     </tr>
                   ))}
                 </tbody>
@@ -178,6 +183,7 @@ function ClientesCartera() {
                     <dd className="text-right text-slate-900">{fmtFecha(c.creado_en)}</dd>
                   </div>
                 </dl>
+                {!esAdmin && <div className="border-t border-slate-100 px-4 py-3"><button type="button" className={`${btnSecondary} w-full`} onClick={() => setVisita(c)} aria-label={`Visita sin compra a ${c.nombre}`}>Visita sin compra</button></div>}
               </li>
             ))}
           </ul>
@@ -185,6 +191,8 @@ function ClientesCartera() {
       )}
 
       {!faltaSeleccion && <Paginacion pagina={consulta.pagina} total={consulta.total} onCambiar={consulta.setPagina} cargando={consulta.isFetching} etiqueta="Paginación de clientes" />}
+      {visitaOk && <p role="status" className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">Visita sin compra registrada para {visitaOk}.</p>}
+      <VisitaSinCompra cliente={visita} onClose={() => setVisita(null)} onRegistrada={setVisitaOk} />
       <RegistrarCliente key={`${sucursalId}:${vendedorId}`} open={modalOpen} onClose={() => setModalOpen(false)} sucursalId={sucursalId} vendedorId={vendedorId} onCreated={setVendedorId} />
     </div>
   )

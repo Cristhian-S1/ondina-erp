@@ -107,6 +107,7 @@ export default function SeguimientoClientes() {
                       <div className="text-right text-sm">
                         {c.inactivo && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">Inactivo</span>}
                         <p className="mt-1 text-slate-600">{c.ultima_compra ? `Última compra ${fmtFecha(c.ultima_compra)} (${c.dias_sin_comprar} días)` : 'Nunca ha comprado'}</p>
+                        {c.ultima_visita && <p className="text-xs text-slate-500">{c.visitas_sin_compra} {c.visitas_sin_compra === 1 ? 'visita' : 'visitas'} sin compra · última {fmtFecha(c.ultima_visita)}</p>}
                       </div>
                     </div>
                   </button>

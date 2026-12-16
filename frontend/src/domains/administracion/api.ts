@@ -69,6 +69,8 @@ export interface SeguimientoCliente {
   dias_sin_comprar: number
   dias_configurados: number
   inactivo: boolean
+  visitas_sin_compra: number
+  ultima_visita: string | null
 }
 
 export async function obtenerSeguimientoClientes(sucursalId?: string): Promise<SeguimientoCliente[]> {
