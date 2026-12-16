@@ -73,5 +73,7 @@ select lives_ok($sql$select public.configurar_dias_inactividad(10)$sql$, 'Global
 select is((select max(dias_configurados) from public.clientes_seguimiento()), 10, 'Follow-up uses the configured period');
 select ok((select count(distinct sucursal_id) from public.clientes_seguimiento()) >= 1, 'Global admin sees customers of every branch');
 
+reset role;
+select ok(exists(select 1 from public.auditoria where tabla = 'productos' and registro_id = (select producto from t)), 'Catalog changes are audited');
 select * from finish();
 rollback;
