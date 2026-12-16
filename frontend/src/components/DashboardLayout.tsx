@@ -137,7 +137,7 @@ export default function DashboardLayout() {
         role={modalAbierto ? 'dialog' : undefined}
         aria-modal={modalAbierto ? true : undefined}
         aria-label={modalAbierto ? 'Menú principal' : undefined}
-        className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col bg-brand-900 transition-all duration-300 ${
+        className={`fixed inset-y-0 left-0 z-40 flex w-64 print:hidden flex-col bg-brand-900 transition-all duration-300 ${
           mobileOpen ? 'translate-x-0' : '-translate-x-full'
         } ${collapsed ? 'lg:w-16' : 'lg:w-64'} lg:translate-x-0`}
       >
@@ -226,9 +226,9 @@ export default function DashboardLayout() {
         inert={modalAbierto}
         className={`flex min-h-svh w-full flex-col transition-[padding] duration-300 ${
           collapsed ? 'lg:pl-16' : 'lg:pl-64'
-        }`}
+        } print:pl-0`}
       >
-        <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-slate-200 bg-white/90 px-4 backdrop-blur">
+        <header className="sticky top-0 z-20 flex h-16 print:hidden items-center gap-3 border-b border-slate-200 bg-white/90 px-4 backdrop-blur">
           <button
             ref={menuButton}
             type="button"

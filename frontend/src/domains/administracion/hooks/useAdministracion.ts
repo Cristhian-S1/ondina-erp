@@ -1,7 +1,7 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { obtenerProductos, obtenerTiposEmpaque } from '../../../lib/catalog'
 import {
-  configurarDiasInactividad, guardarProducto, nuevaReglaComision, obtenerHistorialCliente, obtenerReglasComision,
+  HISTORIAL_PAGINA, configurarDiasInactividad, guardarProducto, nuevaReglaComision, obtenerHistorialCliente, obtenerReglasComision,
   obtenerReporte, obtenerSeguimientoClientes, obtenerVendedores,
   type FiltrosReporte, type ProductoInput,
 } from '../api'
@@ -58,9 +58,11 @@ export function useSeguimientoClientes(sucursalId?: string) {
 }
 
 export function useHistorialCliente(clienteId: string | null) {
-  return useQuery({
+  return useInfiniteQuery({
     queryKey: ['seguimiento-clientes', 'historial', clienteId],
-    queryFn: () => obtenerHistorialCliente(clienteId as string),
+    queryFn: ({ pageParam }) => obtenerHistorialCliente(clienteId as string, pageParam),
+    initialPageParam: 0,
+    getNextPageParam: (ultima, paginas) => (ultima.length === HISTORIAL_PAGINA ? paginas.length : undefined),
     enabled: !!clienteId,
   })
 }

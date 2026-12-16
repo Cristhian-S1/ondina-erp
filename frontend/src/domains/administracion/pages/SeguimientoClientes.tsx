@@ -10,13 +10,14 @@ import { useHistorialCliente, useSeguimientoClientes } from '../hooks/useAdminis
 
 function Historial({ cliente, onClose }: { cliente: SeguimientoCliente | null; onClose: () => void }) {
   const historial = useHistorialCliente(cliente?.cliente_id ?? null)
+  const ventas = historial.data?.pages.flat() ?? []
   return (
     <Dialog open={!!cliente} onClose={onClose} title={`Historial de ${cliente?.nombre ?? ''}`}
       description="Solo lectura. Para corregir una venta del día usa Ventas del día.">
       {historial.isPending ? <EstadoVista variante="cargando" mensaje="Cargando historial..." />
         : historial.error ? <EstadoVista variante="error" mensaje={historial.error.message} onReintentar={() => void historial.refetch()} />
-        : historial.data.length === 0 ? <EstadoVista variante="vacio" mensaje="Este cliente aún no tiene compras." />
-        : <ul className="max-h-[60vh] space-y-3 overflow-y-auto">{historial.data.map((v) => (
+        : ventas.length === 0 ? <EstadoVista variante="vacio" mensaje="Este cliente aún no tiene compras." />
+        : <ul className="max-h-[60vh] space-y-3 overflow-y-auto">{ventas.map((v) => (
           <li key={v.id} className="rounded-lg border border-slate-200 p-3">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <p className="text-sm font-medium text-slate-900">{fmtFechaHora(v.creado_en)} · {v.vendedor ? `${v.vendedor.nombres} ${v.vendedor.apellidos}` : 'Vendedor'}</p>
@@ -24,7 +25,11 @@ function Historial({ cliente, onClose }: { cliente: SeguimientoCliente | null; o
             </div>
             <p className="mt-1 text-sm text-slate-700">{v.venta_detalles.map((d) => `${d.cantidad} × ${d.producto?.nombre ?? 'Producto'} ($${formatMiles(d.subtotal)})`).join(', ')}</p>
             <p className="mt-1 text-xs text-slate-500">{v.metodo_pago}{v.descuento > 0 ? ` · descuento $${formatMiles(v.descuento)}` : ''}{v.anulado ? ' · Anulada' : ''}</p>
-          </li>))}</ul>}
+          </li>))}
+          {historial.hasNextPage && (
+            <li><button type="button" className={`${btnSecondary} w-full`} disabled={historial.isFetchingNextPage}
+              onClick={() => void historial.fetchNextPage()}>{historial.isFetchingNextPage ? 'Cargando...' : 'Cargar más'}</button></li>
+          )}</ul>}
     </Dialog>
   )
 }
