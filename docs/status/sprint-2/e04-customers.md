@@ -42,7 +42,7 @@ Recommended: the in-app list, with the threshold editable by an administrator.
 - Inactive after 30 days (unchanged). On inactivity: notify the seller, let the administrator reassign the customer and record the removal of goods on loan.
 - When a seller leaves, their customers are split among the other sellers.
 - Required customer data: name, address, phone, RUT, map location, visit days, shop name and owner, goods on loan; track company containers held by each customer (no deposit). Tracked in #141.
-- Visits without a sale are recorded with a reason (#142); phone/WhatsApp orders are recorded and assigned (#143).
+- Visits without a sale are recorded with a reason (#142, implemented: `registrar_visita_sin_compra`, table `visitas_sin_compra`); phone/WhatsApp orders are recorded and assigned (#143).
 - Source: [client decisions](client-decisions-2026-12-16.md).
 
 ## Acceptance criteria
