@@ -14,6 +14,7 @@ import {
 
 const allowedRoles: Role[] = ['vendedor', 'administrador']
 const commissionRoles: Role[] = ['vendedor']
+const adminRoles: Role[] = ['administrador']
 
 const fallback = <EstadoVista variante="cargando" mensaje="Cargando página..." />
 
@@ -22,6 +23,7 @@ const pages = {
   Ventas: lazy(() => import('./pages/Ventas')),
   RegistrarVenta: lazy(() => import('./pages/RegistrarVenta')),
   Gastos: lazy(() => import('./pages/Gastos')),
+  VentasDia: lazy(() => import('./pages/VentasDia')),
   Carga: lazy(() => import('./pages/Carga')),
   RankingVendedores: lazy(() => import('./pages/RankingVendedores')),
   MiComision: lazy(() => import('./pages/MiComision')),
@@ -61,6 +63,12 @@ const ventasModule: DomainModule = {
       roles: allowedRoles,
     },
     {
+      path: '/ventas/dia',
+      label: 'Ventas del día',
+      icon: ClipboardListIcon,
+      roles: adminRoles,
+    },
+    {
       path: '/mi-comision',
       label: 'Mi comisión',
       icon: PercentIcon,
@@ -80,6 +88,7 @@ const ventasModule: DomainModule = {
     { path: '/clientes', roles: allowedRoles, element: <Suspense fallback={fallback}><pages.Clientes /></Suspense> },
     { path: '/carga', roles: allowedRoles, element: <Suspense fallback={fallback}><pages.Carga /></Suspense> },
     { path: '/gastos', roles: allowedRoles, element: <Suspense fallback={fallback}><pages.Gastos /></Suspense> },
+    { path: '/ventas/dia', roles: adminRoles, element: <Suspense fallback={fallback}><pages.VentasDia /></Suspense> },
     { path: '/mi-comision', roles: commissionRoles, element: <Suspense fallback={fallback}><pages.MiComision /></Suspense> },
     { path: '/ranking-vendedores', roles: allowedRoles, element: <Suspense fallback={fallback}><pages.RankingVendedores /></Suspense> },
   ],
