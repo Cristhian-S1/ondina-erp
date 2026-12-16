@@ -191,3 +191,9 @@ and the remote gates are in [reconciliation](../../supabase/reconciliation.md#b6
 Migration `20261216120000_retencion_y_limites.sql` schedules two `pg_cron` jobs: `retencion-ubicaciones-vendedores` deletes GPS pings older than 90 days, and `limpiar-comprobantes-huerfanos` calls the Edge Function of the same name, which removes receipt photos that no expense points at after 24 hours. Storage objects cannot be deleted with SQL, which is why the second job goes through the function.
 
 Each project needs, once and outside migrations: the function deployed (`supabase functions deploy limpiar-comprobantes-huerfanos`), a random `CRON_SECRET` function secret, and two Vault secrets read by the job, `project_url` (`https://<ref>.supabase.co`) and `cron_secret` (the same value as `CRON_SECRET`). Without them the nightly call fails and nothing is deleted. Check results in `net._http_response`.
+
+## User administration
+
+Migration `20261216150000_gestion_usuarios.sql` holds every authorization rule for HU-10 / #126 in RPCs (`listar_usuarios`, `preparar_alta_usuario`, `registrar_perfil_usuario`, `actualizar_usuario`, `cambiar_estado_usuario`, `autorizar_cambio_password`). The `admin-usuarios` Edge Function calls them with the caller's JWT and only then uses the service key for Auth: create the account (and delete it again if the profile insert fails), change a password, and ban or unban on deactivation. A branch administrator manages non-administrator users of their branch; the global administrator manages everyone; nobody changes their own role or branch or deactivates themselves.
+
+Deploy the function to each project after the migration, with JWT verification on (`supabase/config.toml`): `supabase functions deploy admin-usuarios --project-ref <ref>`. It needs no extra secrets. Verified end to end on ondina-dev on 2026-12-16.

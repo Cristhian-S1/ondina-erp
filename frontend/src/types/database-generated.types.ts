@@ -1775,9 +1775,67 @@ export type Database = {
           vendedor_id: string
         }[]
       }
+      actualizar_usuario: {
+        Args: {
+          p_id: string
+          p_apellidos: string
+          p_nombres: string
+          p_rol: string
+          p_rut?: string | null
+          p_sucursal_id?: string | null
+          p_telefono?: string | null
+        }
+        Returns: undefined
+      }
+      autorizar_cambio_password: {
+        Args: { p_id: string }
+        Returns: undefined
+      }
+      cambiar_estado_usuario: {
+        Args: { p_activo: boolean; p_id: string }
+        Returns: undefined
+      }
       configurar_dias_inactividad: {
         Args: { p_dias: number }
         Returns: undefined
+      }
+      listar_usuarios: {
+        Args: { p_sucursal_id?: string }
+        Returns: {
+          activo: boolean
+          apellidos: string
+          creado_en: string
+          email: string
+          id: string
+          nombres: string
+          rol: string
+          rut: string | null
+          sucursal_id: string | null
+          telefono: string | null
+        }[]
+      }
+      preparar_alta_usuario: {
+        Args: {
+          p_apellidos: string
+          p_nombres: string
+          p_rol: string
+          p_rut?: string | null
+          p_sucursal_id?: string | null
+          p_telefono?: string | null
+        }
+        Returns: undefined
+      }
+      registrar_perfil_usuario: {
+        Args: {
+          p_id: string
+          p_apellidos: string
+          p_nombres: string
+          p_rol: string
+          p_rut?: string | null
+          p_sucursal_id?: string | null
+          p_telefono?: string | null
+        }
+        Returns: string
       }
       contar_ventas_jornada: {
         Args: { p_vendedor_id: string }

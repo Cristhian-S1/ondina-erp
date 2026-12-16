@@ -1,6 +1,6 @@
 import { supabase } from '../../lib/supabase'
 import { mensajeErrorSupabase } from '../../lib/errors'
-import type { TipoProducto } from '../../types'
+import type { Role, TipoProducto } from '../../types'
 
 // The admin RPCs raise Spanish messages with these codes; anything else gets the generic mapping.
 function mensajeAdmin(error: unknown): string {
@@ -159,4 +159,64 @@ export async function nuevaReglaComision(tipo: TipoProducto, porcentaje: number 
     p_monto_fijo: montoFijo ?? undefined,
   })
   if (error) fallar(error)
+}
+
+// --- HU-10 / #126: usuarios ---
+export interface Usuario {
+  id: string
+  email: string
+  nombres: string
+  apellidos: string
+  rut: string | null
+  telefono: string | null
+  rol: Role
+  sucursal_id: string | null
+  activo: boolean
+  creado_en: string
+}
+
+export interface UsuarioInput {
+  nombres: string
+  apellidos: string
+  rut: string
+  telefono: string
+  rol: Role
+  sucursal_id: string | null
+}
+
+export async function listarUsuarios(sucursalId?: string): Promise<Usuario[]> {
+  const { data, error } = await supabase.rpc('listar_usuarios', { p_sucursal_id: sucursalId })
+  if (error) fallar(error)
+  return (data ?? []) as Usuario[]
+}
+
+export async function actualizarUsuario(id: string, u: UsuarioInput): Promise<void> {
+  const { error } = await supabase.rpc('actualizar_usuario', {
+    p_id: id, p_nombres: u.nombres, p_apellidos: u.apellidos, p_rut: u.rut, p_telefono: u.telefono,
+    p_rol: u.rol, p_sucursal_id: u.sucursal_id,
+  })
+  if (error) fallar(error)
+}
+
+// Auth changes go through the admin-usuarios Edge Function; the service key never reaches the browser.
+async function invocarUsuarios(body: Record<string, unknown>): Promise<{ id?: string; aviso?: string }> {
+  const { data, error } = await supabase.functions.invoke('admin-usuarios', { body })
+  if (error) {
+    const respuesta = (error as { context?: unknown }).context
+    const detalle = respuesta instanceof Response ? await respuesta.json().catch(() => null) as { error?: string } | null : null
+    throw new Error(detalle?.error ?? 'No se pudo completar la acción. Revisa tu conexión e intenta de nuevo.', { cause: error })
+  }
+  return data ?? {}
+}
+
+export async function crearUsuario(u: UsuarioInput & { email: string; password: string }): Promise<string | undefined> {
+  return (await invocarUsuarios({ accion: 'crear', ...u })).id
+}
+
+export async function restablecerPassword(id: string, password: string): Promise<void> {
+  await invocarUsuarios({ accion: 'password', id, password })
+}
+
+export async function cambiarEstadoUsuario(id: string, activo: boolean): Promise<string | undefined> {
+  return (await invocarUsuarios({ accion: 'estado', id, activo })).aviso
 }
