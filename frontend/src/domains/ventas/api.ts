@@ -115,7 +115,7 @@ export async function obtenerProductosVenta(): Promise<ProductoVenta[]> {
     const { data, error } = await supabase
       .from('productos')
       .select(
-        'id, nombre, tipo, tipo_empaque_id, precio_base, activo, creado_en, tipos_empaque(id, nombre, categoria)',
+        'id, nombre, tipo, tipo_empaque_id, precio_base, precio_mayor, precio_departamento, activo, creado_en, tipos_empaque(id, nombre, categoria)',
       )
       .eq('activo', true)
       .order('nombre')

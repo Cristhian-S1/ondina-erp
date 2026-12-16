@@ -54,10 +54,11 @@ it('creates a product with the parsed price and applies a new commission rule', 
   fireEvent.click(await screen.findByRole('button', { name: 'Nuevo producto' }))
   fireEvent.change(screen.getByLabelText('Nombre'), { target: { value: 'Hielo saco 10 kg' } })
   fireEvent.change(screen.getByLabelText('Tipo', { selector: 'form[class*="space-y-4"] select' }), { target: { value: 'hielo' } })
-  fireEvent.change(screen.getByLabelText('Precio base'), { target: { value: '3500' } })
+  fireEvent.change(screen.getByLabelText('Precio por unidad'), { target: { value: '3500' } })
+  fireEvent.change(screen.getByLabelText('Precio por mayor'), { target: { value: '3000' } })
   fireEvent.click(screen.getByRole('button', { name: 'Guardar producto' }))
   await waitFor(() => expect(api.guardarProducto).toHaveBeenCalledWith({
-    id: undefined, nombre: 'Hielo saco 10 kg', tipo: 'hielo', tipo_empaque_id: null, precio_base: 3500, activo: true,
+    id: undefined, nombre: 'Hielo saco 10 kg', tipo: 'hielo', tipo_empaque_id: null, precio_base: 3500, precio_mayor: 3000, precio_departamento: null, activo: true,
   }))
 
   fireEvent.change(await screen.findByLabelText('Porcentaje (%)'), { target: { value: '7,5' } })

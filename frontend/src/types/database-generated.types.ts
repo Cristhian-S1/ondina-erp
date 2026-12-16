@@ -1020,6 +1020,8 @@ export type Database = {
           id: string
           nombre: string
           precio_base: number
+          precio_departamento: number | null
+          precio_mayor: number | null
           tipo: string
           tipo_empaque_id: string | null
         }
@@ -1029,6 +1031,8 @@ export type Database = {
           id?: string
           nombre: string
           precio_base: number
+          precio_departamento?: number | null
+          precio_mayor?: number | null
           tipo: string
           tipo_empaque_id?: string | null
         }
@@ -1038,6 +1042,8 @@ export type Database = {
           id?: string
           nombre?: string
           precio_base?: number
+          precio_departamento?: number | null
+          precio_mayor?: number | null
           tipo?: string
           tipo_empaque_id?: string | null
         }
@@ -1941,6 +1947,8 @@ export type Database = {
           p_id?: string
           p_nombre: string
           p_precio_base: number
+          p_precio_departamento?: number
+          p_precio_mayor?: number
           p_tipo: string
           p_tipo_empaque_id?: string
         }

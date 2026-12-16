@@ -115,6 +115,8 @@ export interface ProductoInput {
   tipo: TipoProducto
   tipo_empaque_id: string | null
   precio_base: number
+  precio_mayor: number | null
+  precio_departamento: number | null
   activo: boolean
 }
 
@@ -126,6 +128,8 @@ export async function guardarProducto(p: ProductoInput): Promise<string> {
     p_tipo_empaque_id: p.tipo_empaque_id ?? undefined,
     p_precio_base: p.precio_base,
     p_activo: p.activo,
+    p_precio_mayor: p.precio_mayor ?? undefined,
+    p_precio_departamento: p.precio_departamento ?? undefined,
   })
   if (error) fallar(error)
   return data as string

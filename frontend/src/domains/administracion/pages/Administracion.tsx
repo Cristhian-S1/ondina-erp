@@ -30,6 +30,8 @@ function FormularioProducto({ producto, onClose }: { producto: Producto | 'nuevo
     tipo: inicial?.tipo ?? 'agua' as TipoProducto,
     empaque: inicial?.tipo_empaque_id ?? '',
     precio: inicial ? formatMilesInput(String(inicial.precio_base)) : '',
+    mayor: inicial?.precio_mayor != null ? formatMilesInput(String(inicial.precio_mayor)) : '',
+    departamento: inicial?.precio_departamento != null ? formatMilesInput(String(inicial.precio_departamento)) : '',
     activo: inicial?.activo ?? true,
   })
   const nombreValido = form.nombre.trim().length >= 2 && form.nombre.trim().length <= 80
@@ -41,6 +43,8 @@ function FormularioProducto({ producto, onClose }: { producto: Producto | 'nuevo
     const datos: ProductoInput = {
       id: inicial?.id, nombre: form.nombre, tipo: form.tipo, tipo_empaque_id: form.empaque || null,
       precio_base: parseMiles(form.precio), activo: form.activo,
+      precio_mayor: form.mayor === '' ? null : parseMiles(form.mayor),
+      precio_departamento: form.departamento === '' ? null : parseMiles(form.departamento),
     }
     guardar.mutate(datos, { onSuccess: onClose })
   }
@@ -63,9 +67,18 @@ function FormularioProducto({ producto, onClose }: { producto: Producto | 'nuevo
           </select>
         </label>
       </div>
-      <label className={labelCls}>Precio base
-        <input className={inputCls} inputMode="numeric" value={form.precio} onChange={(e) => setForm({ ...form, precio: formatMilesInput(e.target.value) })} />
-      </label>
+      <div className="grid gap-4 sm:grid-cols-3">
+        <label className={labelCls}>Precio por unidad
+          <input className={inputCls} inputMode="numeric" value={form.precio} onChange={(e) => setForm({ ...form, precio: formatMilesInput(e.target.value) })} />
+        </label>
+        <label className={labelCls}>Precio por mayor
+          <input className={inputCls} inputMode="numeric" placeholder="Igual a unidad" value={form.mayor} onChange={(e) => setForm({ ...form, mayor: formatMilesInput(e.target.value) })} />
+        </label>
+        <label className={labelCls}>Precio departamento
+          <input className={inputCls} inputMode="numeric" placeholder="Igual a unidad" value={form.departamento} onChange={(e) => setForm({ ...form, departamento: formatMilesInput(e.target.value) })} />
+        </label>
+      </div>
+      <p className="text-xs text-slate-500">Al vender se usa el precio por mayor para clientes mayoristas y el de departamento para clientes de departamento; si está vacío, se usa el precio por unidad.</p>
       <label className="flex items-center gap-2 text-sm text-slate-700">
         <input type="checkbox" checked={form.activo} onChange={(e) => setForm({ ...form, activo: e.target.checked })} />
         Activo (disponible en ventas, despacho y producción)
@@ -98,7 +111,7 @@ function Catalogo({ editable }: { editable: boolean }) {
           <li key={p.id} className={`${cardCls} flex items-start justify-between gap-3 p-4 ${p.activo ? '' : 'opacity-60'}`}>
             <div>
               <p className="font-medium text-slate-900">{p.nombre}</p>
-              <p className="text-sm text-slate-600">{etiquetaTipo(p.tipo)} · {nombreEmpaque(p.tipo_empaque_id)} · ${formatMiles(p.precio_base)}</p>
+              <p className="text-sm text-slate-600">{etiquetaTipo(p.tipo)} · {nombreEmpaque(p.tipo_empaque_id)} · ${formatMiles(p.precio_base)}{p.precio_mayor != null ? ` · mayor $${formatMiles(p.precio_mayor)}` : ''}{p.precio_departamento != null ? ` · depto. $${formatMiles(p.precio_departamento)}` : ''}</p>
               {!p.activo && <p className="text-xs font-medium text-slate-500">Inactivo</p>}
             </div>
             {editable && <button type="button" className={btnSecondary} onClick={() => setEditando(p)} aria-label={`Editar ${p.nombre}`}>Editar</button>}

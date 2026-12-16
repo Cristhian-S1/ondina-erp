@@ -14,12 +14,14 @@ const TIPO_ETIQUETA: Record<string, string> = {
   mayorista: 'Mayorista',
   minorista: 'Minorista',
   ocasional: 'Ocasional',
+  departamento: 'Departamento',
 }
 
 const TIPO_CLASE: Record<string, string> = {
   mayorista: 'bg-sky-100 text-sky-700',
   minorista: 'bg-brand-50 text-brand-800',
   ocasional: 'bg-slate-100 text-slate-600',
+  departamento: 'bg-amber-100 text-amber-800',
 }
 
 export default function Clientes() {

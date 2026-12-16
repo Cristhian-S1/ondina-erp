@@ -13,11 +13,13 @@ import { btnPrimary, btnSecondary } from '../../../lib/ui'
 import { mensajeErrorSupabase } from '../../../lib/errors'
 import { Toast } from '../../../components/Toast'
 import { useToast } from '../../../components/toast-utils'
+import type { TipoCliente } from '../types'
 
-const TIPOS: { value: 'mayorista' | 'minorista' | 'ocasional'; label: string }[] = [
+const TIPOS: { value: TipoCliente; label: string }[] = [
   { value: 'minorista', label: 'Minorista' },
   { value: 'mayorista', label: 'Mayorista' },
   { value: 'ocasional', label: 'Ocasional' },
+  { value: 'departamento', label: 'Departamento' },
 ]
 
 interface Props {

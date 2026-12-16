@@ -473,3 +473,16 @@ describe('M1 · tarjeta individual por línea de producto', () => {
     expect(screen.getAllByLabelText(/^Cantidad de /)).toHaveLength(tarjetas.length)
   })
 })
+
+it('#139 · el precio de cada línea sigue la lista del cliente elegido', async () => {
+  setup()
+  vi.mocked(api.obtenerProductosVenta).mockResolvedValue(PRODUCTOS.map(p => p.id === 'p1' ? { ...p, precio_mayor: 800 } : p))
+  vi.mocked(api.obtenerClientesRuta).mockResolvedValue([...CLIENTES, { ...CLIENTES[0], id: 'c2', nombre: 'Distribuidora Norte', tipo: 'mayorista' }])
+  renderWithProviders(<RegistrarVenta />, { perfil: PERFIL })
+  const precio = await screen.findByRole('textbox', { name: 'Precio unitario de Bidón POL' })
+  expect(precio).toHaveValue('1.000')
+  fireEvent.change(screen.getByLabelText('Cliente de tu cartera'), { target: { value: 'c2' } })
+  await waitFor(() => expect(precio).toHaveValue('800'))
+  fireEvent.change(screen.getByLabelText('Cliente de tu cartera'), { target: { value: 'c1' } })
+  await waitFor(() => expect(precio).toHaveValue('1.000'))
+})

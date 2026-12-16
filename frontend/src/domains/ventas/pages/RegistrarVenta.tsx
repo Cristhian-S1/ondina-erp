@@ -21,6 +21,7 @@ import { btnSecondary, cardCls, errorTextCls, thCls } from '../../../lib/ui'
 import { PlusCircleIcon } from '../../../components/icons'
 import CampoFormulario from '../../../components/CampoFormulario'
 import FilaProductoVenta from '../components/FilaProductoVenta'
+import { precioParaCliente } from '../precios'
 import PersistenciaBorradorVenta from '../components/PersistenciaBorradorVenta'
 import ResumenFormularioVenta from '../components/ResumenFormularioVenta'
 import ResumenVentaConfirmada from '../components/ResumenVentaConfirmada'
@@ -176,6 +177,19 @@ function FormularioVenta({ identidad }: { identidad: RefObject<string | undefine
   }, [confirmada, setFocus])
   const idsSeleccionados = useWatch({ control, name: 'detalles', compute: detalles => detalles.map(item => item.productoId).join('|') }).split('|')
   const productoPorId = useMemo(() => new Map((productos.data ?? []).map(item => [item.id, item])), [productos.data])
+  // #139: each line's price follows the selected customer's price list.
+  const clienteId = useWatch({ control, name: 'clienteId' })
+  const tipoCliente = clientes.data?.find(item => item.id === clienteId)?.tipo ?? null
+  const catalogo = useMemo(() => (productos.data ?? []).map(item => ({ ...item, precio_base: precioParaCliente(item, tipoCliente) })), [productos.data, tipoCliente])
+  const tipoAnterior = useRef(tipoCliente)
+  useEffect(() => {
+    if (tipoAnterior.current === tipoCliente) return
+    tipoAnterior.current = tipoCliente
+    getValues('detalles').forEach((detalle, index) => {
+      const producto = productoPorId.get(detalle.productoId)
+      if (producto) setValue(`detalles.${index}.precioUnitario`, precioParaCliente(producto, tipoCliente), { shouldDirty: true })
+    })
+  }, [tipoCliente, productoPorId, getValues, setValue])
   const cargaPorProducto = useMemo(() => new Map((carga.data ?? []).map(item => [item.producto_id, item.cantidad])), [carga.data])
   const esAdmin = perfil?.rol === 'administrador'
   const errorLectura = clientes.error || productos.error || carga.error
@@ -276,7 +290,7 @@ function FormularioVenta({ identidad }: { identidad: RefObject<string | undefine
         </div>
         <div className="@container min-w-0"><div className="min-w-0 @4xl:overflow-x-auto"><table role="table" className="block w-full @4xl:table">
           <thead role="rowgroup" className="sr-only @4xl:not-sr-only @4xl:table-header-group"><tr role="row" className="bg-slate-50">{['Producto', 'Disponible', 'Cantidad', 'Precio unit.', 'Subtotal', ''].map((titulo, index) => <th role="columnheader" scope="col" key={index} className={thCls}>{titulo}</th>)}</tr></thead>
-          <tbody role="rowgroup" className="block space-y-3 bg-slate-50 p-2 sm:p-3 @4xl:table-row-group @4xl:space-y-0 @4xl:bg-transparent @4xl:p-0">{fields.map((field, index) => <FilaProductoVenta key={field.id} control={control} index={index} productos={productos.data ?? []} seleccionados={idsSeleccionados} carga={cargaPorProducto} puedeQuitar={fields.length > 1} onQuitar={() => remove(index)} />)}</tbody>
+          <tbody role="rowgroup" className="block space-y-3 bg-slate-50 p-2 sm:p-3 @4xl:table-row-group @4xl:space-y-0 @4xl:bg-transparent @4xl:p-0">{fields.map((field, index) => <FilaProductoVenta key={field.id} control={control} index={index} productos={catalogo} seleccionados={idsSeleccionados} carga={cargaPorProducto} puedeQuitar={fields.length > 1} onQuitar={() => remove(index)} />)}</tbody>
         </table></div></div>
         {errors.detalles?.message && <p className={`px-5 py-2 ${errorTextCls}`}>{errors.detalles.message}</p>}
       </section>

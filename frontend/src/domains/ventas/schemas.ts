@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
 // --- HU-02: registrar cliente ---
-export const tipoClienteEnum = z.enum(['mayorista', 'minorista', 'ocasional'])
+export const tipoClienteEnum = z.enum(['mayorista', 'minorista', 'ocasional', 'departamento'])
 
 export const crearClienteSchema = z.object({
   nombre: z.string().min(1, 'Ingresa el nombre').max(120, 'Máximo 120 caracteres'),
