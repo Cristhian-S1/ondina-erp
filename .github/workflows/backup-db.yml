@@ -1,0 +1,76 @@
+name: Respaldo de base de datos
+
+# Respaldo nocturno de producción (issue #41). Supabase Free no ofrece respaldos descargables,
+# así que este job vuelca roles, esquema y datos, los cifra con la llave pública del repositorio
+# (AES-256 + RSA-4096 OAEP) y los guarda 30 días como artefacto. Solo la llave privada, fuera de
+# GitHub, los descifra. No incluye archivos de Storage. Procedimiento: docs/engineering/backup-restore.md
+
+on:
+  schedule:
+    - cron: "15 7 * * *" # 04:15 en Chile (horario de verano)
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  backup:
+    name: Volcar, cifrar y guardar
+    if: github.repository == 'Cristhian-S1/ondina-erp'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: backups
+    permissions:
+      contents: read
+    concurrency:
+      group: backup-production
+      cancel-in-progress: false
+    steps:
+      - name: Checkout (solo la llave pública)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/backup-public-key.pem
+          sparse-checkout-cone-mode: false
+
+      - name: Setup Supabase CLI
+        uses: supabase/setup-cli@45a513f8c64c0bc8e0e3dfe572b5c95be85f6359 # v3.0.1
+        with:
+          version: 2.111.0
+
+      - name: Volcar y cifrar
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          set -euo pipefail
+          if [ -z "$SUPABASE_DB_URL" ]; then
+            echo "::error::Falta el secreto SUPABASE_DB_URL en el environment backups."
+            exit 1
+          fi
+          umask 077
+          work="$RUNNER_TEMP/respaldo"
+          out="$RUNNER_TEMP/salida"
+          mkdir -p "$work" "$out"
+          supabase db dump --db-url "$SUPABASE_DB_URL" --role-only -f "$work/roles.sql"
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f "$work/schema.sql"
+          supabase db dump --db-url "$SUPABASE_DB_URL" --data-only --use-copy -f "$work/data.sql"
+          test -s "$work/schema.sql" && test -s "$work/data.sql"
+          name="ondina-prod-$(date -u +%Y-%m-%dT%H%MZ)"
+          tar -C "$work" -czf "$work/$name.tar.gz" roles.sql schema.sql data.sql
+          openssl rand -out "$work/clave.bin" 32
+          openssl enc -aes-256-cbc -pbkdf2 -salt -in "$work/$name.tar.gz" -out "$out/$name.tar.gz.enc" -pass "file:$work/clave.bin"
+          openssl pkeyutl -encrypt -pubin -inkey .github/backup-public-key.pem -pkeyopt rsa_padding_mode:oaep \
+            -in "$work/clave.bin" -out "$out/$name.key.enc"
+          rm -rf "$work"
+          {
+            echo "## Respaldo $name"
+            echo "- Tamaño cifrado: $(du -h "$out/$name.tar.gz.enc" | cut -f1)"
+            echo "- Retención: 30 días (artefacto de esta ejecución)"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Guardar el respaldo cifrado
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: respaldo-ondina-${{ github.run_id }}
+          path: ${{ runner.temp }}/salida/
+          retention-days: 30
+          if-no-files-found: error
