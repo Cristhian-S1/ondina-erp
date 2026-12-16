@@ -1,9 +1,10 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { obtenerProductos, obtenerTiposEmpaque } from '../../../lib/catalog'
 import {
-  HISTORIAL_PAGINA, configurarDiasInactividad, guardarProducto, nuevaReglaComision, obtenerHistorialCliente, obtenerReglasComision,
+  HISTORIAL_PAGINA, actualizarUsuario, cambiarEstadoUsuario, crearUsuario, listarUsuarios, restablecerPassword,
+  configurarDiasInactividad, guardarProducto, nuevaReglaComision, obtenerHistorialCliente, obtenerReglasComision,
   obtenerReporte, obtenerSeguimientoClientes, obtenerVendedores,
-  type FiltrosReporte, type ProductoInput,
+  type FiltrosReporte, type ProductoInput, type UsuarioInput,
 } from '../api'
 import type { TipoProducto } from '../../../types'
 
@@ -65,4 +66,16 @@ export function useHistorialCliente(clienteId: string | null) {
     getNextPageParam: (ultima, paginas) => (ultima.length === HISTORIAL_PAGINA ? paginas.length : undefined),
     enabled: !!clienteId,
   })
+}
+
+export function useUsuarios(sucursalId?: string) {
+  const queryClient = useQueryClient()
+  const lista = useQuery({ queryKey: ['usuarios', sucursalId ?? 'todas'], queryFn: () => listarUsuarios(sucursalId) })
+  // Seller lists elsewhere (reports, dispatch) depend on profiles too.
+  const refrescar = () => queryClient.invalidateQueries()
+  const crear = useMutation({ mutationFn: (u: Parameters<typeof crearUsuario>[0]) => crearUsuario(u), onSuccess: refrescar })
+  const actualizar = useMutation({ mutationFn: ({ id, datos }: { id: string; datos: UsuarioInput }) => actualizarUsuario(id, datos), onSuccess: refrescar })
+  const estado = useMutation({ mutationFn: ({ id, activo }: { id: string; activo: boolean }) => cambiarEstadoUsuario(id, activo), onSuccess: refrescar })
+  const password = useMutation({ mutationFn: ({ id, clave }: { id: string; clave: string }) => restablecerPassword(id, clave) })
+  return { lista, crear, actualizar, estado, password }
 }
