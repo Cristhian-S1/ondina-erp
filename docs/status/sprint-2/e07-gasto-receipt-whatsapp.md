@@ -85,7 +85,7 @@ Sources: [send-messages](https://developers.facebook.com/documentation/business-
 ## Client decision (2026-12-16)
 
 - Allowed expenses: fuel, vehicle repairs, cleaning supplies, tyre repairs and small accessories. They are paid from sales cash and deducted at settlement; each seller always uses the same vehicle.
-- Every expense must be reported first and wait for administrator approval (#144).
+- Every expense must be reported first and wait for administrator approval (#144). Implemented: new expenses start `pendiente` (forced by a trigger), the branch administrator approves or rejects with a reason in "Ventas del día" (`revisar_gasto`), and the seller's daily total counts approved expenses only. Expenses recorded before this change stay approved.
 - Source: [client decisions](client-decisions-2026-12-16.md).
 
 ## Acceptance criteria

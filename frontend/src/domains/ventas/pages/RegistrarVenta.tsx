@@ -113,6 +113,8 @@ export default function RegistrarVenta() {
 
 function FormularioVenta({ identidad }: { identidad: RefObject<string | undefined> }) {
   const { perfil } = useAuth()
+  // #140: discounts are applied by administration, not by sellers.
+  const puedeDescontar = perfil?.rol !== 'vendedor'
   const storageKey = perfil ? `${STORAGE_PREFIX}${perfil.id}` : null
   const [draft] = useState(() => storageKey ? cargarDraft(storageKey) : null)
   const [confirmada, setConfirmada] = useState<{ id: string; cliente: string } | null>(null)
@@ -216,7 +218,7 @@ function FormularioVenta({ identidad }: { identidad: RefObject<string | undefine
   function onSubmit(values: RegistrarVentaForm) {
     if (motivos.length) return
     if (values.detalles.length > maxProductos) return setError('detalles', { type: 'catalogo', message: `El catálogo tiene ${maxProductos} productos activos. Quita las filas adicionales antes de confirmar.` })
-    const limpio = { ...values, detalles: values.detalles.filter(item => item.productoId && item.cantidad > 0) }
+    const limpio = { ...values, descuento: puedeDescontar ? values.descuento : 0, detalles: values.detalles.filter(item => item.productoId && item.cantidad > 0) }
     if (!limpio.detalles.length) return setError('detalles.0.cantidad', { type: 'validacion', message: 'Agrega al menos un producto con cantidad mayor a 0.' }, { shouldFocus: true })
     const errCarga = validarCarga(values)
     if (errCarga) return setError(`detalles.${errCarga.index}.cantidad`, { type: 'carga', message: errCarga.mensaje }, { shouldFocus: true })
@@ -284,9 +286,9 @@ function FormularioVenta({ identidad }: { identidad: RefObject<string | undefine
           <CampoFormulario etiqueta="Método de pago" error={errors.metodoPago?.message}>
             {atributos => <select {...atributos} {...register('metodoPago')}>{METODOS.map(item => <option key={item.value} value={item.value}>{item.label}</option>)}</select>}
           </CampoFormulario>
-          <CampoFormulario etiqueta="Descuento (CLP)" error={errors.descuento?.message}>
+          {puedeDescontar && <CampoFormulario etiqueta="Descuento (CLP)" error={errors.descuento?.message}>
             {atributos => <Controller control={control} name="descuento" render={({ field }) => <InputNumerico {...atributos} {...field} value={Number(field.value) || 0} onChange={valor => field.onChange(valor ?? 0)} conFlechas={false} />} />}
-          </CampoFormulario>
+          </CampoFormulario>}
           <CampoFormulario etiqueta="Observaciones" error={errors.observaciones?.message}>
             {atributos => <input {...atributos} type="text" maxLength={500} placeholder="Opcional" {...register('observaciones')} />}
           </CampoFormulario>

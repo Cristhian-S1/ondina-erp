@@ -13,12 +13,12 @@ The Ondina administrator for the Arica branch answered the development questionn
 | 5 | Visits without a sale | Record them with a reason | New table and screen | #142 |
 | 6 | Phone/WhatsApp orders | Record them and assign them to a seller | New capability | #143 |
 | 7 | Credit | No credit sales | Nothing to build | — |
-| 8 | Discounts | No special prices per customer; every discount needs authorization | Today a seller can enter any discount | #140 |
-| 9 | Cancellation window | Always, with authorization | Today: administrator, same day only. Past-day stock compensation is an open decision ([E6](e06-corrections-and-cancellation.md)) | HU-13 #61 |
+| 8 | Discounts | No special prices per customer; every discount needs authorization | Implemented: sellers register at list price (enforced in the database); the branch administrator applies a discount with a reason in "Ventas del día" (`aplicar_descuento_venta`) | #140 |
+| 9 | Cancellation window | Always, with authorization | Implemented: any day; past-day units return to bodega ([E6](e06-corrections-and-cancellation.md)) | HU-13 #61 |
 | 10 | Field corrections | Not requested; cancel and register again | HU-13 can close without field edits | HU-13 #61 |
 | 11 | Deposit / containers per customer | No deposit; they need to know how many company containers each customer holds | Container balance per customer is missing | #141 |
 | 12 | Unsold product at day end | Returns to bodega and is recorded, except ice | Matches the current returns flow | — |
-| 13 | Expenses | Fuel, vehicle repairs, cleaning supplies, tyre repairs and small accessories; paid from sales cash and deducted at settlement; every expense must be reported first and wait for administrator approval; each seller always uses the same vehicle | Prior-approval flow is missing | #144 |
+| 13 | Expenses | Fuel, vehicle repairs, cleaning supplies, tyre repairs and small accessories; paid from sales cash and deducted at settlement; every expense must be reported first and wait for administrator approval; each seller always uses the same vehicle | Implemented: expenses start pending and count only once approved ([E7](e07-gasto-receipt-whatsapp.md)) | #144 |
 | 14 | Commissions | Fixed amount per unit sold, per product: 20 L $100, 10 L $40, ice $40; same for all sellers; on list price; paid weekly | Implemented in #138: `monto_fijo` is per unit and a rule may target one product | #138 |
 | 15 | Initial stock count | As soon as possible | Schedule with the production release | — |
 | 16 | GPS | Purpose: coordinate deliveries and orders, seller safety, confirm visits. View the day's route. Retention 30 days. All sellers have working hours in their contract. The development team drafts the notice to sellers | Unblocks HU-16 ([E8](e08-map-and-gps.md)) | HU-16 #64 |
