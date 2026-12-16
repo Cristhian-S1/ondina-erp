@@ -55,6 +55,14 @@ export async function obtenerPaginaClientes(perfil: Perfil, sucursalSeleccionada
   } catch (error: unknown) { throw new Error(mensajeErrorSupabase(error), { cause: error }) }
 }
 
+// --- #142: visitas sin compra ---
+export async function registrarVisitaSinCompra(clienteId: string, motivo: string, observacion: string): Promise<void> {
+  const { error } = await supabase.rpc('registrar_visita_sin_compra', {
+    p_cliente_id: clienteId, p_motivo: motivo, p_observacion: observacion.trim() || undefined,
+  })
+  if (error) throw new Error(mensajeErrorSupabase(error), { cause: error })
+}
+
 // --- #143: pedidos por teléfono o WhatsApp ---
 export interface Pedido {
   id: string

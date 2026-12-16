@@ -1474,6 +1474,36 @@ export type Database = {
           },
         ]
       }
+      visitas_sin_compra: {
+        Row: {
+          cliente_id: string
+          creado_en: string
+          id: string
+          motivo: string
+          observacion: string | null
+          sucursal_id: string
+          vendedor_id: string
+        }
+        Insert: {
+          cliente_id: string
+          creado_en?: string
+          id?: string
+          motivo: string
+          observacion?: string | null
+          sucursal_id: string
+          vendedor_id: string
+        }
+        Update: {
+          cliente_id?: string
+          creado_en?: string
+          id?: string
+          motivo?: string
+          observacion?: string | null
+          sucursal_id?: string
+          vendedor_id?: string
+        }
+        Relationships: []
+      }
       pedidos: {
         Row: {
           canal: string
@@ -1850,6 +1880,10 @@ export type Database = {
         Args: { p_descuento: number; p_motivo: string; p_venta_id: string }
         Returns: undefined
       }
+      registrar_visita_sin_compra: {
+        Args: { p_cliente_id: string; p_motivo: string; p_observacion?: string }
+        Returns: string
+      }
       registrar_pedido: {
         Args: { p_canal: string; p_cliente_id: string; p_detalle: string; p_vendedor_id?: string }
         Returns: string
@@ -1870,8 +1904,10 @@ export type Database = {
           sucursal_id: string
           total_comprado: number
           ultima_compra: string | null
+          ultima_visita: string | null
           vendedor: string | null
           vendedor_id: string
+          visitas_sin_compra: number
         }[]
       }
       actualizar_usuario: {

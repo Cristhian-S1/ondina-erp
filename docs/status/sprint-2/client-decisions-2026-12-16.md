@@ -10,7 +10,7 @@ The Ondina administrator for the Arica branch answered the development questionn
 | 2 | Inactive customer | 30 days without purchases | Matches the production setting; no change | HU-12 #60 |
 | 3 | Inactive customer action | Notify the customer's seller; the administrator can reassign the customer; record the removal of goods on loan | Reassignment and loan-goods record are missing | #141 |
 | 4 | Seller leaves | Their customers are split among the other sellers | Bulk reassignment is missing | #141 |
-| 5 | Visits without a sale | Record them with a reason | New table and screen | #142 |
+| 5 | Visits without a sale | Record them with a reason | Implemented: "Visita sin compra" on the seller's customer list (reasons: not there, had stock, closed, no money, other with note); the admin follow-up shows the count and last visit | #142 |
 | 6 | Phone/WhatsApp orders | Record them and assign them to a seller | Implemented: "Pedidos" screen; admin or seller records the order, it is assigned to a seller of the customer's branch, who marks it delivered or cancelled (with reason) | #143 |
 | 7 | Credit | No credit sales | Nothing to build | — |
 | 8 | Discounts | No special prices per customer; every discount needs authorization | Implemented: sellers register at list price (enforced in the database); the branch administrator applies a discount with a reason in "Ventas del día" (`aplicar_descuento_venta`) | #140 |
