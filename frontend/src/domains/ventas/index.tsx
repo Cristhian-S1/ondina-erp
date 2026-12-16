@@ -27,6 +27,7 @@ const pages = {
   Carga: lazy(() => import('./pages/Carga')),
   RankingVendedores: lazy(() => import('./pages/RankingVendedores')),
   MiComision: lazy(() => import('./pages/MiComision')),
+  Pedidos: lazy(() => import('./pages/Pedidos')),
 }
 
 const ventasModule: DomainModule = {
@@ -48,6 +49,12 @@ const ventasModule: DomainModule = {
       path: '/clientes',
       label: 'Clientes',
       icon: UsersIcon,
+      roles: allowedRoles,
+    },
+    {
+      path: '/pedidos',
+      label: 'Pedidos',
+      icon: ClipboardListIcon,
       roles: allowedRoles,
     },
     {
@@ -86,6 +93,7 @@ const ventasModule: DomainModule = {
     { path: '/ventas', roles: allowedRoles, element: <Suspense fallback={fallback}><pages.Ventas /></Suspense> },
     { path: '/ventas/registrar', roles: allowedRoles, element: <Suspense fallback={fallback}><pages.RegistrarVenta /></Suspense> },
     { path: '/clientes', roles: allowedRoles, element: <Suspense fallback={fallback}><pages.Clientes /></Suspense> },
+    { path: '/pedidos', roles: allowedRoles, element: <Suspense fallback={fallback}><pages.Pedidos /></Suspense> },
     { path: '/carga', roles: allowedRoles, element: <Suspense fallback={fallback}><pages.Carga /></Suspense> },
     { path: '/gastos', roles: allowedRoles, element: <Suspense fallback={fallback}><pages.Gastos /></Suspense> },
     { path: '/ventas/dia', roles: adminRoles, element: <Suspense fallback={fallback}><pages.VentasDia /></Suspense> },
