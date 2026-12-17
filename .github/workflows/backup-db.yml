@@ -50,9 +50,17 @@ jobs:
           work="$RUNNER_TEMP/respaldo"
           out="$RUNNER_TEMP/salida"
           mkdir -p "$work" "$out"
-          supabase db dump --db-url "$SUPABASE_DB_URL" --role-only -f "$work/roles.sql"
-          supabase db dump --db-url "$SUPABASE_DB_URL" -f "$work/schema.sql"
-          supabase db dump --db-url "$SUPABASE_DB_URL" --data-only --use-copy -f "$work/data.sql"
+          # El secreto es del rol de solo lectura respaldo_lector, que no puede hacer SET ROLE postgres.
+          # Se toma el script de pg_dump que genera la CLI, sin esa línea, y se corre con pg_dump 17.
+          volcar() {
+            supabase db dump --db-url "$SUPABASE_DB_URL" "${@:2}" --dry-run 2>/dev/null \
+              | sed '/--role "postgres"/d' > "$work/volcar.sh"
+            docker run --rm -i postgres:17 bash -s < "$work/volcar.sh" > "$work/$1"
+            rm -f "$work/volcar.sh"
+          }
+          volcar roles.sql --role-only
+          volcar schema.sql
+          volcar data.sql --data-only --use-copy
           test -s "$work/schema.sql" && test -s "$work/data.sql"
           name="ondina-prod-$(date -u +%Y-%m-%dT%H%MZ)"
           tar -C "$work" -czf "$work/$name.tar.gz" roles.sql schema.sql data.sql
