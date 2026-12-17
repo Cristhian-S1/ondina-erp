@@ -1,0 +1,542 @@
+{
+  "1": {
+    "id": "HU-01",
+    "title": "Registrar venta",
+    "refs": "RF-01",
+    "role": "Vendedor",
+    "description": "Como vendedor, quiero registrar una venta para un cliente con productos, cantidades, precios, medio de pago, un descuento total en pesos y observaciones, para respaldar lo vendido durante la ruta.",
+    "criteria": [
+      "Dado que un vendedor autenticado, cuando selecciona un cliente, agrega al menos un producto con su cantidad y precio, indica el método de pago y confirma, entonces el sistema registra la venta almacenando automáticamente la fecha, hora y vendedor responsable (RNF-11, RNF-12).",
+      "El precio unitario puede ser distinto del precio de catálogo. El descuento es un monto en pesos chilenos, igual o mayor que cero y nunca superior al subtotal de la venta. Los cupones con reglas por cliente quedan fuera del alcance actual.",
+      "El sistema advierte y bloquea el registro si faltan campos obligatorios: cliente, al menos un producto con cantidad y método de pago (RNF-25).",
+      "Al confirmarse, la venta descuenta automáticamente los productos de la carga asignada al vendedor.",
+      "La venta queda disponible para la administración al guardarse correctamente. Con conectividad intermitente, se informa el resultado y se permite reintentar sin duplicar la operación; no se promete captura sin conexión ni sincronización automática.",
+      "Una vez registrada, la venta no puede ser modificada ni eliminada por el vendedor; solo el administrador puede corregirla dejando trazabilidad (RNF-10, RNF-14).",
+      "Los formularios de venta no enviados se conservan localmente por usuario. El sistema avisa cuando la venta no se guardó y permite reintentar sin duplicarla; esto no equivale a captura completa sin conexión."
+    ],
+    "status": "Completada",
+    "current": "La pantalla Registrar venta permite registrar cliente, productos, cantidades, precios libres, medio de pago, descuento en pesos y observaciones. Los reintentos de registro están protegidos contra duplicados.",
+    "remaining": "Sin pendiente específico de la historia en la verificación. Se mantiene la revisión transversal de operación.",
+    "source_status": "Completada",
+    "source_change": "Se elimina el criterio de sincronización offline (RNF-01 acotado 2026-10-13); precio unitario libre ratificado (RB-3); descuento = monto CLP único, cupones por cliente fuera de alcance"
+  },
+  "2": {
+    "id": "HU-02",
+    "title": "Registrar cliente",
+    "refs": "RF-02",
+    "role": "Vendedor / Administrador",
+    "description": "Como vendedor o administrador, quiero registrar nuevos clientes con sus datos de identificación y contacto, para mantener la cartera de clientes actualizada y disponible para las ventas en ruta.",
+    "criteria": [
+      "Dado un vendedor o administrador autenticado, cuando ingresa los datos del nuevo cliente y confirma, entonces el sistema crea la ficha del cliente y la deja disponible para asociar ventas.",
+      "La ficha debe incluir al menos: nombre completo, contacto, dirección, número del local y tipo de cliente (mayorista, minorista u ocasional).",
+      "El sistema valida que los campos obligatorios estén completos antes de guardar (RNF-25).",
+      "El cliente registrado por un vendedor queda asociado a la ruta/cartera de ese vendedor.",
+      "El vendedor no puede editar la ficha una vez registrada; solo el administrador puede modificarla (RNF-10)."
+    ],
+    "status": "Completada",
+    "current": "La pantalla Clientes permite crear clientes mediante un formulario. La revisión cerró la observación sobre el ámbito por vendedor y sucursal.",
+    "remaining": "Sin pendiente específico de la historia en la verificación.",
+    "source_status": "Completada",
+    "source_change": "Sin cambio de criterios; la observación #72 (ámbito por sucursal/vendedor) quedó cerrada el 2026-10-13"
+  },
+  "3": {
+    "id": "HU-03",
+    "title": "Consultar carga asignada",
+    "refs": "RF-17",
+    "role": "Vendedor",
+    "description": "Como vendedor, quiero consultar los productos y cantidades asignados a mi ruta, para conocer mi disponibilidad real antes y durante la jornada de venta.",
+    "criteria": [
+      "Dado un vendedor autenticado con un despacho registrado, cuando accede a su carga, entonces el sistema muestra el detalle de productos y cantidades cargadas, actualizado con las ventas ya realizadas.",
+      "El vendedor solo puede visualizar su propia carga, no la de otros vendedores (RNF-08).",
+      "La consulta requiere conexión. Si no se puede actualizar, se informa el problema; no se promete una copia disponible sin conexión."
+    ],
+    "status": "Completada",
+    "current": "La pantalla Carga muestra los productos y cantidades asignados al vendedor y su disponibilidad.",
+    "remaining": "Sin pendiente específico de la historia; no se incluye consulta sin conexión.",
+    "source_status": "Completada",
+    "source_change": "Se elimina el criterio \"disponible aun sin conexión\" (offline acotado)"
+  },
+  "4": {
+    "id": "HU-04",
+    "title": "Consultar clientes de la ruta",
+    "refs": "RF-18",
+    "role": "Vendedor",
+    "description": "Como vendedor, quiero visualizar los clientes asociados a mi ruta, para planificar mis visitas y gestionar mi cartera sin acceder a clientes de otros vendedores.",
+    "criteria": [
+      "Dado un vendedor autenticado, cuando accede a su ruta, entonces el sistema muestra la lista de clientes asignados con sus datos principales (nombre, dirección, contacto).",
+      "El vendedor solo visualiza los clientes de su propia cartera (RNF-08).",
+      "La lista refleja de inmediato los clientes nuevos registrados por el vendedor."
+    ],
+    "status": "Completada",
+    "current": "La pantalla Clientes muestra la cartera asociada al vendedor. Las observaciones de actualización y estados de consulta quedaron cerradas.",
+    "remaining": "Sin pendiente específico de la historia en la verificación.",
+    "source_status": "Completada",
+    "source_change": "Solo cierre de observaciones; criterios vigentes"
+  },
+  "5": {
+    "id": "HU-05",
+    "title": "Consultar bidones vacíos",
+    "refs": "RF-19",
+    "role": "Vendedor",
+    "description": "Como vendedor, quiero consultar la cantidad de bidones vacíos registrados durante mi ruta, para controlar los envases recuperados que debo devolver al finalizar la jornada.",
+    "criteria": [
+      "Dado un vendedor autenticado, cuando consulta los bidones vacíos, entonces el sistema muestra la cantidad acumulada durante su jornada.",
+      "El contador es consistente con los envases registrados en las ventas y devoluciones de la ruta.",
+      "El vendedor solo visualiza los envases de su propia ruta (RNF-08)."
+    ],
+    "status": "Pendiente Sprint 2",
+    "current": "La consulta de bidones vacíos no tiene pantalla disponible para el vendedor. Su alcance debe ratificarse antes de implementar.",
+    "remaining": "Ratificar la consulta y sus datos con el negocio; luego implementar la pantalla para el vendedor (Sprint 2).",
+    "source_status": "Pendiente Sprint 2",
+    "source_change": "La UI que existió fue retirada; el documento antiguo la presenta como entregada y hoy no está disponible"
+  },
+  "6": {
+    "id": "HU-06",
+    "title": "Generar boleta o factura",
+    "refs": "RF-20",
+    "role": "Vendedor",
+    "description": "Como vendedor, quiero contar con el documento de venta que se acuerde para boletas y facturas, para entregar al cliente el respaldo definido por el negocio.",
+    "criteria": [
+      "Antes de implementar, se debe acordar con el negocio el alcance de boletas y facturas y los requisitos de la integración.",
+      "El alcance aprobado debe precisar los datos del documento, su vinculación con la venta y su consulta posterior.",
+      "No se compromete emisión tributaria, folio ni una forma de entrega mientras esa definición esté pendiente."
+    ],
+    "status": "Pendiente Sprint 2",
+    "current": "No existe una pantalla de emisión de boletas o facturas. Los campos de diseño no constituyen una función entregada; el alcance documental debe definirse antes de integrar.",
+    "remaining": "Acordar el alcance de boletas y facturas antes de implementar cualquier integración, emisión o folio (Sprint 2).",
+    "source_status": "Pendiente Sprint 2",
+    "source_change": "Alcance de boletas/facturas aún por definir: no prometer folio ni emisión"
+  },
+  "7": {
+    "id": "HU-07",
+    "title": "Registrar gasto extra",
+    "refs": "RF-21",
+    "role": "Vendedor",
+    "description": "Como vendedor, quiero registrar el monto y motivo de un gasto de la jornada y contar con su respaldo, para justificar los egresos sin mezclarlos con los ingresos de ventas.",
+    "criteria": [
+      "Dado un vendedor autenticado, cuando ingresa el monto, el motivo del gasto y adjunta la foto o documento de respaldo, cuando se entregue esa capacidad en Sprint 2, entonces el sistema registra el gasto asociado a su jornada con fecha y hora (RNF-11, RNF-12).",
+      "El sistema permite adjuntar una imagen como comprobante (foto de boleta, vale de combustible u otro documento).",
+      "El sistema advierte si falta el monto o el motivo del gasto (RNF-25).",
+      "El gasto se considera como egreso de la jornada y en la consolidación de reportes de administración (HU-14), sin exigir el cierre automático retirado HU-18.",
+      "El gasto no puede ser modificado ni eliminado por el vendedor una vez registrado (RNF-10, RNF-14).",
+      "Los comprobantes, cuando se entregue esa capacidad, deben quedar restringidos a los usuarios autorizados."
+    ],
+    "status": "Completada con observaciones",
+    "current": "La pantalla Gastos registra los gastos de la jornada. En esta versión no permite adjuntar fotos ni otros comprobantes.",
+    "remaining": "Ratificar el respaldo requerido y completar la carga de comprobantes con acceso privado para usuarios autorizados (Sprint 2).",
+    "source_status": "Completada con observaciones",
+    "source_change": "El comprobante (foto) sigue sin implementar (#69, Storage privado); la especificación vigente ya no cita HU-18 sino HU-14"
+  },
+  "8": {
+    "id": "HU-08",
+    "title": "Visualizar ranking de vendedores",
+    "refs": "RF-22",
+    "role": "Vendedor / Administrador",
+    "description": "Como vendedor, quiero visualizar el ranking de vendedores según ventas o desempeño, para conocer mi posición dentro del equipo y fomentar la competencia interna.",
+    "criteria": [
+      "Dado un usuario autenticado, cuando accede al ranking, entonces el sistema muestra la lista ordenada de vendedores según sus ventas o desempeño del periodo seleccionado.",
+      "El ranking se calcula automáticamente a partir de las ventas registradas en el sistema.",
+      "El ranking muestra posiciones y resultados agregados, sin exponer el detalle de clientes ni de ventas individuales de otros vendedores (RNF-08).",
+      "El desempeño utiliza montos netos después del descuento prorrateado por línea, con los periodos definidos según la hora de Chile continental (America/Santiago)."
+    ],
+    "status": "Completada",
+    "current": "La pantalla Ranking de vendedores calcula el desempeño sobre ventas netas del descuento, con periodos según America/Santiago.",
+    "remaining": "Sin pendiente específico de la historia en la verificación.",
+    "source_status": "Completada",
+    "source_change": "Ranking pasa a neto de descuento (RB-19) y fechas en America/Santiago (D-TZ-1)"
+  },
+  "9": {
+    "id": "HU-09",
+    "title": "Visualizar mi comisión",
+    "refs": "RF-26",
+    "role": "Vendedor",
+    "description": "Como vendedor, quiero que el sistema calcule y muestre automáticamente mi comisión durante la jornada, para conocer mi ganancia acumulada según lo vendido.",
+    "criteria": [
+      "Dado un vendedor autenticado con ventas registradas, cuando consulta su comisión, entonces el sistema muestra el monto calculado según las reglas de comisión vigentes por tipo de producto.",
+      "El cálculo se actualiza automáticamente con cada venta registrada.",
+      "El vendedor solo visualiza su propia comisión (RNF-08).",
+      "Cada venta conserva la regla de comisión vigente al vender. La base es el monto neto por línea después del descuento prorrateado; una regla nueva no recalcula ventas anteriores."
+    ],
+    "status": "Completada",
+    "current": "La pantalla Mi comisión consulta la comisión con reglas históricas: cada venta utiliza la regla vigente al vender y su monto neto después del descuento proporcional.",
+    "remaining": "Sin pendiente específico de la historia en la verificación.",
+    "source_status": "Completada",
+    "source_change": "Comisión según la regla vigente al instante de la venta; base neta con descuento prorrateado"
+  },
+  "10": {
+    "id": "HU-10",
+    "title": "Gestionar usuarios",
+    "refs": "RF-03",
+    "role": "Administrador",
+    "description": "Como administrador, quiero crear, modificar, habilitar y deshabilitar usuarios, para controlar el acceso al sistema según el rol de cada trabajador.",
+    "criteria": [
+      "Dado un administrador autenticado, cuando crea un usuario indicando nombre, credenciales y rol (Vendedor, Bodega/Despacho, Producción o Administrador), entonces el sistema habilita el acceso con las funcionalidades propias de ese rol (RNF-07, RNF-08).",
+      "El administrador puede modificar datos, cambiar el rol y deshabilitar usuarios sin eliminarlos, conservando su historial de registros.",
+      "Un usuario deshabilitado no puede ingresar al sistema, pero sus registros históricos se conservan (RNF-14).",
+      "El sistema permite incorporar nuevos usuarios sin rediseño, soportando el crecimiento del equipo (de 4 a 6 vendedores el próximo año) (RNF-16)."
+    ],
+    "status": "Pendiente Sprint 2",
+    "current": "La sección de Administración todavía no dispone de un formulario operativo de gestión de usuarios. Es la prioridad más alta dentro del Sprint 2.",
+    "remaining": "Implementar el alta, la modificación, los roles y la desactivación de usuarios conservando el historial (Sprint 2, prioridad alta).",
+    "source_status": "Pendiente Sprint 2",
+    "source_change": "Sigue sin implementación; prioridad P1 del Sprint 2"
+  },
+  "11": {
+    "id": "HU-11",
+    "title": "Consultar historial del cliente",
+    "refs": "RF-04",
+    "role": "Administrador",
+    "description": "Como administrador, quiero consultar las ventas, visitas y movimientos históricos asociados a cada cliente, para conocer su comportamiento y respaldar decisiones comerciales.",
+    "criteria": [
+      "Dado un administrador autenticado, cuando selecciona un cliente y accede a su historial, entonces el sistema muestra las ventas, visitas y movimientos registrados, ordenados por fecha.",
+      "El historial incluye montos, productos, cantidades y el vendedor que atendió cada operación.",
+      "El historial es de solo lectura; las correcciones se realizan sobre los registros originales mediante HU-13."
+    ],
+    "status": "Pendiente Sprint 2",
+    "current": "No existe una pantalla administrativa para consultar el historial completo del cliente.",
+    "remaining": "Implementar la pantalla de historial de compras del cliente y sus consultas autorizadas (Sprint 2).",
+    "source_status": "Pendiente Sprint 2",
+    "source_change": "Sin cambios"
+  },
+  "12": {
+    "id": "HU-12",
+    "title": "Recibir alertas de clientes inactivos",
+    "refs": "RF-05",
+    "role": "Administrador",
+    "description": "Como administrador, quiero recibir alertas de los clientes que no han comprado durante un periodo determinado, para contactarlos y averiguar el motivo de la inactividad (mal servicio, pérdida frente a la competencia, etc.).",
+    "criteria": [
+      "Dado un cliente que supera el periodo configurado sin compras, cuando el sistema detecta la inactividad, entonces genera una alerta visible para el administrador.",
+      "El periodo de inactividad es configurable (por defecto, una semana) (RNF-26).",
+      "La alerta identifica al cliente, su vendedor asignado y la fecha de su última compra.",
+      "El administrador puede revisar el listado completo de clientes inactivos."
+    ],
+    "status": "Pendiente Sprint 2",
+    "current": "No existe una pantalla administrativa con alertas y listado de clientes inactivos.",
+    "remaining": "Implementar las alertas, su periodo configurable y la consulta de clientes inactivos (Sprint 2).",
+    "source_status": "Pendiente Sprint 2",
+    "source_change": "Sin cambios"
+  },
+  "13": {
+    "id": "HU-13",
+    "title": "Modificar registros con trazabilidad",
+    "refs": "RF-23",
+    "role": "Administrador",
+    "description": "Como administrador, quiero corregir registros ingresados por otros usuarios (ventas, despachos, producción, gastos), dejando trazabilidad de cada modificación, para mantener la información confiable sin perder el historial de cambios.",
+    "criteria": [
+      "Dado un administrador autenticado, cuando modifica un registro ya ingresado y confirma la corrección, entonces el sistema guarda el cambio conservando el valor anterior, el valor nuevo, la fecha/hora y el usuario que modificó (RNF-12, RNF-13).",
+      "Ningún otro rol puede modificar registros cerrados; los intentos son bloqueados por el sistema (RNF-10).",
+      "Los registros operacionales no se eliminan físicamente: solo se anulan o corrigen dejando trazabilidad (RNF-14).",
+      "El historial de modificaciones de cada registro es consultable (RNF-13)."
+    ],
+    "status": "Parcial",
+    "current": "El administrador puede corregir devoluciones desde Bodega. La corrección general de registros, su anulación y la consulta de auditoría todavía no están disponibles como flujo completo.",
+    "remaining": "Completar la corrección y anulación general con trazabilidad y un historial de cambios consultable (Sprint 2).",
+    "source_status": "Parcial",
+    "source_change": "Sigue parcial: falta UI general de corrección/anulación y auditoría consultable"
+  },
+  "14": {
+    "id": "HU-14",
+    "title": "Visualizar reportes de ventas",
+    "refs": "RF-24",
+    "role": "Administrador",
+    "description": "Como administrador, quiero consultar reportes generales y detallados de ventas según parámetros como fecha, vendedor y producto, para monitorear los ingresos del negocio en tiempo real desde cualquier dispositivo.",
+    "criteria": [
+      "Dado un administrador autenticado, cuando selecciona los parámetros de consulta (rango de fechas, vendedor, producto), entonces el sistema muestra el reporte con totales y detalle de ventas (RNF-21).",
+      "El reporte diario refleja los ingresos en tiempo real a medida que los vendedores registran ventas (RNF-03).",
+      "Los reportes consolidan información diaria, semanal y mensual.",
+      "El reporte es accesible desde computador, tablet o teléfono (RNF-05, RNF-24)."
+    ],
+    "status": "Pendiente Sprint 2",
+    "current": "La sección Reportes todavía no dispone del reporte de ventas requerido por esta historia.",
+    "remaining": "Implementar reportes y exportaciones para los usuarios autorizados, con filtros y periodos de negocio (Sprint 2).",
+    "source_status": "Pendiente Sprint 2",
+    "source_change": "Sin cambios"
+  },
+  "15": {
+    "id": "HU-15",
+    "title": "Configurar comisiones",
+    "refs": "RF-25",
+    "role": "Administrador",
+    "description": "Como administrador, quiero definir porcentajes, montos y reglas para el cálculo de comisiones, para ajustar los incentivos del equipo sin modificar el código del sistema.",
+    "criteria": [
+      "Dado un administrador autenticado, cuando modifica los porcentajes o montos de comisión (por ejemplo, por tipo de producto: bidón, hielo) y guarda, entonces el sistema aplica las nuevas reglas en los cálculos posteriores (RNF-26).",
+      "Los cambios de configuración no requieren modificación de código ni redespliegue.",
+      "Las comisiones calculadas con anterioridad conservan las reglas vigentes al momento de su cálculo.",
+      "Los porcentajes van de 0 a 100 y las vigencias para un mismo tipo de producto no se superponen. El cambio se aplica a ventas futuras y conserva los resultados históricos."
+    ],
+    "status": "Pendiente Sprint 2",
+    "current": "Las reglas de comisión ya conservan su vigencia histórica, pero todavía no existe un formulario administrativo para configurarlas.",
+    "remaining": "Implementar la pantalla de reglas versionadas, con vigencias, validaciones y conservación del resultado histórico (Sprint 2).",
+    "source_status": "Pendiente Sprint 2",
+    "source_change": "La BD ya soporta versionado histórico; falta la administración desde la aplicación"
+  },
+  "16": {
+    "id": "HU-16",
+    "title": "Monitorear vendedores en terreno",
+    "refs": "RF-27",
+    "role": "Administrador",
+    "description": "Como administrador, quiero visualizar la ubicación de los vendedores mediante GPS durante la jornada, para supervisar la operación en tiempo real.",
+    "criteria": [
+      "La implementación queda condicionada a una decisión comercial que defina privacidad y límites del seguimiento GPS; no se activa por defecto.",
+      "Dado un administrador autenticado, cuando accede al monitoreo, entonces el sistema muestra en un mapa la última ubicación conocida de cada vendedor activo.",
+      "La ubicación se actualiza periódicamente durante la jornada, cuando el dispositivo dispone de conexión.",
+      "Solo el administrador tiene acceso a esta funcionalidad (RNF-08)."
+    ],
+    "status": "Pendiente Sprint 2",
+    "current": "La sección Ubicaciones todavía no dispone de monitoreo GPS. Su activación requiere una decisión comercial y de privacidad.",
+    "remaining": "Definir con el negocio la privacidad y los límites de seguimiento; implementar GPS solo después de esa decisión (Sprint 2).",
+    "source_status": "Pendiente Sprint 2",
+    "source_change": "Requiere decisión de privacidad: no se reactiva GPS sin decisión comercial (`OND-w76`)"
+  },
+  "17": {
+    "id": "HU-17",
+    "title": "Gestionar catálogo de productos",
+    "refs": "RF-28",
+    "role": "Administrador",
+    "description": "Como administrador, quiero mantener un catálogo único de productos (tipos de bidón, agua y hielo), para asegurar que todos los módulos registren operaciones con los mismos productos y precios base.",
+    "criteria": [
+      "Dado un administrador autenticado, cuando crea, edita o desactiva un producto del catálogo (nombre, tipo, precio base), entonces el cambio queda disponible para los módulos de ventas, despacho y producción.",
+      "El catálogo es único y centralizado: todos los registros del sistema referencian productos del catálogo (RNF-29).",
+      "Un producto con movimientos asociados no se elimina; solo puede desactivarse (RNF-14)."
+    ],
+    "status": "Pendiente Sprint 2",
+    "current": "Ventas y Bodega consultan el catálogo existente, pero falta una pantalla administrativa para mantenerlo.",
+    "remaining": "Implementar la mantención del catálogo, la desactivación y la conservación de la historia (Sprint 2).",
+    "source_status": "Pendiente Sprint 2",
+    "source_change": "Sin cambios"
+  },
+  "19": {
+    "id": "HU-19",
+    "title": "Consultar envases vacíos disponibles",
+    "refs": "RF-06",
+    "role": "Producción",
+    "description": "Como encargado de producción, quiero conocer la cantidad de envases vacíos disponibles, para planificar la producción de agua según la capacidad real de envasado.",
+    "criteria": [
+      "Dado un usuario de producción autenticado, cuando accede a envases vacíos, entonces el sistema muestra la cantidad disponible actualizada.",
+      "La cantidad se actualiza automáticamente con cada devolución de envases registrada y con cada registro de producción."
+    ],
+    "status": "Completada",
+    "current": "La pantalla Envases de Producción consulta los envases vacíos disponibles para planificar el envasado.",
+    "remaining": "Sin pendiente específico de la historia en la verificación.",
+    "source_status": "Completada",
+    "source_change": "Sin cambios"
+  },
+  "20": {
+    "id": "HU-20",
+    "title": "Registrar producción",
+    "refs": "RF-07",
+    "role": "Producción",
+    "description": "Como encargado de producción, quiero registrar la producción de agua y hielo (incluyendo cada descarga de hielo de ~50 unidades), para que el stock de bodega aumente automáticamente y la administración vea en tiempo real cuánto se produce.",
+    "criteria": [
+      "Dado un usuario de producción autenticado, cuando registra una producción indicando producto y cantidad (o una descarga de hielo), entonces el sistema suma automáticamente esas unidades al stock de bodega.",
+      "Cada registro almacena fecha, hora y usuario responsable (RNF-11, RNF-12).",
+      "La producción registrada se refleja en tiempo real para el administrador (RNF-03).",
+      "El registro no puede ser modificado ni eliminado por producción una vez ingresado; solo el administrador puede corregirlo (RNF-10, RNF-14)."
+    ],
+    "status": "Completada",
+    "current": "La pantalla Registrar producción permite registrar agua o hielo y sus cantidades, con efecto sobre las existencias.",
+    "remaining": "Sin pendiente específico de la historia en la verificación.",
+    "source_status": "Completada",
+    "source_change": "Sin cambios"
+  },
+  "21": {
+    "id": "HU-21",
+    "title": "Consultar historial de producción",
+    "refs": "RF-08",
+    "role": "Producción",
+    "description": "Como encargado de producción, quiero revisar los registros históricos de producción, para verificar lo fabricado en jornadas anteriores.",
+    "criteria": [
+      "Dado un usuario de producción autenticado, cuando accede al historial y filtra por fecha o producto, entonces el sistema muestra los registros de producción ordenados cronológicamente.",
+      "El historial es de solo lectura para el rol producción (RNF-10)."
+    ],
+    "status": "Completada",
+    "current": "La pantalla Historial permite consultar los registros de producción y filtrar la información.",
+    "remaining": "Sin pendiente funcional de la HU; queda un ajuste de presentación móvil del historial dentro del pulido transversal.",
+    "source_status": "Completada",
+    "source_change": "Sin cambios"
+  },
+  "22": {
+    "id": "HU-22",
+    "title": "Visualizar indicadores de producción",
+    "refs": "RF-09",
+    "role": "Producción",
+    "description": "Como encargado de producción, quiero visualizar indicadores y reportes de producción, para evaluar el rendimiento de la fabricación y anticipar necesidades.",
+    "criteria": [
+      "Dado un usuario de producción autenticado, cuando accede a los indicadores, entonces el sistema muestra métricas de producción (totales por periodo y por producto) calculadas a partir de los registros.",
+      "Los indicadores se actualizan con cada nuevo registro de producción (RNF-03)."
+    ],
+    "status": "Completada",
+    "current": "La pantalla Indicadores presenta resultados de producción a partir de los registros existentes.",
+    "remaining": "Sin pendiente específico de la historia en la verificación.",
+    "source_status": "Completada",
+    "source_change": "Sin cambios"
+  },
+  "23": {
+    "id": "HU-23",
+    "title": "Registrar incidencias",
+    "refs": "RF-10",
+    "role": "Producción",
+    "description": "Como encargado de producción, quiero registrar incidencias descriptivas por separado de las mermas, para dejar constancia de los problemas sin alterar existencias cuando no existe una pérdida de producto.",
+    "criteria": [
+      "Dado un usuario de producción autenticado, cuando ingresa la descripción de la incidencia y confirma, entonces el sistema la registra con fecha, hora y responsable (RNF-11, RNF-12).",
+      "Las incidencias quedan asociadas a la jornada de producción y son visibles para el administrador.",
+      "Una incidencia describe un evento y no mueve stock. Una merma identifica producto, cantidad perdida y motivo, y descuenta existencias por un flujo separado."
+    ],
+    "status": "Completada",
+    "current": "La pantalla Incidencias registra eventos descriptivos sin mover stock. Las mermas de producción tienen un formulario separado para las pérdidas cuantificadas.",
+    "remaining": "Sin pendiente específico de la historia; se mantiene la separación entre incidencias y mermas.",
+    "source_status": "Completada",
+    "source_change": "Incidencia = registro descriptivo, sin mover stock; mermas separadas en formulario propio; el texto antiguo asocia incidencias a \"la fabricación o el stock\""
+  },
+  "24": {
+    "id": "HU-24",
+    "title": "Consultar stock",
+    "refs": "RF-11",
+    "role": "Bodega / Despacho",
+    "description": "Como despachador, quiero consultar el stock disponible de productos y envases, para saber cuánto puedo asignar a cada vendedor, especialmente en temporada alta.",
+    "criteria": [
+      "Dado un despachador autenticado, cuando accede al stock, entonces el sistema muestra las cantidades disponibles por producto y envase.",
+      "El stock se actualiza automáticamente: suma con producción y devoluciones; resta con despachos y mermas (RNF-03)."
+    ],
+    "status": "Completada",
+    "current": "La pantalla Stock consulta productos y envases. Las observaciones sobre actualización en tiempo real y estados de consulta quedaron cerradas en la revisión.",
+    "remaining": "Sin pendiente funcional de la HU; queda un ajuste de presentación de un nombre en Stock dentro del pulido móvil transversal.",
+    "source_status": "Completada",
+    "source_change": "Observaciones de Realtime y estados cerradas el 2026-10-13"
+  },
+  "25": {
+    "id": "HU-25",
+    "title": "Registrar despacho",
+    "refs": "RF-12",
+    "role": "Bodega / Despacho",
+    "description": "Como despachador, quiero registrar los productos entregados a cada vendedor al comenzar su ruta, para que el stock se descuente automáticamente y quede constancia digital de la carga asignada.",
+    "criteria": [
+      "Dado un despachador autenticado, cuando selecciona el vendedor, indica productos y cantidades entregadas y confirma, entonces el sistema registra el despacho con fecha, hora de salida y responsable, y descuenta automáticamente las cantidades del stock de bodega (RNF-11, RNF-12).",
+      "El sistema valida que las cantidades despachadas no superen el stock disponible (RNF-25).",
+      "El despacho queda asignado como carga del vendedor, visible para él (HU-03).",
+      "El despacho registrado no puede eliminarse; solo es ajustable dentro de la ventana de ajuste (HU-26) o corregible por el administrador (RNF-14)."
+    ],
+    "status": "Completada",
+    "current": "La pantalla Despachos registra la carga de un vendedor. El registro comprueba las cantidades disponibles y evita duplicar el despacho ante reintentos.",
+    "remaining": "Sin pendiente específico de la historia en la verificación.",
+    "source_status": "Completada",
+    "source_change": "Sin cambios de criterios; despacho con idempotencia y validación en servidor"
+  },
+  "26": {
+    "id": "HU-26",
+    "title": "Modificar despacho dentro de la ventana de ajuste",
+    "refs": "RF-13, RNF-15",
+    "role": "Bodega / Despacho",
+    "description": "Como despachador, quiero agregar productos a un despacho durante su ventana de ajuste, para registrar cargas de último minuto con trazabilidad.",
+    "criteria": [
+      "Dado un despacho registrado dentro del plazo de ajuste, cuando el despachador agrega productos adicionales y confirma, entonces el sistema suma las cantidades al despacho y las descuenta del stock.",
+      "La ventana es configurable entre 10 y 20 minutos, con 15 minutos por defecto. El servidor valida el plazo y rechaza ajustes fuera de la ventana.",
+      "La ventana solo permite sumar productos; no se puede restar ni editar lo ya registrado.",
+      "Cada ajuste queda registrado con fecha, hora y responsable (RNF-11, RNF-12, RNF-13)."
+    ],
+    "status": "Parcial",
+    "current": "Ya existen reglas para la ventana de ajuste, pero falta la pantalla que permita al despachador agregar productos a un despacho registrado.",
+    "remaining": "Implementar la pantalla de ajuste aditivo y verificar la ventana de 10 a 20 minutos, con 15 minutos por defecto (Sprint 2).",
+    "source_status": "Parcial",
+    "source_change": "Decisión vigente: ventana configurable 10-20 min, 15 por defecto, solo sumar; falta la UI"
+  },
+  "27": {
+    "id": "HU-27",
+    "title": "Registrar devolución de productos",
+    "refs": "RF-14",
+    "role": "Bodega / Despacho",
+    "description": "Como despachador, quiero registrar los productos no vendidos que el vendedor devuelve al finalizar la ruta, para reingresarlos al stock y cuadrar la jornada del vendedor.",
+    "criteria": [
+      "Dado un vendedor que finaliza su ruta, cuando el despachador registra los productos devueltos y confirma, entonces el sistema reingresa las cantidades al stock de bodega y las asocia a la jornada del vendedor.",
+      "La devolución permite cuadrar lo despachado, vendido y devuelto de la jornada; no implica un cierre automático.",
+      "Los productos y envases de una misma devolución se guardan en una sola operación: se completa todo o no se registra el movimiento. Un reintento no genera duplicados."
+    ],
+    "status": "Completada",
+    "current": "La pantalla Devoluciones registra los productos que vuelven. Productos y envases se guardan juntos como una sola operación completa para evitar registros a medias.",
+    "remaining": "Sin pendiente específico de la historia en la verificación.",
+    "source_status": "Completada",
+    "source_change": "Devolución de productos+envases atómica (una sola transacción); referencia a HU-18 sustituida por el cuadre vigente"
+  },
+  "28": {
+    "id": "HU-28",
+    "title": "Registrar devolución de envases",
+    "refs": "RF-15",
+    "role": "Bodega / Despacho",
+    "description": "Como despachador, quiero registrar los envases vacíos devueltos por cada vendedor, para mantener actualizado el inventario de envases disponibles para producción.",
+    "criteria": [
+      "Dado un vendedor que finaliza su ruta, cuando el despachador registra los envases vacíos devueltos y confirma, entonces el sistema suma las cantidades al inventario de envases vacíos disponibles.",
+      "La devolución queda asociada al vendedor y a su jornada, con fecha, hora y responsable (RNF-11, RNF-12).",
+      "Los productos y envases de una misma devolución se guardan juntos como una sola operación y un reintento no duplica el registro."
+    ],
+    "status": "Completada",
+    "current": "La pantalla Devoluciones registra los envases que vuelven, asociados al vendedor y su jornada, junto con los productos de la devolución.",
+    "remaining": "Sin pendiente específico de la historia en la verificación.",
+    "source_status": "Completada",
+    "source_change": "Igual que HU-27"
+  },
+  "29": {
+    "id": "HU-29",
+    "title": "Registrar mermas",
+    "refs": "RF-16",
+    "role": "Bodega / Despacho",
+    "description": "Como despachador, quiero registrar los productos dañados, perdidos o no aptos para la venta, para que el sistema refleje con precisión cuánto se vendió, cuánto se perdió y cuánto queda realmente en stock.",
+    "criteria": [
+      "Dado un despachador autenticado, cuando registra una merma indicando producto, cantidad y motivo, entonces el sistema descuenta las unidades del stock disponible sin reingresarlas.",
+      "El motivo de la merma es obligatorio (por ejemplo: bidón roto, bolsa de hielo rota) (RNF-25).",
+      "La merma se asocia a la jornada correspondiente y al cuadre de sus movimientos del día, sin reactivar HU-18."
+    ],
+    "status": "Parcial",
+    "current": "Producción cuenta con un registro de mermas. Todavía falta el flujo específico de Bodega y Despacho y su cuadre de movimientos del día.",
+    "remaining": "Implementar el registro y cuadre de mermas específico para Bodega y Despacho (Sprint 2).",
+    "source_status": "Parcial",
+    "source_change": "D-INC-1 separó incidencias de mermas; falta el flujo de merma/cuadre de bodega"
+  },
+  "31": {
+    "id": "HU-31",
+    "title": "Ingresar al sistema con credenciales y rol",
+    "refs": "RNF-07, RNF-08",
+    "role": "Todos los roles",
+    "description": "Como usuario, quiero ingresar al sistema con mis credenciales personales y acceder únicamente a las funciones de mi rol, para proteger la información del negocio y evitar manipulaciones.",
+    "criteria": [
+      "Dado un usuario habilitado, cuando ingresa credenciales válidas, entonces el sistema le da acceso solo a las funcionalidades permitidas para su rol (Vendedor, Bodega/Despacho, Producción o Administrador).",
+      "Dado un usuario con credenciales inválidas o deshabilitado, cuando intenta ingresar, entonces el sistema rechaza el acceso.",
+      "Cada acción realizada queda asociada al usuario autenticado (RNF-12).",
+      "Dado un usuario que necesita recuperar su acceso, cuando solicita el enlace de recuperación y establece una nueva contraseña válida, entonces puede volver a ingresar con sus credenciales."
+    ],
+    "status": "Completada con observaciones",
+    "current": "El acceso por credenciales y rol está implementado, incluida la recuperación y el restablecimiento de contraseña. Permanece una revisión de configuración de protección de acceso.",
+    "remaining": "Completar la revisión de límites de abuso, destinos permitidos de recuperación y autenticación adicional, según la decisión de seguridad. La recuperación de contraseña ya está entregada.",
+    "source_status": "Completada con observaciones",
+    "source_change": "Se agrega recuperación de contraseña (no estaba en el documento antiguo); queda abierto #44 (checklist del panel Supabase: límites y MFA según decisión)"
+  },
+  "18": {
+    "id": "HU-18",
+    "title": "Cerrar jornada",
+    "refs": "RF/RNF históricos de cierre diario (sin referencia individual numerada conservada)",
+    "role": "Administrador",
+    "description": "Historia retirada del alcance el 2026-08-01. La necesidad de negocio permanece registrada en los RF/RNF; este documento conserva el identificador sin reactivar su entrega.",
+    "criteria": [
+      "No forma parte de los compromisos de entrega vigentes. Cualquier reincorporación requiere una nueva decisión de alcance."
+    ],
+    "status": "Retirada",
+    "current": "Retirada del alcance el 2026-08-01. No se ofrece como función entregada ni como pendiente del Sprint 2. La necesidad queda registrada en los RF/RNF.",
+    "remaining": "No corresponde implementar en el alcance vigente. Cualquier reincorporación requiere una nueva decisión.",
+    "source_status": "Retirada",
+    "source_change": "Retirada: no presentarla como entregada ni pendiente"
+  },
+  "30": {
+    "id": "HU-30",
+    "title": "Registrar operaciones sin conexión",
+    "refs": "RNF-01",
+    "role": "Todos los roles operativos",
+    "description": "Historia retirada del alcance el 2026-08-01. La necesidad de negocio permanece registrada en los RF/RNF; este documento conserva el identificador sin reactivar su entrega.",
+    "criteria": [
+      "No forma parte de los compromisos de entrega vigentes. Cualquier reincorporación requiere una nueva decisión de alcance."
+    ],
+    "status": "Retirada",
+    "current": "Retirada del alcance el 2026-08-01. La captura completa sin conexión y su sincronización automática no forman parte de la entrega vigente; la necesidad permanece registrada en RNF-01.",
+    "remaining": "No corresponde implementar captura completa sin conexión. Una eventual reincorporación requiere una historia y una decisión nuevas.",
+    "source_status": "Retirada",
+    "source_change": "Retirada: ya no se promete captura offline completa con sincronización"
+  }
+}

@@ -10,8 +10,11 @@ import FiltrosHistorialDespachos from '../components/FiltrosHistorialDespachos'
 import HistorialDespachos from '../components/HistorialDespachos'
 import DevolucionesHistorialDespachos from '../components/DevolucionesHistorialDespachos'
 import ModalNuevoDespacho from '../components/ModalNuevoDespacho'
+import ModalAjusteDespacho from '../components/ModalAjusteDespacho'
+import type { ResultadoAjusteDespacho } from '../api'
 import type { FiltroDia } from '../components/despachos.types'
 import { useDatosBodega } from '../hooks/useDatosBodega'
+import { useVentanaServidor } from '../hooks/useVentanaServidor'
 import Paginacion from '../../../components/Paginacion'
 import { usePaginaBodega } from '../hooks/usePaginaBodega'
 import { filtrosHistorial } from '../hooks/filtrosHistorial'
@@ -29,15 +32,20 @@ function DespachosSucursal({ sucursalId, setOcupado }: { sucursalId: string; set
   const { perfil } = useAuth()
   const navigate = useNavigate()
   const recursos = useDatosBodega(sucursalId, true)
+  // Se pide al cargar la página; las pistas de ventana lo leen de la caché.
+  useVentanaServidor()
   const jornada = useJornadaSantiago()
-  const { vendedores = [], productos = [], tiposEmpaque = [] } = recursos.data ?? {}
+  const { vendedoresHistorial = [], productos = [], tiposEmpaque = [] } = recursos.data ?? {}
   const [modalOpen, setModalOpen] = useState(false)
   const [enviando, setEnviando] = useState(false)
   const [despachoExpandido, setDespachoExpandido] = useState<string | null>(null)
+  const [despachoAjuste, setDespachoAjuste] = useState<string | null>(null)
+  // Expiración informada por la RPC por despacho: afina la pista de la ventana tras un ajuste.
+  const [ventanasAjuste, setVentanasAjuste] = useState<Record<string, string>>({})
   const [diaFiltro, setDiaFiltro] = useState<FiltroDia>('hoy')
   const [fechaSeleccionada, setFechaSeleccionada] = useState('')
   const [vendedorFiltro, setVendedorFiltro] = useState('')
-  const historial = usePaginaBodega(sucursalId, filtrosHistorial(jornada, diaFiltro, fechaSeleccionada, vendedorFiltro), vendedores)
+  const historial = usePaginaBodega(sucursalId, filtrosHistorial(jornada, diaFiltro, fechaSeleccionada, vendedorFiltro), vendedoresHistorial)
   const datos = { isPending: recursos.isPending || historial.isPending,
     isError: recursos.isError || historial.isError, data: recursos.data && historial.data }
   const load = () => historial.actualizar()
@@ -56,6 +64,13 @@ function DespachosSucursal({ sucursalId, setOcupado }: { sucursalId: string; set
     } catch (e) {
       setAnulacion({ pendiente: false, error: e instanceof Error ? e.message : 'No se pudo anular el despacho.' })
     }
+  }
+
+  const despachoParaAjustar = historial.data?.despachos.find(d => d.id === despachoAjuste)
+  async function alAjustar(resultado: ResultadoAjusteDespacho | null) {
+    if (resultado) setVentanasAjuste(prev => ({ ...prev, [resultado.despachoId]: resultado.ventanaExpiraEn }))
+    mostrar('Productos agregados al despacho.')
+    await load()
   }
 
   const errorCompleto = datos.isError && !datos.data
@@ -89,13 +104,14 @@ function DespachosSucursal({ sucursalId, setOcupado }: { sucursalId: string; set
               <span className="text-xs text-slate-600">{historial.data?.total ?? 0} registros</span>
             </div>
             <FiltrosHistorialDespachos esAdmin={perfil?.rol === 'administrador'} diaFiltro={diaFiltro}
-              fechaSeleccionada={fechaSeleccionada} vendedorFiltro={vendedorFiltro} vendedores={vendedores}
+              fechaSeleccionada={fechaSeleccionada} vendedorFiltro={vendedorFiltro} vendedores={vendedoresHistorial}
               setDiaFiltro={setDiaFiltro} setFechaSeleccionada={setFechaSeleccionada}
               setVendedorFiltro={setVendedorFiltro} setDespachoExpandido={setDespachoExpandido} />
             <HistorialDespachos pagina={historial.data} productos={productos} tiposEmpaque={tiposEmpaque}
               despachoExpandido={despachoExpandido} setDespachoExpandido={setDespachoExpandido}
               onDevolucion={() => navigate('/devoluciones')}
-              onAnular={perfil?.rol === 'administrador' ? (d) => { setAnulacion({ pendiente: false, error: null }); setAnulando(d) } : undefined} />
+              onAnular={perfil?.rol === 'administrador' ? (d) => { setAnulacion({ pendiente: false, error: null }); setAnulando(d) } : undefined}
+              ventanasAjuste={ventanasAjuste} onAgregarProductos={id => { cerrar(); setDespachoAjuste(id) }} />
             <Paginacion pagina={historial.pagina} total={historial.data?.total ?? 0}
               onCambiar={historial.setPagina} cargando={historial.isFetching || enviando} etiqueta="Paginación de despachos" />
           </section>
@@ -105,6 +121,9 @@ function DespachosSucursal({ sucursalId, setOcupado }: { sucursalId: string; set
       <DialogoAnulacion key={anulando?.id ?? "cerrado"} abierto={!!anulando} titulo="Anular despacho" pendiente={anulacion.pendiente} error={anulacion.error}
         onCerrar={() => setAnulando(null)} onConfirmar={(motivo) => void confirmarAnulacion(motivo)}
         impacto={anulando && <p>Vuelven a bodega las {formatMiles(anulando.totalUnidades)} unidades despachadas a {anulando.vendedorNombre}, menos lo ya devuelto, y se descuentan de su carga. Solo se puede anular un despacho del día que el vendedor aún no haya vendido.</p>} />
+      <ModalAjusteDespacho despacho={vistaBloqueada ? null : despachoParaAjustar ?? null} expiraEn={despachoAjuste ? ventanasAjuste[despachoAjuste] : undefined}
+        recursos={recursos.data} onClose={() => setDespachoAjuste(null)} onAjustado={alAjustar}
+        setOcupado={valor => { setEnviando(valor); setOcupado(valor) }} />
       <ModalNuevoDespacho open={modalOpen && !vistaBloqueada} sucursalId={sucursalId} recursos={recursos.data}
         errorLectura={datos.isError} onClose={() => setModalOpen(false)} onActualizar={load}
         setOcupado={valor => { setEnviando(valor); setOcupado(valor) }}

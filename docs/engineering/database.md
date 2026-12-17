@@ -157,8 +157,11 @@ and the remote gates are in [reconciliation](../../supabase/reconciliation.md#b6
   stays `void`.
 - **Profiles (RB-15).** `perfiles` rows are visible only to their owner and to branch administration. Bodega no
   longer reads seller `rut` or `telefono`; it lists active sellers of its branch through `vendedores_sucursal(p_sucursal_id)`,
-  which returns only `id`, `nombres` and `apellidos`. Column grants cannot express "own row only", so the restriction is
-  row-level. Policies that checked a seller as the caller now use `private.es_vendedor_activo(id, sucursal_id)`.
+  which returns only `id`, `nombres` and `apellidos`. History screens use `vendedores_historial_sucursal(p_sucursal_id)`
+  ([migration](../../supabase/migrations/20261217130100_r1_14_vendedores_historial.sql)), which returns active and
+  inactive sellers of the branch with only `id`, `nombres`, `apellidos` and `activo`, behind the same gate;
+  `vendedores_sucursal` stays the source for new dispatches. Column grants cannot express "own row only", so the
+  restriction is row-level. Policies that checked a seller as the caller now use `private.es_vendedor_activo(id, sucursal_id)`.
 - **Client sellers (RB-16).** A client INSERT requires the seller to be an active `vendedor` of the same branch.
   The branch match was already enforced by `clientes_vendedor_id_sucursal_id_fkey`. The baseline grants no UPDATE on
   `clientes` and defines no UPDATE policy, so the check guards INSERT; any future UPDATE policy must repeat it.
@@ -197,3 +200,81 @@ Each project needs, once and outside migrations: the function deployed (`supabas
 Migration `20261216150000_gestion_usuarios.sql` holds every authorization rule for HU-10 / #126 in RPCs (`listar_usuarios`, `preparar_alta_usuario`, `registrar_perfil_usuario`, `actualizar_usuario`, `cambiar_estado_usuario`, `autorizar_cambio_password`). The `admin-usuarios` Edge Function calls them with the caller's JWT and only then uses the service key for Auth: create the account (and delete it again if the profile insert fails), change a password, and ban or unban on deactivation. A branch administrator manages non-administrator users of their branch; the global administrator manages everyone; nobody changes their own role or branch or deactivates themselves.
 
 Deploy the function to each project after the migration, with JWT verification on (`supabase/config.toml`): `supabase functions deploy admin-usuarios --project-ref <ref>`. It needs no extra secrets. Verified end to end on ondina-dev on 2026-12-16.
+## Adjustment window configuration — 2026-10-25
+
+- Migration `20261217130300_hu26_ventana_ajuste.sql` adds the CASE-ordered
+  `configuracion_ventana_ajuste_minutos_rango` CHECK, which keeps `ventana_ajuste_minutos` at whole
+  minutes 5–60, and `public.ventana_ajuste_despacho()`, which returns the configured minutes (default 15)
+  and server clock only to active bodega/administrador callers
+  ([migration](../../supabase/migrations/20261217130300_hu26_ventana_ajuste.sql)).
+- The migration VALIDATEs the constraint, so the remote value must be a conforming whole number before
+  `supabase db push`; it was `'15'` on 2026-10-25.
+
+## Bodega losses and daily reconciliation (HU-29) — 2026-10-25
+
+- Migration `20261217130400_hu29_mermas_bodega.sql` adds the registration, cancellation and
+  reconciliation RPCs plus the `private.solicitudes_merma_bodega` idempotency ledger
+  ([migration](../../supabase/migrations/20261217130400_hu29_mermas_bodega.sql)).
+- `public.registrar_merma_bodega` admits active bodega/administrador callers for their own branch
+  (global administration names the branch) and requires a positive quantity, a nonblank reason,
+  one product or packaging type, and an idempotency key. When the loss references a dispatch, the
+  advisory key lock, dispatch `FOR UPDATE` and `private.bloquear_saldos` run in that order; existing
+  triggers own the single balance movement and audit row.
+- Replays return the original loss ID only when the actor and canonical payload match. The
+  authorization gate and replay run before mutable catalog/dispatch checks, so a deactivated item
+  or annulled dispatch does not break a valid retry; a failed first call leaves the key reusable.
+- `public.anular_merma_bodega` is administrator-only, requires a nonblank cancellation reason and
+  locks the dispatch before the loss. The existing false→true trigger compensates stock once; a
+  repeated call returns the ID without another `UPDATE` or audit row, keeps the original loss
+  reason and stores the cancellation reason in the audit context.
+- `public.cuadre_diario_bodega` returns seller/product/day aggregates for ranges of at most 31
+  days, rejects future dates and requires an explicit branch for global administration. It restates
+  active facts (cancelled sales, dispatches, returns and losses excluded); the opening/current
+  comparison columns are `null` with `comparacion_disponible=false`.
+- Local evidence: the [pgTAP suite](../../supabase/tests/018_hu29_mermas_bodega.test.sql) covers
+  authorization, replay, cancellation, DST boundaries and the report projection; the
+  [two-session check](../../supabase/tests/concurrency-hu29.py) covers same-key concurrency,
+  shared-balance serialization and double cancellation. See the
+  [design](../archive/audits/2026-10-25/backend/hu29-design.md) and
+  [security review](../archive/audits/2026-10-25/backend/hu29-security-review.md).
+
+### Hardening (approved 2026-10-25)
+
+Items 2–4 of design §3 and the F4/F5 review fixes were approved on 2026-10-25 and implemented by
+[`20261217130500_hu29_mermas_hardening.sql`](../../supabase/migrations/20261217130500_hu29_mermas_hardening.sql):
+
+- **Loss guard at the table boundary (item 2, F2).** BEFORE INSERT trigger
+  `private.validar_merma_hu29` on `public.mermas` rejects a reason with no visible character using
+  the same rule as the RPCs (`private.motivo_merma_vacio`), rejects a dispatch loss that also names
+  a packaging type, and locks the dispatch `FOR UPDATE` before the FK key-share and the AFTER
+  trigger acquire their locks. Producción keeps its direct INSERT path through the same checks.
+- **Return bound against active losses (item 3, F3).** BEFORE INSERT trigger
+  `a_validar_devolucion_mermas_hu29` on `public.devoluciones_productos` repeats the B3 role/branch
+  gate with the same `42501` and then, when active losses exist, enforces
+  `devuelto + mermas + new <= despachado` per dispatch and product using non-annulled rows. Its
+  `a_` prefix sorts before `trg_devolucion_producto`; with no active losses it leaves the original
+  B3 bound and message in charge.
+- **Loss cancellation only through the RPC (item 4, F1).** `UPDATE` on `public.mermas` is revoked
+  from `authenticated` at table and `anulado`-column level, so cancellation requires
+  `public.anular_merma_bodega`, its reason and its dispatch-first lock.
+- **One authorization message per RPC (F5).** `registrar_merma_bodega` and `anular_merma_bodega`
+  answer a missing or foreign dispatch/loss with the same `42501` message they use for the other
+  branch/role denials, removing the RPC existence oracle.
+- **Evidence.** Local pgTAP 919/919 with `018_hu29` at 175/175 and no `SKIP`; `concurrency-hu29.py`
+  6/6, including the `--lock-only` run that fails when the new dispatch lock is removed. The
+  [hardening review](../archive/audits/2026-10-25/backend/hu29-hardening-review.md) (reviewed
+  743c3bc, integrated as 590d281) and its
+  [re-verification addendum](../archive/audits/2026-10-25/backend/hu29-hardening-review-addendum.md)
+  (reviewed 1e066dd, integrated as 91c57dc) both report PASS, and the
+  [browser verification](../archive/audits/2026-10-25/frontend/hu29/README.md) covers the `/mermas`
+  and `/cuadre-diario` flows.
+- Neither the base migration nor the hardening migration is applied remotely; `supabase db push`
+  remains behind the [deployment gate](#sources-and-deployment-gate).
+
+### Follow-ups
+
+- **LOW, test coverage.** No test fails when the role clause of the new return gate is removed; the
+  branch clause is covered.
+- **INFO, reason list.** The invisible-character blocklist is not exhaustive and still accepts
+  ZWNJ/ZWJ, U+00AD, U+3164 and U+2800 as a sole reason; the impact is limited to an already
+  authorized actor's audit text.

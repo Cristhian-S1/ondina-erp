@@ -1,0 +1,56 @@
+{
+  "fecha": "2026-10-18",
+  "fuente_sha256": "a21e3f6ac3fe094712600f03481ee058618f52a0980a6d1b2138b20cedd992ad",
+  "historias": 31,
+  "estados": {
+    "Completada": 15,
+    "Completada con observaciones": 2,
+    "Parcial": 3,
+    "Pendiente Sprint 2": 9,
+    "Retirada": 2
+  },
+  "paginas_word": 26,
+  "diagramas_html": 5,
+  "diagramas_png": 5,
+  "resolucion_png": [
+    2880,
+    2000
+  ],
+  "imagenes_word": 6,
+  "diagramas_incrustados": 5,
+  "markitdown_31_hu_con_estado": "PASS",
+  "comparacion_con_fuente": "PASS",
+  "svg_self_check": "PASS 5/5",
+  "svg_geometry": "PASS 5 files / 0 findings",
+  "chrome_texto_fuera_y_solapamientos": "PASS 5/5",
+  "revision_visual_paginas": "PASS: story pages 8-26 reviewed; introductory pages 1-7 pixel-identical to previous reviewed version",
+  "contraste_texto_estados_minimo": 4.5,
+  "sha256": {
+    "diagramas/estado-general.html": "28557fc7ae50934b6a8981983ba1aa01bc13a67c0758a34d2489ecfd39f1e0f7",
+    "diagramas/modulo-bodega.html": "17d39182649eec7123d8a9b6952001b4ad554b84ea602a9ba7444b98a2348f25",
+    "diagramas/modulo-produccion.html": "011e5a155f2efb270daeb0b6abda0cb748cf92f8fd3e335c15091999d4f09495",
+    "diagramas/modulo-vendedor.html": "dbc1ee5ae5ba8d008cb6214cd2219db1947b3d9796a4c05ed9b98c274088b10d",
+    "diagramas/plan-sprint-2.html": "f8e30d3e5784c77f24af68473c6a85d40fdd88541fabec7cd454d12f099a628e",
+    "diagramas/estado-general.png": "8623d3243e7d607c4aead1a7b9c7359eeee667ef210c240d17a56f43b0fcecc3",
+    "diagramas/modulo-bodega.png": "6b6a6e3a789404d0694df3985ede46a6808eda4d6c828214865261145ede3b99",
+    "diagramas/modulo-produccion.png": "636529e67be3c76af5506f6458381e5a86d39f4f0802a9d0ea1c249247659a93",
+    "diagramas/modulo-vendedor.png": "80d331c0f229b88ef0ac4519479b197d4909a347b1a734e3f8fff5cc44fe2c55",
+    "diagramas/plan-sprint-2.png": "8a954725eccd983e2492c8de45a9a99d84940b0aa93cc08310d2dfcc87baccb7",
+    "historias_usuarios_ondina_2026-10-18.docx": "d3bd8f80dc1c3e5a1a521113deca091d9151d7bce9e7d6922c17248531e957a6",
+    "historias_usuarios_ondina_2026-10-18.md": "ccd82ad8f0ec6d86e24687d73e28205a5748e377165d153d4de9f7eee8f5d832"
+  },
+  "formato_historias": "31 tablas de 7 filas; cabecera azul #1F4E79; bordes exteriores 2.25 pt e interiores 1.5 pt",
+  "conservacion_contenido": {
+    "resultado": "PASS: every original text node preserved in exact sequence; only 31 Descripción section labels added",
+    "texto_sha256": "9933094c06a344e1adfa8ed919639c008855a2f364214a0b63c3c1c307154874",
+    "docx_antes_sha256": "01f1219142770c7524314c4a13cfd1853591a24b5ad6e0285ac4540db5072829",
+    "partes_modificadas": [
+      "word/document.xml"
+    ],
+    "imagenes_estilos_relaciones": "Byte-identical to original",
+    "paginas_1_a_7": "Pixel-identical to the reviewed original",
+    "rotulos_anadidos": "Descripción: one section label per story (31 total)",
+    "docx_antes_segunda_revision_sha256": "c15376401ef762588fd0d7782e41680b5566ba61c0ef6aac71b14eb6f9560ce2"
+  },
+  "tarjetas_sin_cortes": "PASS: heading and last paragraph of each of the 31 cards occur on the same rendered page"
+}
