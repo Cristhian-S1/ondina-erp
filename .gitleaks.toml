@@ -21,3 +21,12 @@ targetRules = ["generic-api-key"]
 condition = "AND"
 paths = ['''^\.opencode/plugins/mem0/index\.test\.ts$''']
 regexes = ['''^sk-abcdef1234567890$''', '''^abcdef123456$''', '''^hunter2SECRET$''']
+
+# HU-26/HU-29 browser evidence records each RPC payload; p_idempotency_key is a random
+# UUID that only deduplicates a retry, not a credential. UUID values, these two folders only.
+[[allowlists]]
+description = "Idempotency UUIDs in HU-26/HU-29 browser evidence"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''^docs/archive/audits/2026-10-25/frontend/hu2[69]/''']
+regexes = ['''^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$''']

@@ -162,15 +162,15 @@ describe('Recorrido producción · anulación de merma', () => {
       .single()
     expect(mermaFilaError).toBeNull()
 
-    // El contrato real solo permite anular mermas a administración: producción
-    // no puede (la política RLS filtra la fila y no hay error de SQL).
+    // Solo administración anula mermas: la guarda de HU-29 rechaza a producción con 42501
+    // (antes la política RLS solo filtraba la fila). Cualquiera de las dos formas es un rechazo.
     const intentoProduccion = await produccion.client
       .from('mermas')
       .update({ anulado: true })
       .eq('id', merma?.id)
       .select('id')
-    expect(intentoProduccion.error).toBeNull()
-    expect(intentoProduccion.data).toEqual([])
+    if (intentoProduccion.error) expect(intentoProduccion.error.code).toBe('42501')
+    else expect(intentoProduccion.data).toEqual([])
     const { data: trasIntento } = await ctx.verifier.from('mermas').select('anulado').eq('id', merma?.id).single()
     expect((trasIntento as { anulado: boolean }).anulado).toBe(false)
     expect(await stockProducto(ctx.verifier, ctx.fixtures.sucursales.A, productoPol)).toBe(stockAntes - 3)
