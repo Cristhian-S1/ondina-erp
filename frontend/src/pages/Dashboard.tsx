@@ -8,6 +8,7 @@ const rolEstilos: Record<Role, { etiqueta: string; clase: string }> = {
   bodega: { etiqueta: 'Bodega', clase: 'bg-amber-100 text-amber-800' },
   produccion: { etiqueta: 'Producción', clase: 'bg-violet-100 text-violet-700' },
   administrador: { etiqueta: 'Administrador', clase: 'bg-emerald-100 text-emerald-700' },
+  dueno: { etiqueta: 'Dueño (solo lectura)', clase: 'bg-slate-200 text-slate-800' },
 }
 
 export default function Dashboard() {

@@ -15,6 +15,7 @@ const ROLES: { valor: Role; etiqueta: string }[] = [
   { valor: 'bodega', etiqueta: 'Bodega' },
   { valor: 'produccion', etiqueta: 'Producción' },
   { valor: 'administrador', etiqueta: 'Administrador' },
+  { valor: 'dueno', etiqueta: 'Dueño (solo lectura)' },
 ]
 const etiquetaRol = (r: Role) => ROLES.find((x) => x.valor === r)?.etiqueta ?? r
 
@@ -34,7 +35,7 @@ function FormularioUsuario({ usuario, gestion, esGlobal, sucursalPropia, onClose
     sucursal: inicial ? inicial.sucursal_id ?? '' : sucursalPropia ?? '', email: '', password: '',
   })
   const mutacion = inicial ? gestion.actualizar : gestion.crear
-  const sucursalOk = form.rol === 'administrador' || !!form.sucursal
+  const sucursalOk = form.rol === 'dueno' ? !form.sucursal : form.rol === 'administrador' || !!form.sucursal
   const valido = !!form.nombres.trim() && !!form.apellidos.trim() && sucursalOk
     && (!!inicial || (/^\S+@\S+\.\S+$/.test(form.email.trim()) && passwordValida(form.password)))
   const set = (campo: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setForm({ ...form, [campo]: e.target.value })
@@ -55,12 +56,13 @@ function FormularioUsuario({ usuario, gestion, esGlobal, sucursalPropia, onClose
         <label className={labelCls}>RUT (opcional)<input className={inputCls} value={form.rut} maxLength={20} onChange={set('rut')} /></label>
         <label className={labelCls}>Teléfono (opcional)<input className={inputCls} value={form.telefono} maxLength={20} inputMode="tel" onChange={set('telefono')} /></label>
         <label className={labelCls}>Rol
-          <select className={inputCls} value={form.rol} onChange={set('rol')}>
-            {ROLES.filter((r) => esGlobal || r.valor !== 'administrador').map((r) => <option key={r.valor} value={r.valor}>{r.etiqueta}</option>)}
+          <select className={inputCls} value={form.rol} onChange={(e) => setForm({ ...form, rol: e.target.value as Role, sucursal: e.target.value === 'dueno' ? '' : form.sucursal })}>
+            {ROLES.filter((r) => esGlobal || (r.valor !== 'administrador' && r.valor !== 'dueno')).map((r) => <option key={r.valor} value={r.valor}>{r.etiqueta}</option>)}
           </select>
         </label>
-        {esGlobal && <SucursalSelector value={form.sucursal} onChange={(id) => setForm({ ...form, sucursal: id })} />}
+        {esGlobal && form.rol !== 'dueno' && <SucursalSelector value={form.sucursal} onChange={(id) => setForm({ ...form, sucursal: id })} />}
       </div>
+      {form.rol === 'dueno' && <p className="text-xs text-slate-600">El dueño ve reportes y clientes de todas las sucursales, sin poder modificar nada.</p>}
       {esGlobal && form.rol === 'administrador' && !form.sucursal && <p className="text-xs text-slate-600">Sin sucursal = administración general (ve y gestiona todas las sucursales).</p>}
       {!inicial && (
         <div className="grid gap-4 sm:grid-cols-2">

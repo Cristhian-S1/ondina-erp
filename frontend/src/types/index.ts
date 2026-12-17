@@ -1,4 +1,4 @@
-export type Role = 'vendedor' | 'bodega' | 'produccion' | 'administrador'
+export type Role = 'vendedor' | 'bodega' | 'produccion' | 'administrador' | 'dueno'
 
 export type TipoProducto = 'agua' | 'hielo'
 export type CategoriaEmpaque = 'retornable' | 'no_retornable' | 'uso_interno'
