@@ -15,22 +15,27 @@ configuration reduces the chance of account abuse; it does not replace that chec
 
 Dashboard paths can change between Supabase releases. Confirm them in the current UI.
 
+Applied with the Management API (`PATCH /v1/projects/<ref>/config/auth`) on production (`ondina-erp`)
+and development (`ondina-dev`) and read back on 2026-12-17; "✓" below means both projects match.
+Production sign-up returns HTTP 422 `signup_disabled`, and the health workflow's synthetic login passed
+after the change.
+
 | Setting | Local value (`config.toml`) | Remote dashboard | Done |
 | --- | --- | --- | --- |
-| New sign-ups | Off (`[auth].enable_signup = false`; `[auth.email].enable_signup` stays `true` because locally it switches the whole email provider, including login) | Authentication → Sign In / Providers: disable "Allow new users to sign up" while keeping the Email provider enabled. Accounts are created by an administrator. | ☐ |
-| Email confirmation | On (`[auth.email].enable_confirmations = true`) | Authentication → Sign In / Providers → Email: "Confirm email" on. | ☐ |
-| Minimum password length | 10 (`minimum_password_length = 10`) | Authentication → Policies: minimum length 10. | ☐ |
-| Password requirements | `lower_upper_letters_digits` | Authentication → Policies: lowercase, uppercase, letters and digits. | ☐ |
-| Secure password change | On (`[auth.email].secure_password_change = true`) | Authentication → Policies: require a recent sign-in or reauthentication to change the password. | ☐ |
-| Refresh token rotation | On, reuse interval 10 s (`enable_refresh_token_rotation = true`, `refresh_token_reuse_interval = 10`) | Authentication → Sessions: rotation on, reuse interval 10 seconds. | ☐ |
-| JWT expiry | 3600 s (`jwt_expiry = 3600`) | Authentication → JWT / Sessions: 3600 seconds. | ☐ |
-| Rate limits | Local defaults (`[auth.rate_limit]`) | Authentication → Rate limits: keep the dashboard defaults. Do not copy the local values, which are for development. | ☐ |
-| Site URL and redirect URLs | Local site `http://127.0.0.1:3000`; exact recovery callbacks on port 5173 | Authentication → URL Configuration: use the environment site URL and approve the exact `/restablecer` callback below. No wildcard entries or localhost URLs on the production project. | ☐ |
-| Anonymous sign-ins | Off | Authentication → Sign In / Providers → Anonymous: off. | ☐ |
-| Manual account linking | Off | Keep off unless a story requires it. | ☐ |
-| Leaked password protection | Not in local config | Requires the Supabase **Pro plan**. On other plans, document the limit and keep the password policy above. | ☐ |
-| MFA for administrators | Enrollment and verification off | **Open decision** under #44: not defined yet. Do not enable it on the remote project until the decision is recorded here. | ☐ |
-| CAPTCHA (Turnstile or hCaptcha) | Off | **Open decision** under #44. If enabled, login and recovery must send valid tokens, and expired-token and retry errors must be tested. | ☐ |
+| New sign-ups | Off (`[auth].enable_signup = false`; `[auth.email].enable_signup` stays `true` because locally it switches the whole email provider, including login) | Authentication → Sign In / Providers: disable "Allow new users to sign up" while keeping the Email provider enabled. Accounts are created by an administrator. | ✓ |
+| Email confirmation | On (`[auth.email].enable_confirmations = true`) | Authentication → Sign In / Providers → Email: "Confirm email" on. | ✓ |
+| Minimum password length | 10 (`minimum_password_length = 10`) | Authentication → Policies: minimum length 10. | ✓ |
+| Password requirements | `lower_upper_letters_digits` | Authentication → Policies: lowercase, uppercase, letters and digits. | ✓ |
+| Secure password change | On (`[auth.email].secure_password_change = true`) | Authentication → Policies: require a recent sign-in or reauthentication to change the password. | ✓ |
+| Refresh token rotation | On, reuse interval 10 s (`enable_refresh_token_rotation = true`, `refresh_token_reuse_interval = 10`) | Authentication → Sessions: rotation on, reuse interval 10 seconds. | ✓ |
+| JWT expiry | 3600 s (`jwt_expiry = 3600`) | Authentication → JWT / Sessions: 3600 seconds. | ✓ |
+| Rate limits | Local defaults (`[auth.rate_limit]`) | Authentication → Rate limits: keep the dashboard defaults. Do not copy the local values, which are for development. | ✓ |
+| Site URL and redirect URLs | Local site `http://127.0.0.1:3000`; exact recovery callbacks on port 5173 | Authentication → URL Configuration: use the environment site URL and approve the exact `/restablecer` callback below. No wildcard entries or localhost URLs on the production project. | ✓ |
+| Anonymous sign-ins | Off | Authentication → Sign In / Providers → Anonymous: off. | ✓ |
+| Manual account linking | Off | Keep off unless a story requires it. | ✓ |
+| Leaked password protection | Not in local config | Requires the Supabase **Pro plan**. The projects are on the free plan (2026-12-17): off, compensated by the password policy above. | Limit documented |
+| MFA for administrators | Enrollment and verification off | **Open decision** under #44. Supabase's project default leaves TOTP enrollment/verification available in the API (seen on both projects), but the app neither offers enrollment nor requires AAL2, so it has no effect today. | Owner decision |
+| CAPTCHA (Turnstile or hCaptcha) | Off | **Open decision** under #44; off on both projects. If enabled, login and recovery must send valid tokens, and expired-token and retry errors must be tested. | Owner decision |
 
 ## Password recovery
 
@@ -68,8 +73,8 @@ stack only. The responsible owner must approve the target host for each environm
 
 | Environment | Site URL | Allowed recovery redirect | State |
 | --- | --- | --- | --- |
-| Production | `https://ondina-erp.vercel.app` | `https://ondina-erp.vercel.app/restablecer` | Proposed from the production URL in `health.yml`; verify and approve in the production Supabase panel before release. |
-| Hosted development | `https://ondina-erp-dev.vercel.app` | `https://ondina-erp-dev.vercel.app/restablecer` | Alias set by the develop deploy jobs (2026-12-14); approve it in the `ondina-dev` Supabase panel. Do not allow preview wildcards. |
+| Production | `https://ondina-erp.vercel.app` | `https://ondina-erp.vercel.app/restablecer` | Applied 2026-12-17 (only entry in the allow-list). |
+| Hosted development | `https://ondina-erp-dev.vercel.app` | `https://ondina-erp-dev.vercel.app/restablecer` | Applied 2026-12-17 (only entry). Do not allow preview wildcards. |
 | Local Vite | Existing site `http://127.0.0.1:3000` retained | `http://127.0.0.1:5173/restablecer` and `http://localhost:5173/restablecer` | Added to the local allowlist to match Vite's default port. Effective at the next normal `supabase start`; no services were restarted for this change. |
 
 A Vite server on another origin/port needs its own exact callback. Do not approve wildcard
@@ -79,7 +84,8 @@ See [Supabase redirect URLs](https://supabase.com/docs/guides/auth/redirect-urls
 
 ### Pending owner decisions
 
-- **Custom SMTP:** choose a transactional provider, verify the sender domain and configure
+- **Custom SMTP:** both projects still use Supabase's default sender (2 emails per hour on
+  2026-12-17), so at most two recovery emails per hour can go out. Choose a transactional provider, verify the sender domain and configure
   SMTP secrets only in Supabase's dashboard/secret store. Supabase's default sender is
   restricted, has low delivery limits and is unsuitable as the production delivery plan.
   Validate delivery, spam placement, an expired link and rate-limit feedback before release.
@@ -94,7 +100,8 @@ See [Supabase redirect URLs](https://supabase.com/docs/guides/auth/redirect-urls
   approved. See [Supabase MFA](https://supabase.com/docs/guides/auth/auth-mfa).
 
 Never publish service-role keys, recovery tokens or SMTP secrets. No remote settings,
-CAPTCHA, MFA, SQL or migrations were changed by this implementation.
+CAPTCHA, MFA, SQL or migrations were changed by the recovery implementation; the 2026-12-17
+remote settings are recorded in the checklist above.
 
 ### Local integration evidence
 
