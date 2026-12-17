@@ -9,6 +9,8 @@ import { HomeIcon, LogOutIcon, MenuIcon } from './icons'
 
 // HU-16: diferido para no sumar el cliente de ventas al shell autenticado.
 const CompartirUbicacion = lazy(() => import('../domains/ventas/components/CompartirUbicacion'))
+// #145: diferido para no sumar el cliente de ventas al shell autenticado.
+const ColaVentasPendientes = lazy(() => import('../domains/ventas/components/ColaVentasPendientes'))
 
 const TODOS: Role[] = ['vendedor', 'bodega', 'produccion', 'administrador', 'dueno']
 
@@ -268,6 +270,7 @@ export default function DashboardLayout() {
 
         <main className="flex-1 p-4 sm:p-6">
           {perfil.rol === 'vendedor' && <Suspense fallback={null}><CompartirUbicacion /></Suspense>}
+          {perfil.rol === 'vendedor' && <Suspense fallback={null}><ColaVentasPendientes /></Suspense>}
           <Outlet />
         </main>
         <footer className="px-4 pb-3 text-right text-xs text-slate-600 sm:px-6" title={`Versión de la aplicación: ${__APP_VERSION__}`}>

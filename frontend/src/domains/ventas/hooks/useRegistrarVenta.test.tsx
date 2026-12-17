@@ -81,3 +81,15 @@ it('FX2 R3-01 · volver al ranking dentro de 30 s relee sólo después de venta 
   await waitFor(() => expect(trasExito.result.current.data).toBe(3000))
   expect(leer).toHaveBeenCalledTimes(2)
 })
+
+it('#145 · sin señal guarda la venta en la cola con su clave y no invalida datos', async () => {
+  vi.mocked(registrarVenta).mockResolvedValueOnce({ id: null, error: 'Sin conexión', sinConexion: true })
+  const { result } = setup()
+  let res: Awaited<ReturnType<typeof result.current.mutateAsync>> | undefined
+  await act(async () => { res = await result.current.mutateAsync(form) })
+  expect(res).toEqual({ id: null, error: null, pendiente: true })
+  const cola = JSON.parse(localStorage.getItem('ondina:cola-ventas:u1') ?? '[]')
+  expect(cola).toHaveLength(1)
+  expect(cola[0].clave).toBe(vi.mocked(registrarVenta).mock.calls[0][0].p_idempotency_key)
+  localStorage.clear()
+})
