@@ -83,6 +83,7 @@ describe('Recorrido administración global · cambio de sucursal', () => {
       telefono: null,
       numero_local: null,
       tipo: 'mayorista',
+      rut: '', nombre_local: 'Local sintético', nombre_dueno: 'Dueño sintético', dias_visita: ['lun'], bidones_en_cliente: 0, latitud: null, longitud: null,
       vendedor_id: vendedorB.id,
       sucursal_id: ctx.fixtures.sucursales.B,
       creado_por: admin.user.id,

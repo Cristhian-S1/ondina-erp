@@ -131,7 +131,7 @@ export async function crearCliente(
       telefono: payload.telefono || null,
       numero_local: payload.numero_local || null,
       tipo: payload.tipo,
-      rut: normalizarRut(payload.rut),
+      rut: normalizarRut(payload.rut) || null,
       nombre_local: payload.nombre_local,
       nombre_dueno: payload.nombre_dueno,
       dias_visita: payload.dias_visita,
