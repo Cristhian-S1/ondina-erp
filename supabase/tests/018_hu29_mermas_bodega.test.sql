@@ -280,6 +280,8 @@ insert into hu29_blank_reasons values
  ('NULL',null), ('space','   '), ('tabs/newlines',E'\t\n\r'),
  ('NBSP',U&'\00A0'), ('zero-width space',U&'\200B'),
  ('word joiner',U&'\2060'), ('BOM',U&'\FEFF'),
+ ('ZWNJ',U&'\200C'), ('ZWJ',U&'\200D'), ('soft hyphen',U&'\00AD'),
+ ('Hangul filler',U&'\3164'), ('Braille blank',U&'\2800'),
  ('mixed invisible',U&' \00A0\200B\2060\FEFF' || E'\t\n');
 select throws_ok(pg_catalog.format($q$
  insert into public.mermas(sucursal_id,producto_id,cantidad,motivo,creado_por)
@@ -311,5 +313,13 @@ select throws_ok($q$
  insert into public.devoluciones_productos(despacho_id,producto_id,cantidad,creado_por)
  values('89000000-0000-0000-0000-000000000099','40000000-0000-0000-0000-000000000001',1,'20000000-0000-0000-0001-000000000002')
 $q$,'P0001','No se puede devolver más de lo despachado.','Missing dispatch retains B3 direct-return contract');
+reset role;
+-- OND-w76.10.1: the role clause of the return gate is what rejects a seller; without it the
+-- RLS check would answer with its own message instead.
+select set_config('request.jwt.claim.sub','20000000-0000-0000-0001-000000000004',true); set local role authenticated;
+select throws_ok($q$
+ insert into public.devoluciones_productos(despacho_id,producto_id,cantidad,creado_por)
+ values('89000000-0000-0000-0000-000000000001','40000000-0000-0000-0000-000000000001',1,'20000000-0000-0000-0001-000000000004')
+$q$,'42501','No tienes permisos para registrar devoluciones.','A seller cannot insert a return directly (role gate)');
 reset role;
 select * from finish(); rollback;
