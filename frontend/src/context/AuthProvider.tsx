@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
 import type { Perfil } from '../types'
-import { isRecoverySession, recoverySessionId, rememberRecovery } from '../domains/auth/recovery-session'
+import { isRecoverySession, recoverySessionId, rememberRecovery } from '../lib/recovery-session'
 import { AuthContext } from './auth-context'
 
 function clearIdentityData(queryClient: QueryClient, userId: string | null | undefined) {
