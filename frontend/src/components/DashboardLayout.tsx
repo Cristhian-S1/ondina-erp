@@ -6,6 +6,7 @@ import type { Role } from '../types'
 import type { NavItem } from '../types/module'
 import { domains } from '../domains'
 import { HomeIcon, LogOutIcon, MenuIcon } from './icons'
+import CompartirUbicacion from '../domains/ventas/components/CompartirUbicacion'
 
 const TODOS: Role[] = ['vendedor', 'bodega', 'produccion', 'administrador', 'dueno']
 
@@ -264,6 +265,7 @@ export default function DashboardLayout() {
         </header>
 
         <main className="flex-1 p-4 sm:p-6">
+          {perfil.rol === 'vendedor' && <CompartirUbicacion />}
           <Outlet />
         </main>
         <footer className="px-4 pb-3 text-right text-xs text-slate-600 sm:px-6" title={`Versión de la aplicación: ${__APP_VERSION__}`}>

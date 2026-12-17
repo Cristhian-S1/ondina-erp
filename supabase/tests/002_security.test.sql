@@ -21,8 +21,9 @@ select set_config('request.jwt.claims',jsonb_build_object('sub','20000000-0000-0
 set local role authenticated;
 select lives_ok($sql$select public.registrar_venta('50000000-0000-0000-0000-000000000001','efectivo','[{"producto_id":"40000000-0000-0000-0000-000000000001","cantidad":1,"precio_unitario":1000}]'::jsonb,0)$sql$, 'Seller 1 can register own sale');
 select lives_ok($sql$insert into public.gastos_extras(sucursal_id,vendedor_id,tipo,monto,motivo,creado_por) values ('10000000-0000-0000-0000-000000000001','20000000-0000-0000-0001-000000000004','otra',100,'Synthetic','20000000-0000-0000-0001-000000000004')$sql$, 'Seller 1 can register own expense');
-select lives_ok($sql$insert into public.ubicaciones_vendedores(vendedor_id,latitud,longitud) values ('20000000-0000-0000-0001-000000000004',-33,-70)$sql$, 'Seller 1 can insert own location');
+select throws_ok($sql$insert into public.ubicaciones_vendedores(vendedor_id,latitud,longitud) values ('20000000-0000-0000-0001-000000000004',-33,-70)$sql$, '42501', null, 'Seller 1 stores GPS only through registrar_ubicacion');
 reset role;
+insert into public.ubicaciones_vendedores(vendedor_id,latitud,longitud) values ('20000000-0000-0000-0001-000000000004',-33,-70);
 select set_config('request.jwt.claim.sub','20000000-0000-0000-0001-000000000002',true);
 select set_config('request.jwt.claims',jsonb_build_object('sub','20000000-0000-0000-0001-000000000002','role','authenticated')::text,true);
 set local role authenticated;
@@ -45,8 +46,9 @@ select set_config('request.jwt.claims',jsonb_build_object('sub','20000000-0000-0
 set local role authenticated;
 select lives_ok($sql$select public.registrar_venta('50000000-0000-0000-0000-000000000002','efectivo','[{"producto_id":"40000000-0000-0000-0000-000000000001","cantidad":1,"precio_unitario":1000}]'::jsonb,0)$sql$, 'Seller 2 can register own sale');
 select lives_ok($sql$insert into public.gastos_extras(sucursal_id,vendedor_id,tipo,monto,motivo,creado_por) values ('10000000-0000-0000-0000-000000000002','20000000-0000-0000-0002-000000000004','otra',100,'Synthetic','20000000-0000-0000-0002-000000000004')$sql$, 'Seller 2 can register own expense');
-select lives_ok($sql$insert into public.ubicaciones_vendedores(vendedor_id,latitud,longitud) values ('20000000-0000-0000-0002-000000000004',-33,-70)$sql$, 'Seller 2 can insert own location');
+select throws_ok($sql$insert into public.ubicaciones_vendedores(vendedor_id,latitud,longitud) values ('20000000-0000-0000-0002-000000000004',-33,-70)$sql$, '42501', null, 'Seller 2 stores GPS only through registrar_ubicacion');
 reset role;
+insert into public.ubicaciones_vendedores(vendedor_id,latitud,longitud) values ('20000000-0000-0000-0002-000000000004',-33,-70);
 select set_config('request.jwt.claim.sub','20000000-0000-0000-0002-000000000002',true);
 select set_config('request.jwt.claims',jsonb_build_object('sub','20000000-0000-0000-0002-000000000002','role','authenticated')::text,true);
 set local role authenticated;
@@ -76,7 +78,7 @@ select is((select count(*) from pg_class c where c.relnamespace='public'::regnam
 select ok(not exists(select 1 from pg_proc p where p.pronamespace in ('public'::regnamespace,'private'::regnamespace) and p.prorettype in ('trigger'::regtype,'event_trigger'::regtype) and has_function_privilege('authenticated',p.oid,'EXECUTE')), 'All public/private trigger helpers deny authenticated execution');
 select ok(not exists(select 1 from pg_proc p where p.pronamespace='public'::regnamespace
  and has_function_privilege('authenticated',p.oid,'EXECUTE')
- and p.proname not in ('registrar_venta','crear_despacho','corregir_devolucion','registrar_devolucion','contar_ventas_jornada','vendedores_sucursal','mis_bidones_vacios','anular_venta','anular_gasto','guardar_producto','nueva_regla_comision','configurar_dias_inactividad','clientes_seguimiento','reporte_ventas','listar_usuarios','preparar_alta_usuario','registrar_perfil_usuario','actualizar_usuario','cambiar_estado_usuario','autorizar_cambio_password','anular_despacho','anular_produccion','aplicar_descuento_venta','revisar_gasto','registrar_visita_sin_compra','registrar_pedido','cerrar_pedido','actualizar_cliente','registrar_comodato','retirar_comodato','reasignar_clientes','importar_clientes','registrar_merma_bodega','anular_merma_bodega','cuadre_diario_bodega','ajustar_despacho','ventana_ajuste_despacho','vendedores_historial_sucursal')), 'Authenticated RPC allow-list has exactly the frontend endpoints');
+ and p.proname not in ('registrar_venta','crear_despacho','corregir_devolucion','registrar_devolucion','contar_ventas_jornada','vendedores_sucursal','mis_bidones_vacios','anular_venta','anular_gasto','guardar_producto','nueva_regla_comision','configurar_dias_inactividad','clientes_seguimiento','reporte_ventas','listar_usuarios','preparar_alta_usuario','registrar_perfil_usuario','actualizar_usuario','cambiar_estado_usuario','autorizar_cambio_password','anular_despacho','anular_produccion','aplicar_descuento_venta','revisar_gasto','registrar_visita_sin_compra','registrar_pedido','cerrar_pedido','registrar_ubicacion','actualizar_cliente','registrar_comodato','retirar_comodato','reasignar_clientes','importar_clientes','registrar_merma_bodega','anular_merma_bodega','cuadre_diario_bodega','ajustar_despacho','ventana_ajuste_despacho','vendedores_historial_sucursal')), 'Authenticated RPC allow-list has exactly the frontend endpoints');
 select ok(not exists(select 1 from pg_proc p where p.pronamespace in ('public'::regnamespace,'private'::regnamespace)
  and p.prosecdef and not coalesce(p.proconfig @> array['search_path=""'],false)), 'Every definer has empty search_path');
 select is((select count(*) from pg_constraint where conname like '%_finito_b2' and not convalidated),8::bigint,'All eight finite-money checks remain NOT VALID for remote review');
@@ -339,7 +341,7 @@ select is((select count(*) from public.stock_bodega),6::bigint,'role 1, branch 1
 select is((select count(*) from public.stock_envases),7::bigint,'role 1, branch 1: stock_envases visible rows');
 select is((select count(*) from public.ubicaciones_vendedores),1::bigint,'role 1, branch 1: ubicaciones_vendedores visible rows');
 select is((select count(*) from public.incidencias_produccion),1::bigint,'role 1, branch 1: incidencias_produccion visible rows');
-select is((select count(*) from public.configuracion),1::bigint,'role 1, branch 1: configuracion visible rows');
+select is((select count(*) from public.configuracion),3::bigint,'role 1, branch 1: configuracion visible rows');
 select is((select count(*) from public.v_comision_vendedor),2::bigint,'role 1, branch 1: v_comision_vendedor respects scope');
 select is((select count(*) from public.v_ranking_vendedores),2::bigint,'role 1, branch 1: v_ranking_vendedores respects scope');
 select is((select count(*) from public.v_indicadores_produccion_diarios),1::bigint,'role 1, branch 1: v_indicadores_produccion_diarios respects scope');
@@ -370,7 +372,7 @@ select is((select count(*) from public.stock_bodega),6::bigint,'role 1, branch 2
 select is((select count(*) from public.stock_envases),7::bigint,'role 1, branch 2: stock_envases visible rows');
 select is((select count(*) from public.ubicaciones_vendedores),1::bigint,'role 1, branch 2: ubicaciones_vendedores visible rows');
 select is((select count(*) from public.incidencias_produccion),1::bigint,'role 1, branch 2: incidencias_produccion visible rows');
-select is((select count(*) from public.configuracion),1::bigint,'role 1, branch 2: configuracion visible rows');
+select is((select count(*) from public.configuracion),3::bigint,'role 1, branch 2: configuracion visible rows');
 select is((select count(*) from public.v_comision_vendedor),1::bigint,'role 1, branch 2: v_comision_vendedor respects scope');
 select is((select count(*) from public.v_ranking_vendedores),1::bigint,'role 1, branch 2: v_ranking_vendedores respects scope');
 select is((select count(*) from public.v_indicadores_produccion_diarios),1::bigint,'role 1, branch 2: v_indicadores_produccion_diarios respects scope');
@@ -401,7 +403,7 @@ select is((select count(*) from public.stock_bodega),12::bigint,'role 1, branch 
 select is((select count(*) from public.stock_envases),14::bigint,'role 1, branch 0: stock_envases visible rows');
 select is((select count(*) from public.ubicaciones_vendedores),2::bigint,'role 1, branch 0: ubicaciones_vendedores visible rows');
 select is((select count(*) from public.incidencias_produccion),2::bigint,'role 1, branch 0: incidencias_produccion visible rows');
-select is((select count(*) from public.configuracion),1::bigint,'role 1, branch 0: configuracion visible rows');
+select is((select count(*) from public.configuracion),3::bigint,'role 1, branch 0: configuracion visible rows');
 select is((select count(*) from public.v_comision_vendedor),3::bigint,'role 1, branch 0: v_comision_vendedor respects scope');
 select is((select count(*) from public.v_ranking_vendedores),3::bigint,'role 1, branch 0: v_ranking_vendedores respects scope');
 select is((select count(*) from public.v_indicadores_produccion_diarios),2::bigint,'role 1, branch 0: v_indicadores_produccion_diarios respects scope');
@@ -459,7 +461,7 @@ select throws_ok($sql$insert into public.producciones(sucursal_id,producto_id,ca
 select throws_ok($sql$insert into public.mermas(sucursal_id,producto_id,cantidad,motivo,creado_por) values ('10000000-0000-0000-0000-000000000002','40000000-0000-0000-0000-000000000001',1,'Forbidden','20000000-0000-0000-0001-000000000004')$sql$, '42501', null, 'Role 4 cannot register merma in branch B');
 select throws_ok($sql$insert into public.devoluciones_productos(despacho_id,producto_id,cantidad,creado_por) values ('61000000-0000-0000-0000-000000000002','40000000-0000-0000-0000-000000000001',1,'20000000-0000-0000-0001-000000000004')$sql$, '42501', null, 'Role 4 cannot return stock from branch B');
 select throws_ok($sql$select public.crear_despacho('10000000-0000-0000-0000-000000000002','20000000-0000-0000-0002-000000000004','20000000-0000-0000-0001-000000000004','20000000-0000-0000-0001-000000000004','[{"producto_id":"40000000-0000-0000-0000-000000000001","cantidad":1,"precio_unitario":1000}]','[]')$sql$, 'P0001', 'No tienes permisos para crear despachos en esta sucursal.', 'Role 4 cannot create branch B dispatch');
-select lives_ok($sql$insert into public.ubicaciones_vendedores(vendedor_id,latitud,longitud) values ('20000000-0000-0000-0001-000000000004',-33,-70)$sql$, 'Seller own GPS still permitted');
+select throws_ok($sql$insert into public.ubicaciones_vendedores(vendedor_id,latitud,longitud) values ('20000000-0000-0000-0001-000000000004',-33,-70)$sql$, '42501', null, 'Seller own GPS goes through the RPC');
 reset role;
 select set_config('request.jwt.claim.sub','20000000-0000-0000-0001-000000000001',true);
 select set_config('request.jwt.claims',jsonb_build_object('sub','20000000-0000-0000-0001-000000000001','role','authenticated')::text,true);
