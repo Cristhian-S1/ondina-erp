@@ -17,7 +17,6 @@ import {
   registrarMerma,
   registrarProduccion,
 } from '@/domains/produccion/api'
-import { mensajeErrorSupabase } from '@/lib/errors'
 import { createJourneyContext, stockEmpaque, stockProducto, type JourneyContext } from './support/context'
 
 let ctx: JourneyContext
@@ -177,9 +176,10 @@ describe('Recorrido producción · anulación de merma', () => {
 
     // La anulación de administración compensa stock exactamente una vez.
     const admin = await ctx.actAs('admin-a')
-    const anulacion = await admin.client.from('mermas').update({ anulado: true }).eq('id', merma?.id).select('id')
+    // HU-29: la anulación pasa por la RPC con motivo; el UPDATE directo ya no está concedido.
+    const anulacion = await admin.client.rpc('anular_merma_bodega', { p_merma_id: merma?.id ?? '', p_motivo: 'Prueba B5' })
     expect(anulacion.error).toBeNull()
-    expect(anulacion.data).toHaveLength(1)
+    expect(anulacion.data).toBe(merma?.id)
     expect(await stockProducto(ctx.verifier, ctx.fixtures.sucursales.A, productoPol)).toBe(stockAntes)
 
     const { data: auditoria } = await ctx.verifier
@@ -192,14 +192,13 @@ describe('Recorrido producción · anulación de merma', () => {
     )
 
     // Repetir la anulación no vuelve a compensar.
-    const repetida = await admin.client.from('mermas').update({ anulado: true }).eq('id', merma?.id).select('id')
+    const repetida = await admin.client.rpc('anular_merma_bodega', { p_merma_id: merma?.id ?? '', p_motivo: 'Prueba B5' })
     expect(repetida.error).toBeNull()
     expect(await stockProducto(ctx.verifier, ctx.fixtures.sucursales.A, productoPol)).toBe(stockAntes)
 
-    // Reactivar un movimiento anulado está prohibido por integridad (B3).
+    // Reactivar está prohibido: sin UPDATE concedido (HU-29) y, debajo, por integridad (B3).
     const reactivacion = await admin.client.from('mermas').update({ anulado: false }).eq('id', merma?.id)
     expect(reactivacion.error).not.toBeNull()
-    expect(mensajeErrorSupabase(reactivacion.error)).toBe('No se puede reactivar un movimiento anulado.')
     expect(await stockProducto(ctx.verifier, ctx.fixtures.sucursales.A, productoPol)).toBe(stockAntes)
   })
 })
