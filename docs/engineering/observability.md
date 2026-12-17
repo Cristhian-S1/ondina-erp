@@ -12,9 +12,10 @@ Repository implementation reviewed on 2026-10-15 for #54 / OND-5a4. This guide d
 | Auth health | `/auth/v1/health`, HTTP 200 within 30 seconds | Inspect Supabase availability and public repository variables. Missing variables produce a warning. |
 | Synthetic Auth | Password grant `/auth/v1/token?grant_type=password`, HTTP 200 within 30 seconds, nonempty bearer access token | Inspect account enablement, password, Auth provider and rate limits. No response or exception details are logged. |
 | Synthetic database | Authenticated `GET /rest/v1/productos?select=id&limit=1`, HTTP 200 within 30 seconds, exactly one visible row with only `id` | Inspect PostgREST availability, grants/RLS and catalog fixture visibility. Empty results are a failure so an inaccessible catalog is not silently accepted. |
-| Frontend exceptions | Every caught render error and exhausted React Query mutation failure | Find `ondina.error` in the browser console using the displayed operation UUID, version, environment and operation class. No backend trace header is added. |
+| Frontend exceptions | Every caught render error and exhausted React Query mutation failure | Find `ondina.error` in the browser console, or the row with the displayed operation UUID in `public.errores_frontend` (SQL editor), with version, environment and operation class. No backend trace header is added. |
+| Frontend error volume (#54) | At most 20 stored events in the last 30 minutes (`errores_frontend_recientes(30)`, called by the monitoring account; aggregate count only) | Group `errores_frontend` by `version`/`tipo` for the window, compare with the last deployment and roll back if a release introduced it. |
 
-The synthetic step omits itself with `::notice` when either monitoring secret is absent; it does not fail for absent secrets. It reports Auth and database separately, with database explicitly not executed when login fails. A configured account plus missing/invalid public configuration is an Auth failure. Redirects are rejected, HTTP is accepted only for loopback local rehearsals, and response reads are capped at 64 KiB. No response body, access/refresh token or credential is printed or persisted to runner files. Login creates an Auth session; the only application-data operation is the bounded catalog GET. There are no sales, RPC calls, writes to business tables, refreshes or automatic login retries.
+The synthetic step omits itself with `::notice` when either monitoring secret is absent; it does not fail for absent secrets. It reports Auth and database separately, with database explicitly not executed when login fails. A configured account plus missing/invalid public configuration is an Auth failure. Redirects are rejected, HTTP is accepted only for loopback local rehearsals, and response reads are capped at 64 KiB. No response body, access/refresh token or credential is printed or persisted to runner files. Login creates an Auth session; the application-data operations are the bounded catalog GET and the read-only `errores_frontend_recientes` count. There are no sales, writes to business tables, refreshes or automatic login retries.
 
 Recovery means no failure in the enabled probes. Missing monitoring secrets do not fail a run and therefore do not prevent incident closure; the recovery comment explicitly asks the responder to inspect omitted probes. Such a closure does not establish synthetic Auth/database availability. Configure all probes before accepting the operational rehearsal. An unconfigured Auth-health probe also remains visibly skipped in the run summary. The current signal covers API authentication and one catalog read, not browser login, all roles/sucursales, business transactions, latency percentiles or stock correctness. Frontend mutation correlation is local to the error event and user reference; server-side correlation remains a separate extension.
 
@@ -43,6 +44,12 @@ No error SDK, account, fetch or beacon is enabled by default. `configurarAdaptad
 An owner may separately implement a reviewed transport to a controlled same-origin endpoint such as `/api/errors`. The endpoint, authentication, rate limiting and retention are not implemented here. A Sentry DSN is not a generic JSON URL: a future Sentry adapter must implement its ingestion protocol or use a reviewed SDK. Never put a private ingestion token in a `VITE_*` variable. Do not add user breadcrumbs, automatic request capture, stack/DOM/session replay or attachments without a new privacy review.
 
 The current `frontend/vercel.json` **enforces** `Content-Security-Policy`, with `connect-src 'self' https://*.supabase.co wss://*.supabase.co`. A new external collector origin would require a separately reviewed exact-origin addition to `connect-src`, CORS validation and verification against the effective deployment headers. This is a proposal only; O3 does not change the CSP, Vercel or any remote configuration.
+
+## Central error sink (#54, 2026-12-17)
+
+`20261217180000_errores_frontend.sql` adds `public.errores_frontend` with exactly the allow-listed event fields (operation UUID, build version, Vite mode, operation class, built-in error class) and `creado_en`. No user, sucursal, message, stack, URL or request data is stored. The table has no grants; signed-in sessions write through `registrar_error_frontend` (validated values, unique UUID, global cap of 120 events per minute) and only `errores_frontend_recientes` exposes an aggregate count. `anon` executes neither, so errors on the login page stay in the console. A nightly cron job deletes events older than 14 days.
+
+The frontend registers `lib/erroresRemotos.ts` as the adapter; it sends only when the build sets `VITE_ERROR_DSN=supabase` and a session exists. Supabase is already in `connect-src`, so no CSP change is needed.
 
 ## Alert ownership and response
 
@@ -81,7 +88,7 @@ For a safe local synthetic rehearsal, extract the exact `run` string of step `id
 
 | Data | Current behavior / owner decision |
 | --- | --- |
-| Error events | Console only; no application storage or server retention. Browser/devtools retention is controlled by the browser/user. Clear console captures after diagnosis. |
+| Error events | Console plus `public.errores_frontend` when `VITE_ERROR_DSN=supabase`; 14 days, deleted by cron. Allow-listed metadata only. |
 | Latest user error reference | One UUID in process memory; cleared on dismissal/reload and replaced by the next failure. |
 | Health summaries and job logs | No explicit retention override is applied by O3; actual log retention follows repository/organization settings. Proposed target: 14 days, to be configured by the owner. No artifacts or response bodies are uploaded. |
 | Incident issues/comments | Persist under GitHub issue retention. Proposed quarterly review/archive; deletion/legal retention policy is for the owner to decide. |

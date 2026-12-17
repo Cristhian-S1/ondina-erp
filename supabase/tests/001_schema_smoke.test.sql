@@ -3,7 +3,7 @@ create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 select no_plan();
 
-select tables_are('public', array['auditoria','carga_vendedor','clientes','configuracion','despacho_detalles','despacho_envases','despachos','devoluciones_envases','devoluciones_productos','gastos_extras','incidencias_produccion','mermas','perfiles','producciones','productos','reglas_comision','stock_bodega','stock_envases','sucursales','tipos_empaque','ubicaciones_vendedores','pedidos','comodatos','venta_detalles','ventas','visitas_sin_compra'], 'All 26 production tables exist');
+select tables_are('public', array['auditoria','carga_vendedor','clientes','configuracion','despacho_detalles','despacho_envases','despachos','devoluciones_envases','devoluciones_productos','gastos_extras','incidencias_produccion','mermas','perfiles','producciones','productos','reglas_comision','stock_bodega','stock_envases','sucursales','tipos_empaque','ubicaciones_vendedores','pedidos','comodatos','errores_frontend','venta_detalles','ventas','visitas_sin_compra'], 'All 27 production tables exist');
 select views_are('public', array['v_bidones_vacios_vendedor','v_comision_vendedor','v_indicadores_produccion_diarios','v_ranking_vendedores','v_stock_actual','v_cuadre_despacho','v_ventas_diarias','v_clientes_inactivos','v_historial_cliente','v_ventas_producto'], 'All baseline and added report views exist');
 select is((select count(*) from pg_class c join pg_namespace n on n.oid=c.relnamespace
  where n.nspname='public' and c.relkind in ('r','p') and not c.relrowsecurity), 0::bigint,

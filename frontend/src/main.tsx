@@ -9,7 +9,11 @@ import './index.css'
 import App from './App.tsx'
 import { AuthProvider } from './context/AuthProvider.tsx'
 import ErrorBoundary from './components/ErrorBoundary.tsx'
-import { crearMutationCacheObservable } from './lib/observabilidad'
+import { configurarAdaptador, crearMutationCacheObservable } from './lib/observabilidad'
+import { enviarErrorSupabase } from './lib/erroresRemotos'
+
+// #54: solo envía si el build define VITE_ERROR_DSN=supabase.
+configurarAdaptador(enviarErrorSupabase)
 
 const queryClient = new QueryClient({
   mutationCache: crearMutationCacheObservable(),

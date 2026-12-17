@@ -1961,6 +1961,14 @@ export type Database = {
         Args: { p_latitud: number; p_longitud: number; p_precision_m: number }
         Returns: boolean
       }
+      errores_frontend_recientes: {
+        Args: { p_minutos?: number }
+        Returns: number
+      }
+      registrar_error_frontend: {
+        Args: { p_entorno: string; p_operacion: string; p_operacion_id: string; p_tipo: string; p_version: string }
+        Returns: undefined
+      }
       ajustar_despacho: {
         Args: {
           p_despacho_id: string

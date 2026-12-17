@@ -74,7 +74,7 @@ jobs:
           echo "failures=$failures" >> "$GITHUB_OUTPUT"
           cat "$checks_file" >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Recorrido sintético Auth y BD (sólo lectura)
+      - name: Recorrido sintético Auth, BD y errores frontend (sólo lectura)
         id: synthetic
         env:
           SUPABASE_URL: ${{ vars.SUPABASE_URL }}
@@ -101,6 +101,7 @@ jobs:
           key = os.environ.get('SUPABASE_ANON_KEY', '')
           email = os.environ.get('MONITOR_EMAIL', '')
           password = os.environ.get('MONITOR_PASSWORD', '')
+          UMBRAL_ERRORES = 20
           lines = []
           failure = ''
           status = 'skipped'
@@ -147,7 +148,18 @@ jobs:
                   if not isinstance(rows, list) or len(rows) != 1 or not isinstance(rows[0], dict) or set(rows[0]) != {'id'} or not rows[0]['id']:
                       raise ValueError('expected one visible catalog row')
                   lines.append('- Sintético BD: OK (HTTP 200; una fila visible, sólo id; cuerpo descartado)')
-                  status = 'ok'
+                  # #54: volumen de errores del frontend (sólo un conteo agregado, sin contenido de eventos).
+                  phase = 'Errores frontend'
+                  errores = request('/rest/v1/rpc/errores_frontend_recientes', json.dumps({'p_minutos': 30}).encode(), token=token)
+                  if not isinstance(errores, int) or isinstance(errores, bool) or errores < 0:
+                      raise ValueError('invalid count')
+                  if errores > UMBRAL_ERRORES:
+                      failure = 'Errores frontend (' + str(errores) + ' en 30 min)'
+                      lines.append('- Errores frontend: **SOBRE UMBRAL** (' + str(errores) + ' en 30 min; umbral ' + str(UMBRAL_ERRORES) + ')')
+                      status = 'failed'
+                  else:
+                      lines.append('- Errores frontend: OK (' + str(errores) + ' en 30 min; umbral ' + str(UMBRAL_ERRORES) + ')')
+                      status = 'ok'
               except Exception as error:
                   # Only fixed labels and HTTP integer codes are allowed in logs.
                   code = str(error.code) if isinstance(error, HTTPError) else 'red/configuración/respuesta'
