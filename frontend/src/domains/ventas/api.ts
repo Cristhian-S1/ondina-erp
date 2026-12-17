@@ -1,5 +1,6 @@
 import { rangoPagina } from '../../lib/paginacion'
 import type { Pagina } from '../../lib/paginacion'
+import { normalizarRut } from './rut'
 // Servicios de Supabase del módulo de ventas. Único punto que importa el
 // cliente compartido: los hooks consumen estas funciones, no al cliente directo.
 
@@ -11,6 +12,7 @@ import type {
   BidonesVaciosDia,
   CargaVendedor,
   ClienteCartera,
+  Comodato,
   GastoExtra,
   ProductoVenta,
   RegistrarVentaArgs,
@@ -26,7 +28,7 @@ export async function obtenerClientesRuta(perfil: Perfil, sucursalSeleccionada?:
     let consulta = supabase
       .from('clientes')
       .select(
-        'id, nombre, telefono, direccion, numero_local, tipo, activo, creado_en',
+        'id, nombre, telefono, direccion, numero_local, tipo, activo, creado_en, rut, nombre_local, nombre_dueno, latitud, longitud, dias_visita, bidones_en_cliente',
       )
       .eq('vendedor_id', vendedorId ?? perfil.id)
       .eq('activo', true)
@@ -46,7 +48,7 @@ export async function obtenerPaginaClientes(perfil: Perfil, sucursalSeleccionada
     const vendedorId = esAdmin ? vendedorSeleccionado : perfil.id
     if (!sucursalId || !vendedorId) return { filas: [], total: 0 }
     const { data, count, error } = await supabase.from('clientes')
-      .select('id, nombre, telefono, direccion, numero_local, tipo, activo, creado_en', { count: 'exact' })
+      .select('id, nombre, telefono, direccion, numero_local, tipo, activo, creado_en, rut, nombre_local, nombre_dueno, latitud, longitud, dias_visita, bidones_en_cliente', { count: 'exact' })
       .eq('sucursal_id', sucursalId).eq('vendedor_id', vendedorId).eq('activo', true)
       .order('nombre', { ascending: true }).order('id', { ascending: true })
       .range(...rangoPagina(pagina)).returns<ClienteCartera[]>()
@@ -107,6 +109,13 @@ export interface CrearClientePayload {
   telefono: string | null
   numero_local: string | null
   tipo: string
+  rut: string
+  nombre_local: string
+  nombre_dueno: string
+  dias_visita: string[]
+  bidones_en_cliente: number
+  latitud: number | null
+  longitud: number | null
   vendedor_id: string
   sucursal_id: string
   creado_por: string
@@ -122,6 +131,13 @@ export async function crearCliente(
       telefono: payload.telefono || null,
       numero_local: payload.numero_local || null,
       tipo: payload.tipo,
+      rut: normalizarRut(payload.rut),
+      nombre_local: payload.nombre_local,
+      nombre_dueno: payload.nombre_dueno,
+      dias_visita: payload.dias_visita,
+      bidones_en_cliente: payload.bidones_en_cliente,
+      latitud: payload.latitud,
+      longitud: payload.longitud,
       vendedor_id: payload.vendedor_id,
       sucursal_id: payload.sucursal_id,
       creado_por: payload.creado_por,
@@ -562,4 +578,65 @@ export async function aplicarDescuentoVenta(ventaId: string, descuento: number, 
 export async function revisarGasto(gastoId: string, aprobar: boolean, motivo?: string): Promise<void> {
   const { error } = await supabase.rpc('revisar_gasto', { p_gasto_id: gastoId, p_aprobar: aprobar, p_motivo: motivo?.trim() || undefined })
   if (error) throw new Error(mensajeAnulacion(error), { cause: error })
+}
+
+// --- #141: ficha, comodatos, reasignación y carga inicial ---
+export type ActualizarClientePayload = Omit<CrearClientePayload, 'vendedor_id' | 'sucursal_id' | 'creado_por'>
+
+export async function actualizarCliente(clienteId: string, p: ActualizarClientePayload): Promise<void> {
+  const { error } = await supabase.rpc('actualizar_cliente', {
+    p_cliente_id: clienteId, p_nombre: p.nombre, p_direccion: p.direccion, p_telefono: p.telefono ?? '',
+    p_numero_local: p.numero_local ?? '', p_tipo: p.tipo, p_rut: normalizarRut(p.rut), p_nombre_local: p.nombre_local,
+    p_nombre_dueno: p.nombre_dueno, p_latitud: p.latitud as number, p_longitud: p.longitud as number,
+    p_dias_visita: p.dias_visita, p_bidones_en_cliente: p.bidones_en_cliente,
+  })
+  if (error) throw new Error(mensajeErrorSupabase(error), { cause: error })
+}
+
+export async function obtenerComodatos(clienteId: string): Promise<Comodato[]> {
+  const { data, error } = await supabase.from('comodatos')
+    .select('id, cliente_id, descripcion, cantidad, entregado_en, retirado_en, motivo_retiro')
+    .eq('cliente_id', clienteId).order('entregado_en', { ascending: false }).order('id')
+  if (error) throw new Error(mensajeErrorSupabase(error), { cause: error })
+  return data ?? []
+}
+
+export async function registrarComodato(clienteId: string, descripcion: string, cantidad: number): Promise<void> {
+  const { error } = await supabase.rpc('registrar_comodato', { p_cliente_id: clienteId, p_descripcion: descripcion, p_cantidad: cantidad })
+  if (error) throw new Error(mensajeErrorSupabase(error), { cause: error })
+}
+
+export async function retirarComodato(comodatoId: string, motivo: string): Promise<void> {
+  const { error } = await supabase.rpc('retirar_comodato', { p_comodato_id: comodatoId, p_motivo: motivo })
+  if (error) throw new Error(mensajeErrorSupabase(error), { cause: error })
+}
+
+// Ids de todos los clientes activos de un vendedor (para repartir su cartera completa).
+export async function obtenerIdsClientesVendedor(vendedorId: string): Promise<string[]> {
+  const { data, error } = await supabase.from('clientes').select('id').eq('vendedor_id', vendedorId).eq('activo', true).limit(1000)
+  if (error) throw new Error(mensajeErrorSupabase(error), { cause: error })
+  return (data ?? []).map((c) => c.id)
+}
+
+export async function reasignarClientes(clienteIds: string[], vendedores: string[]): Promise<number> {
+  const { data, error } = await supabase.rpc('reasignar_clientes', { p_cliente_ids: clienteIds, p_vendedores: vendedores })
+  if (error) throw new Error(mensajeErrorSupabase(error), { cause: error })
+  return data ?? 0
+}
+
+export interface FilaImportacion {
+  nombre: string
+  direccion: string
+  telefono?: string
+  rut?: string
+  nombre_local?: string
+  nombre_dueno?: string
+  tipo?: string
+  bidones?: string
+}
+
+export async function importarClientes(vendedorId: string, filas: FilaImportacion[]): Promise<number> {
+  const { data, error } = await supabase.rpc('importar_clientes', { p_vendedor_id: vendedorId, p_filas: filas as unknown as Json })
+  if (error) throw new Error(mensajeErrorSupabase(error), { cause: error })
+  return data ?? 0
 }

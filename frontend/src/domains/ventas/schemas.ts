@@ -1,16 +1,23 @@
 import { z } from 'zod'
+import { rutValido } from './rut'
 
 // --- HU-02: registrar cliente ---
 export const tipoClienteEnum = z.enum(['mayorista', 'minorista', 'ocasional', 'departamento'])
 
+export const DIAS_VISITA = ['lun', 'mar', 'mie', 'jue', 'vie', 'sab', 'dom'] as const
+
+// #141: ficha completa. La ubicación la exige la página al vendedor (la toma en terreno).
 export const crearClienteSchema = z.object({
   nombre: z.string().min(1, 'Ingresa el nombre').max(120, 'Máximo 120 caracteres'),
   direccion: z.string().min(1, 'Ingresa la dirección').max(200, 'Máximo 200 caracteres'),
-  telefono: z
-    .string()
-    .max(30, 'Máximo 30 caracteres')
-    .optional()
-    .or(z.literal('')),
+  telefono: z.string().trim().min(1, 'Ingresa el teléfono').max(30, 'Máximo 30 caracteres'),
+  rut: z.string().trim().min(1, 'Ingresa el RUT').refine(rutValido, 'RUT no válido (ej.: 12.345.678-5)'),
+  nombre_local: z.string().trim().min(1, 'Falta el nombre del local').max(120, 'Máximo 120 caracteres'),
+  nombre_dueno: z.string().trim().min(1, 'Falta el nombre del dueño').max(120, 'Máximo 120 caracteres'),
+  dias_visita: z.array(z.enum(DIAS_VISITA)).min(1, 'Elige al menos un día de visita'),
+  bidones_en_cliente: z.coerce.number().int('Usa un número entero').min(0, 'No puede ser negativo').max(10000, 'Máximo 10.000'),
+  latitud: z.number().min(-90).max(90).nullable(),
+  longitud: z.number().min(-180).max(180).nullable(),
   numero_local: z
     .string()
     .max(50, 'Máximo 50 caracteres')

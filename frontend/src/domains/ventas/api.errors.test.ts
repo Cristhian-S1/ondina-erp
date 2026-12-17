@@ -33,7 +33,7 @@ const casos = [
   ['red rechazada', new TypeError('Failed to fetch: private endpoint'), true, 'No fue posible completar la operación. Inténtalo de nuevo.'],
 ] as const
 
-const cliente = { nombre: 'Cliente', direccion: 'Calle', telefono: null, numero_local: null, tipo: 'minorista', vendedor_id: 'u-1', sucursal_id: 's-1', creado_por: 'u-1' }
+const cliente = { nombre: 'Cliente', direccion: 'Calle', telefono: null, numero_local: null, tipo: 'minorista', rut: '12.345.678-5', nombre_local: 'Almacén', nombre_dueno: 'María', dias_visita: ['lun'], bidones_en_cliente: 0, latitud: null, longitud: null, vendedor_id: 'u-1', sucursal_id: 's-1', creado_por: 'u-1' }
 const escrituras = [
   ['crearCliente', () => crearCliente(cliente)],
   ['crearGasto', () => crearGasto({ tipo: 'combustible', monto: 5000, motivo: 'Bencina', vendedor_id: 'u-1', sucursal_id: 's-1', creado_por: 'u-1' })],
