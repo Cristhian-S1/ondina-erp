@@ -1,6 +1,7 @@
 import { rangoPagina } from '../../lib/paginacion'
 import type { Pagina } from '../../lib/paginacion'
 import { normalizarRut } from './rut'
+import { esFalloDeRed } from './colaVentas'
 // Servicios de Supabase del módulo de ventas. Único punto que importa el
 // cliente compartido: los hooks consumen estas funciones, no al cliente directo.
 
@@ -361,7 +362,7 @@ export async function obtenerBidonesVaciosHoy(perfil: Perfil): Promise<BidonesVa
 // --- HU-01: RPC registrar_venta ---
 export async function registrarVenta(
   args: RegistrarVentaArgs & { p_idempotency_key: string },
-): Promise<{ id: string | null; error: string | null }> {
+): Promise<{ id: string | null; error: string | null; sinConexion?: boolean }> {
   try {
     const rpcArgs = {
       p_cliente_id: args.p_cliente_id,
@@ -377,11 +378,11 @@ export async function registrarVenta(
     const { data, error } = await supabase.rpc('registrar_venta', rpcArgs)
 
     if (error) {
-      return { id: null, error: mensajeErrorSupabase(error) }
+      return { id: null, error: mensajeErrorSupabase(error), sinConexion: esFalloDeRed(error.message) }
     }
     return { id: (data as string | null) ?? null, error: null }
   } catch (error: unknown) {
-    return { id: null, error: mensajeErrorSupabase(error) }
+    return { id: null, error: mensajeErrorSupabase(error), sinConexion: esFalloDeRed(error instanceof Error ? error.message : undefined) }
   }
 }
 
