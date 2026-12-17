@@ -71,7 +71,7 @@ export default function SeguimientoClientes() {
                 : 'No hay clientes inactivos.'}
             </div>
 
-            {esGlobal && (
+            {esGlobal && perfil?.rol === 'administrador' && (
               <form className={`${cardCls} flex flex-wrap items-end gap-3 p-4`}
                 onSubmit={(e) => { e.preventDefault(); if (diasValido) configurar.mutate(diasNumero, { onSuccess: () => setDias('') }) }}>
                 <label className={`${labelCls} w-56`}>Días sin compra para alertar

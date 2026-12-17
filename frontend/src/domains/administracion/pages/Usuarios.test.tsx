@@ -54,3 +54,23 @@ it('deactivates a user after confirming', async () => {
   fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Desactivar' }))
   await waitFor(() => expect(api.cambiarEstadoUsuario).toHaveBeenCalledWith('v1', false))
 })
+
+it('#146 · the global admin creates a read-only owner without a branch', async () => {
+  renderWithProviders(<Usuarios />, { perfil: makePerfil({ id: 'admin-g', rol: 'administrador', sucursal_id: null }) })
+  fireEvent.click(await screen.findByRole('button', { name: 'Nuevo usuario' }))
+  const dialogo = screen.getByRole('dialog')
+  fireEvent.change(within(dialogo).getByLabelText('Rol'), { target: { value: 'dueno' } })
+  expect(within(dialogo).getByText(/sin poder modificar nada/)).toBeInTheDocument()
+  fireEvent.change(within(dialogo).getByLabelText('Nombres'), { target: { value: 'Rosa' } })
+  fireEvent.change(within(dialogo).getByLabelText('Apellidos'), { target: { value: 'Díaz' } })
+  fireEvent.change(within(dialogo).getByLabelText('Correo de acceso'), { target: { value: 'duena@ondina.cl' } })
+  fireEvent.change(within(dialogo).getByLabelText(/Contraseña inicial/), { target: { value: 'DuenaOndina1' } })
+  fireEvent.click(within(dialogo).getByRole('button', { name: 'Crear usuario' }))
+  await waitFor(() => expect(api.crearUsuario).toHaveBeenCalledWith(expect.objectContaining({ rol: 'dueno', sucursal_id: null })))
+})
+
+it('#146 · a branch admin cannot create an owner', async () => {
+  renderWithProviders(<Usuarios />, { perfil: SUCURSAL })
+  fireEvent.click(await screen.findByRole('button', { name: 'Nuevo usuario' }))
+  expect(within(screen.getByRole('dialog')).queryByRole('option', { name: /Dueño/ })).not.toBeInTheDocument()
+})

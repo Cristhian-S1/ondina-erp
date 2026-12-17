@@ -7,7 +7,7 @@ import type { NavItem } from '../types/module'
 import { domains } from '../domains'
 import { HomeIcon, LogOutIcon, MenuIcon } from './icons'
 
-const TODOS: Role[] = ['vendedor', 'bodega', 'produccion', 'administrador']
+const TODOS: Role[] = ['vendedor', 'bodega', 'produccion', 'administrador', 'dueno']
 
 const HOME: NavItem = { path: '/', label: 'Inicio', icon: HomeIcon, roles: TODOS }
 
@@ -18,6 +18,7 @@ const rolEtiqueta: Record<Role, string> = {
   bodega: 'Bodega',
   produccion: 'Producción',
   administrador: 'Administrador',
+  dueno: 'Dueño (solo lectura)',
 }
 
 // Secciones de administración aún sin funcionalidad (UX-03): visibles, pero marcadas.
@@ -171,7 +172,7 @@ export default function DashboardLayout() {
               <p className="truncate font-semibold">{perfil.nombres} {perfil.apellidos}</p>
               <p className="text-xs text-slate-300">{rolEtiqueta[perfil.rol]}</p>
               <p className="truncate text-xs text-slate-300">
-                {perfil.sucursal_id ? (sucursalNombre ?? 'Sucursal asignada') : perfil.rol === 'administrador' ? 'Todas las sucursales' : 'Sin sucursal asignada'}
+                {perfil.sucursal_id ? (sucursalNombre ?? 'Sucursal asignada') : perfil.rol === 'administrador' || perfil.rol === 'dueno' ? 'Todas las sucursales' : 'Sin sucursal asignada'}
               </p>
             </div>
             <button
