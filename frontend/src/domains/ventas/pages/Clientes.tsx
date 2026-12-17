@@ -10,6 +10,9 @@ import { btnPrimary, btnSecondary, cardCls, inputCls, labelCls, tdCls, thCls } f
 import { PlusCircleIcon, UsersIcon } from '../../../components/icons'
 import RegistrarCliente from './RegistrarCliente'
 import VisitaSinCompra from '../components/VisitaSinCompra'
+import FichaCliente from '../components/FichaCliente'
+import GestionCartera from '../components/GestionCartera'
+import type { ClienteCartera } from '../types'
 
 const TIPO_ETIQUETA: Record<string, string> = {
   mayorista: 'Mayorista',
@@ -42,6 +45,11 @@ function ClientesCartera() {
   const [modalOpen, setModalOpen] = useState(false)
   const [visita, setVisita] = useState<{ id: string; nombre: string } | null>(null)
   const [visitaOk, setVisitaOk] = useState('')
+  const [ficha, setFicha] = useState<ClienteCartera | null>(null)
+  const [editar, setEditar] = useState<ClienteCartera | null>(null)
+  const [gestion, setGestion] = useState<'reasignar' | 'importar' | null>(null)
+  const vendedorNombre = vendedores.data?.find((v) => v.id === vendedorId)
+  const botonFicha = (c: ClienteCartera, extra = '') => <button type="button" className={`${btnSecondary} ${extra}`} onClick={() => setFicha(c)} aria-label={`Ficha de ${c.nombre}`}>Ficha</button>
 
   return (
     <div className="space-y-6">
@@ -74,6 +82,13 @@ function ClientesCartera() {
           {vendedores.error ? <EstadoVista variante="error" mensaje="No fue posible cargar los vendedores." onReintentar={() => void vendedores.refetch()} /> : sucursalId && vendedores.isSuccess && vendedores.data.length === 0 && <p className="text-sm text-slate-600">No hay vendedores activos en esta sucursal.</p>}
         </div>
       </div>}
+
+      {esAdmin && !faltaSeleccion && (
+        <div className="flex flex-wrap gap-2">
+          <button type="button" className={btnSecondary} onClick={() => setGestion('importar')}>Importar clientes</button>
+          <button type="button" className={btnSecondary} disabled={!data?.length} onClick={() => setGestion('reasignar')}>Repartir cartera</button>
+        </div>
+      )}
 
       {faltaSeleccion ? (
         <EstadoVista variante="vacio" mensaje="Selecciona una sucursal y un vendedor para consultar su cartera." />
@@ -117,7 +132,7 @@ function ClientesCartera() {
                     <th className={thCls}>Dirección</th>
                     <th className={thCls}>Teléfono</th>
                     <th className={thCls}>Registrado</th>
-                    {!esAdmin && <th className={thCls}><span className="sr-only">Acciones</span></th>}
+                    <th className={thCls}><span className="sr-only">Acciones</span></th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -141,7 +156,7 @@ function ClientesCartera() {
                       <td className={tdCls}>{c.direccion}</td>
                       <td className={tdCls}>{c.telefono ?? '—'}</td>
                       <td className={tdCls}>{fmtFecha(c.creado_en)}</td>
-                      {!esAdmin && <td className={tdCls}><button type="button" className={btnSecondary} onClick={() => setVisita(c)} aria-label={`Visita sin compra a ${c.nombre}`}>Visita sin compra</button></td>}
+                      <td className={tdCls}><div className="flex flex-wrap gap-2">{botonFicha(c)}{!esAdmin && <button type="button" className={btnSecondary} onClick={() => setVisita(c)} aria-label={`Visita sin compra a ${c.nombre}`}>Visita sin compra</button>}</div></td>
                     </tr>
                   ))}
                 </tbody>
@@ -183,7 +198,7 @@ function ClientesCartera() {
                     <dd className="text-right text-slate-900">{fmtFecha(c.creado_en)}</dd>
                   </div>
                 </dl>
-                {!esAdmin && <div className="border-t border-slate-100 px-4 py-3"><button type="button" className={`${btnSecondary} w-full`} onClick={() => setVisita(c)} aria-label={`Visita sin compra a ${c.nombre}`}>Visita sin compra</button></div>}
+                <div className="flex gap-2 border-t border-slate-100 px-4 py-3">{botonFicha(c, 'flex-1')}{!esAdmin && <button type="button" className={`${btnSecondary} flex-1`} onClick={() => setVisita(c)} aria-label={`Visita sin compra a ${c.nombre}`}>Visita sin compra</button>}</div>
               </li>
             ))}
           </ul>
@@ -193,6 +208,9 @@ function ClientesCartera() {
       {!faltaSeleccion && <Paginacion pagina={consulta.pagina} total={consulta.total} onCambiar={consulta.setPagina} cargando={consulta.isFetching} etiqueta="Paginación de clientes" />}
       {visitaOk && <p role="status" className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">Visita sin compra registrada para {visitaOk}.</p>}
       <VisitaSinCompra cliente={visita} onClose={() => setVisita(null)} onRegistrada={setVisitaOk} />
+      <FichaCliente key={ficha?.id} cliente={ficha} sucursalId={sucursalId} vendedorId={vendedorId} onClose={() => setFicha(null)} onEditar={(c) => { setFicha(null); setEditar(c) }} />
+      <RegistrarCliente key={`editar:${editar?.id}`} open={!!editar} onClose={() => setEditar(null)} cliente={editar} sucursalId={sucursalId} vendedorId={vendedorId} />
+      {esAdmin && <GestionCartera key={`${gestion}:${vendedorId}`} modo={gestion} sucursalId={sucursalId} vendedorId={vendedorId} vendedorNombre={vendedorNombre ? `${vendedorNombre.nombres} ${vendedorNombre.apellidos}` : ''} onClose={() => setGestion(null)} />}
       <RegistrarCliente key={`${sucursalId}:${vendedorId}`} open={modalOpen} onClose={() => setModalOpen(false)} sucursalId={sucursalId} vendedorId={vendedorId} onCreated={setVendedorId} />
     </div>
   )

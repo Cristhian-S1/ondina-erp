@@ -278,3 +278,19 @@ Items 2–4 of design §3 and the F4/F5 review fixes were approved on 2026-10-25
 - **INFO, reason list.** The invisible-character blocklist is not exhaustive and still accepts
   ZWNJ/ZWJ, U+00AD, U+3164 and U+2800 as a sole reason; the impact is limited to an already
   authorized actor's audit text.
+
+## Customer record, loaned goods and reassignment (#141) — 2026-12-17
+
+- Migration `20261217160000_ficha_cliente.sql` adds `rut` (normalised `12345678-K`, unique per sucursal),
+  `nombre_local`, `nombre_dueno`, `latitud`/`longitud` (both or neither), `dias_visita` (`lun`…`dom`) and
+  `bidones_en_cliente` to `clientes`, and audits `clientes` (`auditoria_b3`).
+- `comodatos` records company goods lent to a customer. It is read with the customer's visibility and
+  written only through `registrar_comodato` (route seller or branch admin) and `retirar_comodato`
+  (branch admin, with a reason). Changes are audited.
+- `actualizar_cliente` edits the record (route seller or branch admin). `reasignar_clientes(ids, sellers)`
+  moves customers to active sellers of the same branch, round-robin in name order; with several sellers
+  it spreads a leaving seller's portfolio. `importar_clientes(seller, rows)` loads up to 500 paper
+  records all-or-nothing and reports the first bad row. These three are admin-only except the first.
+- The frontend requires RUT (check digit), phone, local and owner names and visit days on new customers;
+  a seller must also capture the GPS location on site.
+- Evidence: `supabase/tests/020_ficha_cliente.test.sql`.

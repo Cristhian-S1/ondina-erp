@@ -121,6 +121,13 @@ export type Database = {
           modificado_por: string | null
           nombre: string
           numero_local: string | null
+          bidones_en_cliente: number
+          dias_visita: string[]
+          latitud: number | null
+          longitud: number | null
+          nombre_dueno: string | null
+          nombre_local: string | null
+          rut: string | null
           sucursal_id: string
           telefono: string | null
           tipo: string
@@ -136,6 +143,13 @@ export type Database = {
           modificado_por?: string | null
           nombre: string
           numero_local?: string | null
+          bidones_en_cliente?: number
+          dias_visita?: string[]
+          latitud?: number | null
+          longitud?: number | null
+          nombre_dueno?: string | null
+          nombre_local?: string | null
+          rut?: string | null
           sucursal_id: string
           telefono?: string | null
           tipo?: string
@@ -151,6 +165,13 @@ export type Database = {
           modificado_por?: string | null
           nombre?: string
           numero_local?: string | null
+          bidones_en_cliente?: number
+          dias_visita?: string[]
+          latitud?: number | null
+          longitud?: number | null
+          nombre_dueno?: string | null
+          nombre_local?: string | null
+          rut?: string | null
           sucursal_id?: string
           telefono?: string | null
           tipo?: string
@@ -207,6 +228,45 @@ export type Database = {
             referencedColumns: ["vendedor_id", "sucursal_id"]
           },
         ]
+      }
+      comodatos: {
+        Row: {
+          cantidad: number
+          cliente_id: string
+          descripcion: string
+          entregado_en: string
+          entregado_por: string
+          id: string
+          motivo_retiro: string | null
+          retirado_en: string | null
+          retirado_por: string | null
+          sucursal_id: string
+        }
+        Insert: {
+          cantidad: number
+          cliente_id: string
+          descripcion: string
+          entregado_en?: string
+          entregado_por: string
+          id?: string
+          motivo_retiro?: string | null
+          retirado_en?: string | null
+          retirado_por?: string | null
+          sucursal_id: string
+        }
+        Update: {
+          cantidad?: number
+          cliente_id?: string
+          descripcion?: string
+          entregado_en?: string
+          entregado_por?: string
+          id?: string
+          motivo_retiro?: string | null
+          retirado_en?: string | null
+          retirado_por?: string | null
+          sucursal_id?: string
+        }
+        Relationships: []
       }
       configuracion: {
         Row: {
@@ -1860,6 +1920,40 @@ export type Database = {
       }
     }
     Functions: {
+      actualizar_cliente: {
+        Args: {
+          p_bidones_en_cliente: number
+          p_cliente_id: string
+          p_dias_visita: string[]
+          p_direccion: string
+          p_latitud: number
+          p_longitud: number
+          p_nombre: string
+          p_nombre_dueno: string
+          p_nombre_local: string
+          p_numero_local: string
+          p_rut: string
+          p_telefono: string
+          p_tipo: string
+        }
+        Returns: undefined
+      }
+      importar_clientes: {
+        Args: { p_filas: Json; p_vendedor_id: string }
+        Returns: number
+      }
+      reasignar_clientes: {
+        Args: { p_cliente_ids: string[]; p_vendedores: string[] }
+        Returns: number
+      }
+      registrar_comodato: {
+        Args: { p_cantidad: number; p_cliente_id: string; p_descripcion: string }
+        Returns: string
+      }
+      retirar_comodato: {
+        Args: { p_comodato_id: string; p_motivo: string }
+        Returns: undefined
+      }
       ajustar_despacho: {
         Args: {
           p_despacho_id: string

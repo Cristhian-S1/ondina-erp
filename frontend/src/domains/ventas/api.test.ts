@@ -78,6 +78,7 @@ describe('HU-02 · crearCliente', () => {
       telefono: null,
       numero_local: null,
       tipo: 'minorista',
+      rut: '12.345.678-5', nombre_local: 'Almacén', nombre_dueno: 'María', dias_visita: ['lun'], bidones_en_cliente: 0, latitud: null, longitud: null,
       vendedor_id: perfil.id,
       sucursal_id: perfil.sucursal_id ?? '',
       creado_por: perfil.id,

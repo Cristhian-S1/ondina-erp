@@ -3,6 +3,7 @@ import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { makePerfil, renderWithProviders } from '@/test/render'
 import Clientes from './Clientes'
 import * as api from '../api'
+import { completarFichaCliente } from '../../../test/fichaCliente'
 
 vi.mock('@/lib/catalog', () => ({ obtenerSucursales: vi.fn().mockResolvedValue([{ id: 's1', nombre: 'Norte' }, { id: 's2', nombre: 'Sur' }]) }))
 vi.mock('../api', () => ({ obtenerPaginaClientes: vi.fn(async (perfil: Parameters<typeof api.obtenerClientesRuta>[0], sucursal?: string, vendedor?: string) => { const filas = await api.obtenerClientesRuta(perfil, sucursal, vendedor); return { filas, total: filas.length } }), obtenerClientesRuta: vi.fn(), obtenerVendedoresSucursal: vi.fn(), crearCliente: vi.fn() }))
@@ -70,6 +71,7 @@ describe('Administrator customer scope', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Nuevo cliente' }))
     fireEvent.change(screen.getByPlaceholderText('Nombre o razón comercial'), { target: { value: cliente.nombre } })
     fireEvent.change(screen.getByPlaceholderText('Calle, número, comuna'), { target: { value: cliente.direccion } })
+    completarFichaCliente()
     fireEvent.click(screen.getByRole('button', { name: 'Guardar cliente' }))
     await waitFor(() => expect(api.crearCliente).toHaveBeenCalledWith(expect.objectContaining({ sucursal_id: 's1', vendedor_id: 'v1', creado_por: admin.id })))
     expect((await screen.findAllByText(cliente.nombre)).length).toBeGreaterThan(0)
