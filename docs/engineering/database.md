@@ -294,3 +294,19 @@ Items 2–4 of design §3 and the F4/F5 review fixes were approved on 2026-10-25
 - The frontend requires RUT (check digit), phone, local and owner names and visit days on new customers;
   a seller must also capture the GPS location on site.
 - Evidence: `supabase/tests/020_ficha_cliente.test.sql`.
+## Seller route GPS (HU-16, #64) — 2026-12-17
+
+- Client decision 2026-12-16: purpose (deliveries/orders, seller safety, visit confirmation), the day's
+  route for administrators, 30-day retention, capture only in working hours. Notice draft:
+  [docs/product/aviso-gps-vendedores.md](../product/aviso-gps-vendedores.md).
+- Migration `20261217170000_gps_ruta.sql`: positions are written only through `registrar_ubicacion`
+  (seller role, valid coordinates, between `configuracion.gps_jornada_inicio`/`gps_jornada_fin` in
+  America/Santiago, at most one point per two minutes; it returns `false` when it stores nothing).
+  Direct `INSERT` is revoked. Reading keeps `ubicaciones_vendedores_select_b2` (own rows for the seller,
+  branch scope for administrators). The nightly cron job now deletes points older than 30 days.
+- Working hours default to 08:00–20:00 until the company confirms the contract hours; change them with
+  `update public.configuracion set valor = 'HH:MM' where clave in (...)`.
+- The frontend sends at most one point every 5 minutes, only while the seller switched sharing on and the
+  page is open. `vercel.json` allows `geolocation=(self)` (also needed by the #141 customer location) and
+  OSM tiles in `img-src`. Never log coordinates; tests use synthetic ones.
+- Evidence: `supabase/tests/021_gps_ruta.test.sql`.

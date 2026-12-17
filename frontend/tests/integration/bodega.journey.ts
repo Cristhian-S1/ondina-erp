@@ -251,7 +251,12 @@ describe('Recorrido bodega · límites de sucursal y GPS', () => {
     const { error: gpsInsertError } = await seller.client
       .from('ubicaciones_vendedores')
       .insert({ vendedor_id: seller.user.id, latitud: -33.45, longitud: -70.66 })
-    expect(gpsInsertError).toBeNull()
+    // HU-16: el vendedor solo guarda puntos vía RPC (horario de jornada y frecuencia en BD).
+    expect(gpsInsertError?.code).toBe('42501')
+    const { data: guardado, error: gpsRpcError } = await seller.client
+      .rpc('registrar_ubicacion', { p_latitud: -33.45, p_longitud: -70.66, p_precision_m: 20 })
+    expect(gpsRpcError).toBeNull()
+    expect(typeof guardado).toBe('boolean')
 
     const bodega = await ctx.actAs('bodega-a')
     const { data, error } = await bodega.client.from('ubicaciones_vendedores').select('id, vendedor_id')

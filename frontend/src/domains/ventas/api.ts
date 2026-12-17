@@ -640,3 +640,13 @@ export async function importarClientes(vendedorId: string, filas: FilaImportacio
   if (error) throw new Error(mensajeErrorSupabase(error), { cause: error })
   return data ?? 0
 }
+
+// --- HU-16 (#64): ubicación del vendedor en ruta. Devuelve false si el servidor no la guardó
+// (fuera del horario de jornada o menos de dos minutos desde el último punto).
+export async function registrarUbicacion(latitud: number, longitud: number, precisionM: number | null): Promise<boolean> {
+  const { data, error } = await supabase.rpc('registrar_ubicacion', {
+    p_latitud: latitud, p_longitud: longitud, p_precision_m: precisionM === null ? (null as unknown as number) : Math.round(precisionM),
+  })
+  if (error) throw new Error(mensajeErrorSupabase(error), { cause: error })
+  return data === true
+}

@@ -7,6 +7,8 @@ import type { Role } from '@/types'
 import DashboardLayout from './DashboardLayout'
 import { obtenerSucursalDashboard } from '@/lib/dashboard'
 
+vi.mock('@/domains/ventas/components/CompartirUbicacion', () => ({ default: () => null }))
+
 vi.mock('@/domains', () => ({ domains: [{ nav: [
   { path: '/stock', label: 'Stock', roles: ['bodega', 'administrador'], icon: () => null },
   { path: '/reportes', label: 'Reportes', roles: ['administrador'], icon: () => null },

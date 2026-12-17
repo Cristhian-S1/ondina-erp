@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { Navigate, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/auth-context'
 import logo from '../assets/logo.jpg'
@@ -6,6 +6,9 @@ import type { Role } from '../types'
 import type { NavItem } from '../types/module'
 import { domains } from '../domains'
 import { HomeIcon, LogOutIcon, MenuIcon } from './icons'
+
+// HU-16: diferido para no sumar el cliente de ventas al shell autenticado.
+const CompartirUbicacion = lazy(() => import('../domains/ventas/components/CompartirUbicacion'))
 
 const TODOS: Role[] = ['vendedor', 'bodega', 'produccion', 'administrador', 'dueno']
 
@@ -264,6 +267,7 @@ export default function DashboardLayout() {
         </header>
 
         <main className="flex-1 p-4 sm:p-6">
+          {perfil.rol === 'vendedor' && <Suspense fallback={null}><CompartirUbicacion /></Suspense>}
           <Outlet />
         </main>
         <footer className="px-4 pb-3 text-right text-xs text-slate-600 sm:px-6" title={`Versión de la aplicación: ${__APP_VERSION__}`}>

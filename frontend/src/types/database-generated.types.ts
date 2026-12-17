@@ -1317,6 +1317,7 @@ export type Database = {
           id: number
           latitud: number
           longitud: number
+          precision_m: number | null
           registrado_en: string
           vendedor_id: string
         }
@@ -1324,6 +1325,7 @@ export type Database = {
           id?: never
           latitud: number
           longitud: number
+          precision_m: number | null
           registrado_en?: string
           vendedor_id: string
         }
@@ -1331,6 +1333,7 @@ export type Database = {
           id?: never
           latitud?: number
           longitud?: number
+          precision_m?: number | null
           registrado_en?: string
           vendedor_id?: string
         }
@@ -1953,6 +1956,10 @@ export type Database = {
       retirar_comodato: {
         Args: { p_comodato_id: string; p_motivo: string }
         Returns: undefined
+      }
+      registrar_ubicacion: {
+        Args: { p_latitud: number; p_longitud: number; p_precision_m: number }
+        Returns: boolean
       }
       ajustar_despacho: {
         Args: {
