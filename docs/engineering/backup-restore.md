@@ -16,9 +16,11 @@ Targets agreed for now: **RPO 24 h** (one nightly dump) and **RTO 1 h** (new pro
 
 ## Nightly job
 
-`.github/workflows/backup-db.yml` runs in the `backups` environment (branch `main` only) with secret `SUPABASE_DB_URL`: the **session pooler** connection string from Project Settings → Database, with the database password. It dumps roles, schema and data with the Supabase CLI, encrypts the tarball with a random AES-256 key, encrypts that key with the RSA-4096 public key in `.github/backup-public-key.pem`, and uploads both files as an artifact. Artifacts are visible to repository collaborators but useless without the private key.
+`.github/workflows/backup-db.yml` runs in the `backups` environment (branch `main` only) with secret `SUPABASE_DB_URL`: a **session pooler** URL for the dedicated role `respaldo_lector` (login, `pg_read_all_data`, `BYPASSRLS`, read-only transactions, 3 connections), never `postgres`. That role cannot `SET ROLE postgres`, so the job takes the `pg_dump` script the CLI prints with `--dry-run`, drops the `--role "postgres"` line and runs it with the `postgres:17` image. It dumps roles, schema and data, encrypts the tarball with a random AES-256 key, encrypts that key with the RSA-4096 public key in `.github/backup-public-key.pem`, and uploads both files as an artifact. Artifacts are visible to repository collaborators but useless without the private key.
 
 The private key (`ondina-respaldos-llave-privada.pem`) and its passphrase live **outside GitHub** with the project owner. Losing them makes every backup unreadable; leaking them exposes customer data.
+
+To rotate the role password, run `alter role respaldo_lector password '<new>'` as `postgres` and store the new URL with `gh secret set SUPABASE_DB_URL --env backups`.
 
 ## Restore
 
