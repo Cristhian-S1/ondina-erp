@@ -29,6 +29,8 @@ function Estado({ anulado }: { anulado: boolean }) {
     : <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700">Vigente</span>
 }
 
+const TIPO_GASTO: Record<string, string> = { combustible: 'Combustible', averia: 'Avería', otra: 'Otra' }
+
 const ESTADO_GASTO = {
   pendiente: { cls: 'bg-amber-50 text-amber-800', texto: 'Pendiente' },
   aprobado: { cls: 'bg-emerald-50 text-emerald-700', texto: 'Aprobado' },
@@ -76,10 +78,11 @@ export default function VentasDia() {
       </div>
       <div className="flex flex-wrap items-end gap-4">
         {!perfil?.sucursal_id && <SucursalSelector value={sucursalElegida} onChange={setSucursal} />}
-        <label className={labelCls}>Día
-          <InputFecha className={inputCls} etiquetaCalendario="Elegir día" value={diaVista} max={hoy}
+        <div>
+          <label htmlFor="dia-ventas" className={labelCls}>Día</label>
+          <InputFecha id="dia-ventas" className={inputCls} etiquetaCalendario="Elegir día" value={diaVista} max={hoy}
             onChange={(e) => setDia(e.target.value && e.target.value < hoy ? e.target.value : '')} />
-        </label>
+        </div>
       </div>
       {!sucursalId ? <EstadoVista variante="vacio" mensaje="Elige una sucursal para ver sus ventas del día." /> : (
         <>
@@ -117,7 +120,7 @@ export default function VentasDia() {
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <p className="font-medium text-slate-900">{hora(gasto.creado_en)} · {persona(gasto.vendedor)}</p>
-                      <p className="text-sm text-slate-600">{gasto.tipo}{gasto.motivo ? ` · ${gasto.motivo}` : ''}</p>
+                      <p className="text-sm text-slate-600">{TIPO_GASTO[gasto.tipo] ?? gasto.tipo}{gasto.motivo ? ` · ${gasto.motivo}` : ''}</p>
                       {gasto.motivo_revision && <p className="text-xs text-slate-500">Revisión: {gasto.motivo_revision}</p>}
                     </div>
                     <div className="flex items-center gap-2">

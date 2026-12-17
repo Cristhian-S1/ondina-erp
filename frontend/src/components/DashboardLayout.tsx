@@ -21,7 +21,7 @@ const rolEtiqueta: Record<Role, string> = {
 }
 
 // Secciones de administración aún sin funcionalidad (UX-03): visibles, pero marcadas.
-const PROXIMAMENTE = new Set(['/reportes', '/ubicaciones', '/administracion', '/auditoria'])
+const PROXIMAMENTE = new Set(['/ubicaciones', '/auditoria'])
 
 const FOCUSABLE = 'a[href], button:not([disabled])'
 

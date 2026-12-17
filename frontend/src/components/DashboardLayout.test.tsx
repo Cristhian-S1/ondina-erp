@@ -104,11 +104,10 @@ describe('Dashboard navigation', () => {
     expect(await screen.findByText('Sucursal Norte')).toBeInTheDocument()
   })
 
-  it('marca como Próximamente las rutas de administración en construcción', () => {
+  it('no marca como Próximamente las rutas de administración ya construidas', () => {
     setup('/', 'administrador')
     fireEvent.click(screen.getByRole('button', { name: 'Alternar menú lateral' }))
-    const enlace = screen.getByRole('link', { name: /Reportes/ })
-    expect(enlace).toHaveTextContent('Próximamente')
+    expect(screen.getByRole('link', { name: /Reportes/ })).not.toHaveTextContent('Próximamente')
     expect(screen.getByRole('link', { name: /Stock/ })).not.toHaveTextContent('Próximamente')
   })
 
