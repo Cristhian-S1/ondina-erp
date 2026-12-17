@@ -19,7 +19,7 @@ Make the fleet dispatchable and turn the open `question` items into recorded dec
 - HU-06: document fields exist in the SQL design only; no SII integration ([story status](../user-stories.md), HU-06 row).
 - HU-07: `ventas/api.ts` inserts `comprobante_url: null`, and no bucket exists. OND-w76.12 warns that the historical `storage.objects` policies are unsafe.
 - HU-16: `frontend/vercel.json` sends `Permissions-Policy: … geolocation=()`, which blocks the browser Geolocation API.
-- `docs/orchestration/profiles.local.json` predates the role assignment in [roles](../../orchestration/README.md#worker-roles-and-ownership).
+- `docs/orchestration/profiles.local.json` predated the role assignment in [roles](../../orchestration/README.md#worker-roles-and-ownership); reconciled 2026-12-14.
 
 ## Options
 
@@ -58,5 +58,4 @@ The questionnaire answers are recorded in [client decisions](client-decisions-20
 ## Risks
 
 - Unresolved decisions stall E7 and E8.
-- If the Codex quota runs out, the fallback needs the user's approval.
 - Creating the WhatsApp issue on GitHub is an external action, so the user must authorize it; a Beads issue is enough to plan.

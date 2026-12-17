@@ -1,0 +1,23 @@
+{
+  "date": "2026-10-18",
+  "verification_source": "verificacion-estado.md",
+  "verification_sha256": "a21e3f6ac3fe094712600f03481ee058618f52a0980a6d1b2138b20cedd992ad",
+  "source_story_count": 31,
+  "counts": {
+    "Completada": 15,
+    "Pendiente Sprint 2": 9,
+    "Completada con observaciones": 2,
+    "Parcial": 3,
+    "Retirada": 2
+  },
+  "retained_old_source_count": 29,
+  "retired_added": [
+    18,
+    30
+  ],
+  "source_scope": "Repository evidence, not live production acceptance",
+  "sprint2_items": 13,
+  "sprint2_stories": 12,
+  "sprint2_extra": "HU-07 receipt follow-up",
+  "planned_sequence": "No proposed sequence represented as a documented dependency"
+}

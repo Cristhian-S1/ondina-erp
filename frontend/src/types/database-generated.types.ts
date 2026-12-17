@@ -1860,6 +1860,71 @@ export type Database = {
       }
     }
     Functions: {
+      ajustar_despacho: {
+        Args: {
+          p_despacho_id: string
+          p_idempotency_key: string
+          p_lineas: Json
+        }
+        Returns: Json
+      }
+      anular_merma_bodega: {
+        Args: { p_merma_id: string; p_motivo: string }
+        Returns: string
+      }
+      cuadre_diario_bodega: {
+        Args: {
+          p_desde: string
+          p_hasta: string
+          p_sucursal_id: string
+          p_vendedor_id?: string
+        }
+        Returns: {
+          carga_actual: number
+          comparacion_disponible: boolean
+          despachado: number
+          devuelto: number
+          diferencia_carga: number
+          esperado_en_carga: number
+          fecha: string
+          mermas: number
+          producto_id: string
+          saldo_inicial: number
+          sucursal_id: string
+          vendedor_id: string
+          vendido: number
+        }[]
+      }
+      registrar_merma_bodega: {
+        Args: {
+          p_cantidad: number
+          p_despacho_id: string
+          p_devolucion_envase_id?: string
+          p_idempotency_key: string
+          p_motivo: string
+          p_origen: string
+          p_producto_id: string
+          p_sucursal_id: string
+          p_tipo_empaque_id: string
+        }
+        Returns: string
+      }
+      vendedores_historial_sucursal: {
+        Args: { p_sucursal_id: string }
+        Returns: {
+          activo: boolean
+          apellidos: string
+          id: string
+          nombres: string
+        }[]
+      }
+      ventana_ajuste_despacho: {
+        Args: never
+        Returns: {
+          minutos: number
+          servidor_ahora: string
+        }[]
+      }
       anular_despacho: {
         Args: { p_despacho_id: string; p_motivo: string }
         Returns: undefined

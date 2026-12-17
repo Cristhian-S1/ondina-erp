@@ -33,9 +33,11 @@ interface Props {
   setDespachoExpandido: (valor: string | null) => void
   onDevolucion: () => void
   onAnular?: (despacho: PaginaDespachos['despachos'][number]) => void
+  ventanasAjuste: Record<string, string>
+  onAgregarProductos: (despachoId: string) => void
 }
 
-export default function HistorialDespachos({ pagina, productos, tiposEmpaque, despachoExpandido, setDespachoExpandido, onDevolucion, onAnular }: Props) {
+export default function HistorialDespachos({ pagina, productos, tiposEmpaque, despachoExpandido, setDespachoExpandido, onDevolucion, ventanasAjuste, onAgregarProductos, onAnular }: Props) {
   const { despachos: despachosFiltrados = [], despachoDetalles = [], despachoEnvases = [], desvProducto = [], desvEnvase = [] } = pagina ?? {}
   const detallesDeDespacho = (despachoId: string) =>
     despachoDetalles.filter((d) => d.despacho_id === despachoId)
@@ -118,7 +120,8 @@ export default function HistorialDespachos({ pagina, productos, tiposEmpaque, de
                 {expandido && (
                   <DetalleDespacho d={d} detalles={detalles} envases={envasesDeDespacho(d.id)}
                     devs={devs} llegada={llegada} productos={productos} tiposEmpaque={tiposEmpaque} onDevolucion={onDevolucion}
-                    onAnular={onAnular ? () => onAnular(d) : undefined} />
+                    onAnular={onAnular ? () => onAnular(d) : undefined}
+                    ventanaExpiraEn={ventanasAjuste[d.id]} onAgregarProductos={() => onAgregarProductos(d.id)} />
                 )}
               </li>
             )
