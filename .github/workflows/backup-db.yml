@@ -52,10 +52,14 @@ jobs:
           mkdir -p "$work" "$out"
           # El secreto es del rol de solo lectura respaldo_lector, que no puede hacer SET ROLE postgres.
           # Se toma el script de pg_dump que genera la CLI, sin esa línea, y se corre con pg_dump 17.
+          # La imagen ve la credencial y los datos sin cifrar: va fijada por digest y sin privilegios.
+          # Actualizar: docker buildx imagetools inspect postgres:17 (ver docs/engineering/backup-restore.md).
+          imagen="postgres:17@sha256:2c8b5bd9fc09bfde001dd6a6f7cd19294a20be098d555b64c945a1de8a233a49"
           volcar() {
             supabase db dump --db-url "$SUPABASE_DB_URL" "${@:2}" --dry-run 2>/dev/null \
               | sed '/--role "postgres"/d' > "$work/volcar.sh"
-            docker run --rm -i postgres:17 bash -s < "$work/volcar.sh" > "$work/$1"
+            docker run --rm -i --read-only --cap-drop ALL --security-opt no-new-privileges \
+              "$imagen" bash -s < "$work/volcar.sh" > "$work/$1"
             rm -f "$work/volcar.sh"
           }
           volcar roles.sql --role-only
