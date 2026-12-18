@@ -5,6 +5,10 @@ import { obtenerSucursalDashboard } from '@/lib/dashboard'
 import Dashboard from './Dashboard'
 
 vi.mock('@/lib/dashboard', () => ({ obtenerSucursalDashboard: vi.fn() }))
+vi.mock('@/domains/ventas/hooks/useCargaVendedor', () => ({ useCargaVendedor: () => ({
+  data: [{ producto_id: 'p1', cantidad: 20, producto: { nombre: 'Bidón POL' } }, { producto_id: 'p2', cantidad: 0, producto: { nombre: 'Hielo' } }],
+  isLoading: false, error: null, refetch: vi.fn(),
+}) }))
 beforeEach(() => vi.resetAllMocks())
 describe('Dashboard branch query', () => {
   it('shows loading, then a safe error and retries successfully', async () => {
@@ -32,6 +36,14 @@ describe('Dashboard branch query', () => {
     expect(screen.getByRole('link', { name: /Clientes\s*Cartera de clientes y alta nueva/ })).toHaveAttribute('href', '/clientes')
     expect(screen.queryByRole('link', { name: /Despachos/ })).not.toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Bodega' })).not.toBeInTheDocument()
+  })
+  it('merges the old sales summary: the seller home shows what is left to sell', async () => {
+    vi.mocked(obtenerSucursalDashboard).mockResolvedValue({ id: 'suc-1', nombre: 'Matriz' } as Awaited<ReturnType<typeof obtenerSucursalDashboard>>)
+    renderWithProviders(<Dashboard />, { perfil: makePerfil({ rol: 'vendedor' }) })
+    const carga = await screen.findByRole('region', { name: 'Mi carga de hoy' })
+    expect(carga).toHaveTextContent('Bidón POL')
+    expect(carga).not.toHaveTextContent('Hielo')
+    expect(screen.queryByRole('link', { name: /Resumen/ })).not.toBeInTheDocument()
   })
   it('groups screens by area for roles that see more than one', () => {
     renderWithProviders(<Dashboard />, { perfil: makePerfil({ rol: 'administrador', sucursal_id: null }) })

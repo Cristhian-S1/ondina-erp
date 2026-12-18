@@ -36,11 +36,10 @@ export default function FilaProductoVenta({ control, index, productos, seleccion
   const etiquetaPareja = 'min-[400px]:max-sm:[&_label]:line-clamp-2 min-[400px]:max-sm:[&_label]:h-10'
   return <tr role="row" data-testid="linea-producto-venta" className="flex min-w-0 flex-wrap items-start gap-x-3 gap-y-3 rounded-xl border border-slate-300 bg-white p-3 shadow-sm sm:p-4 @4xl:table-row @4xl:rounded-none @4xl:border-0 @4xl:border-b @4xl:border-slate-100 @4xl:p-0 @4xl:shadow-none">
     <td role="cell" aria-hidden="true" className="order-[-2] flex min-w-0 grow basis-0 items-center gap-2 self-center @4xl:hidden">
-      <span className="shrink-0 rounded-full bg-brand-50 px-2.5 py-1 text-xs font-semibold text-brand-800">Línea {index + 1}</span>
       <span className="min-w-0 truncate text-base font-semibold text-slate-900">{productoElegido ? productoElegido.nombre : 'Sin producto seleccionado'}</span>
     </td>
     <td role="cell" className={`basis-full border-t border-slate-200 pt-3 @4xl:border-0 @4xl:pt-3 ${celda}`}>
-      <CampoFormulario etiqueta={`Producto ${index + 1}`} error={producto.fieldState.error?.message}>
+      <CampoFormulario etiqueta={<>Producto{' '}<span className="sr-only">{index + 1}</span></>} error={producto.fieldState.error?.message}>
         {atributos => <select {...atributos} {...producto.field} onChange={event => {
           producto.field.onChange(event)
           const elegido = productos.find(item => item.id === event.target.value)
@@ -54,20 +53,20 @@ export default function FilaProductoVenta({ control, index, productos, seleccion
     </td>
     <td role="cell" className={`order-[-1] flex shrink-0 flex-col items-end self-center @4xl:order-none text-xs leading-tight @4xl:table-cell @4xl:self-auto @4xl:text-sm ${celda}`}><span className="text-slate-600 @4xl:hidden">Disponible</span><span className={`text-sm font-semibold @4xl:font-normal ${excede ? 'text-red-700' : 'text-slate-900 @4xl:text-slate-700'}`}>{formatMiles(disponible)}</span></td>
     <td role="cell" className={`basis-full min-[400px]:basis-[calc(60%-0.375rem)] sm:basis-[calc(50%-0.375rem)] ${etiquetaPareja} ${celda} @4xl:min-w-44`}>
-      <CampoFormulario etiqueta={`Cantidad de ${nombre}`} error={cantidad.fieldState.error?.message ?? (excede ? 'Excede tu carga' : undefined)}>
+      <CampoFormulario etiqueta={<>Cantidad{' '}<span className="sr-only">de {nombre}</span></>} error={cantidad.fieldState.error?.message ?? (excede ? 'Excede tu carga' : undefined)}>
         {atributos => <InputNumerico {...atributos} {...cantidad.field} value={Number(cantidad.field.value) || 0} onChange={valor => {
           cantidad.field.onChange(valor ?? 0)
           if (retornable) envases.field.onChange(valor ?? 0)
         }} />}
       </CampoFormulario>
       {retornable && <div className="mt-3">
-        <CampoFormulario etiqueta={`Vacíos recibidos de ${nombre}`} error={envases.fieldState.error?.message}>
+        <CampoFormulario etiqueta={<>Vacíos recibidos{' '}<span className="sr-only">de {nombre}</span></>} error={envases.fieldState.error?.message}>
           {atributos => <InputNumerico {...atributos} {...envases.field} value={Number(envases.field.value) || 0} onChange={valor => envases.field.onChange(valor ?? 0)} />}
         </CampoFormulario>
       </div>}
     </td>
     <td role="cell" className={`grow basis-full min-[400px]:basis-[calc(40%-0.375rem)] sm:basis-[calc(50%-0.375rem)] ${etiquetaPareja} ${celda}`}>
-      <CampoFormulario etiqueta={`Precio unitario de ${nombre}`} error={precio.fieldState.error?.message}>
+      <CampoFormulario etiqueta={<>Precio unitario{' '}<span className="sr-only">de {nombre}</span></>} error={precio.fieldState.error?.message}>
         {atributos => <InputNumerico {...atributos} {...precio.field} value={Number(precio.field.value) || 0} onChange={valor => precio.field.onChange(valor ?? 0)} conFlechas={false} />}
       </CampoFormulario>
     </td>

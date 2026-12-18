@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/auth-context'
@@ -6,6 +7,8 @@ import { obtenerSucursalDashboard } from '../lib/dashboard'
 import { btnPrimary } from '../lib/ui'
 import type { Role } from '../types'
 import type { NavItem } from '../types/module'
+
+const ResumenCarga = lazy(() => import('../domains/ventas/components/ResumenCarga'))
 
 const rolEtiqueta: Record<Role, string> = {
   vendedor: 'Vendedor',
@@ -74,6 +77,8 @@ export default function Dashboard() {
           {principal.label}
         </Link>
       )}
+
+      {perfil.rol === 'vendedor' && <Suspense fallback={null}><ResumenCarga /></Suspense>}
 
       {grupos.map((grupo) => (
         <section key={grupo.titulo} aria-label={grupos.length > 1 ? grupo.titulo : 'Accesos'}>

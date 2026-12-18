@@ -139,7 +139,7 @@ function FormularioVenta({ identidad }: { identidad: RefObject<string | undefine
   const motivoLimite = productos.isPending ? 'Cargando catálogo de productos...'
     : productos.isError ? 'No fue posible cargar el catálogo. Reintenta para agregar productos.'
     : maxProductos === 0 ? 'No hay productos activos en el catálogo.'
-    : fields.length >= maxProductos ? `Máximo ${maxProductos} productos por venta: ya agregaste todos los productos activos del catálogo.`
+    : fields.length >= maxProductos ? `Máximo ${maxProductos} ${maxProductos === 1 ? 'producto' : 'productos'} por venta: ya agregaste todos los productos activos del catálogo.`
     : undefined
   const didInitRef = useRef(false)
   useEffect(() => {
@@ -271,9 +271,9 @@ function FormularioVenta({ identidad }: { identidad: RefObject<string | undefine
     <PersistenciaBorradorVenta storageKey={storageKey} identidad={identidad} activo={draftActivo} subscribe={subscribe} getValues={getValues} />
     <Toast toast={toast} onClose={cerrar} />
     <form onSubmit={event => void handleSubmit(onSubmit)(event)} className="min-w-0 space-y-6 pb-28 sm:pb-0 [&_input]:scroll-mb-28 [&_select]:scroll-mb-28 [&_button]:scroll-mb-28 sm:[&_input]:scroll-mb-0 sm:[&_select]:scroll-mb-0 sm:[&_button]:scroll-mb-0" noValidate>
-      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
-        <div><h1 className="text-2xl font-bold text-slate-900">Registrar venta</h1><p className="mt-1 text-sm text-slate-600">Elige cliente, productos y forma de pago para confirmar tu venta.</p></div>
-        <button type="button" className={btnSecondary} onClick={() => navigate('/ventas')}>Cancelar</button>
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0"><h1 className="text-2xl font-bold text-slate-900">Registrar venta</h1><p className="mt-1 text-sm text-slate-600">Elige cliente, productos y forma de pago para confirmar tu venta.</p></div>
+        <button type="button" className={`${btnSecondary} shrink-0`} onClick={() => navigate('/')}>Cancelar</button>
       </div>
       {motivos.map((motivo, index) => <div key={motivoIds[index]}>
         {errorLectura && !esAdmin ? <div id={motivoIds[index]}><EstadoVista variante="error" mensaje="No fue posible cargar los datos de la venta. Revisa tu conexión e inténtalo de nuevo." onReintentar={() => void reintentarLecturas()} /></div>

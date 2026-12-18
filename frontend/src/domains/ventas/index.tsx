@@ -1,4 +1,5 @@
 import { lazy, Suspense } from 'react'
+import { Navigate } from 'react-router-dom'
 import type { Role } from '../../types'
 import type { DomainModule } from '../../types/module'
 import EstadoVista from '../../components/EstadoVista'
@@ -20,7 +21,6 @@ const fallback = <EstadoVista variante="cargando" mensaje="Cargando página..." 
 
 const pages = {
   Clientes: lazy(() => import('./pages/Clientes')),
-  Ventas: lazy(() => import('./pages/Ventas')),
   RegistrarVenta: lazy(() => import('./pages/RegistrarVenta')),
   Gastos: lazy(() => import('./pages/Gastos')),
   VentasDia: lazy(() => import('./pages/VentasDia')),
@@ -33,13 +33,6 @@ const pages = {
 const ventasModule: DomainModule = {
   name: 'ventas', titulo: 'Ventas',
   nav: [
-    {
-      path: '/ventas',
-      label: 'Resumen',
-      descripcion: 'Tu carga y accesos de venta',
-      icon: ClipboardListIcon,
-      roles: allowedRoles,
-    },
     {
       path: '/ventas/registrar',
       label: 'Registrar venta',
@@ -99,7 +92,8 @@ const ventasModule: DomainModule = {
   ],
 
   routes: [
-    { path: '/ventas', roles: allowedRoles, element: <Suspense fallback={fallback}><pages.Ventas /></Suspense> },
+    // El resumen de ventas se fusionó con el inicio; la ruta queda por enlaces guardados.
+    { path: '/ventas', roles: allowedRoles, element: <Navigate to="/" replace /> },
     { path: '/ventas/registrar', roles: allowedRoles, element: <Suspense fallback={fallback}><pages.RegistrarVenta /></Suspense> },
     { path: '/clientes', roles: allowedRoles, element: <Suspense fallback={fallback}><pages.Clientes /></Suspense> },
     { path: '/pedidos', roles: allowedRoles, element: <Suspense fallback={fallback}><pages.Pedidos /></Suspense> },

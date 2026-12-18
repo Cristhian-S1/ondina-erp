@@ -292,7 +292,7 @@ it('UX-05/A1-06 · éxito conserva folio completo y refresca carga una sola vez'
   await screen.findByRole('heading', { name: 'Venta registrada' })
   expect(screen.getByLabelText('Folio de la venta')).toHaveValue('venta-123')
   expect(screen.getByRole('button', { name: 'Registrar otra venta' })).toBeInTheDocument()
-  expect(screen.getByRole('link', { name: 'Ir a Ventas' })).toHaveAttribute('href', '/ventas')
+  expect(screen.getByRole('link', { name: 'Volver al inicio' })).toHaveAttribute('href', '/')
   await waitFor(() => expect(api.obtenerCargaVendedor).toHaveBeenCalledTimes(2))
 })
 
@@ -434,7 +434,7 @@ describe('M1 · tarjeta individual por línea de producto', () => {
     const tarjetas = screen.getAllByTestId('linea-producto-venta')
     expect(tarjetas).toHaveLength(3)
     tarjetas.forEach((tarjeta, index) => {
-      expect(tarjeta).toHaveTextContent(`Línea ${index + 1}`)
+      expect(tarjeta).not.toHaveTextContent(`Línea ${index + 1}`)
       expect(tarjeta.querySelectorAll('button').length).toBeGreaterThanOrEqual(1)
     })
     expect(screen.getAllByRole('button', { name: 'Quitar' })).toHaveLength(3)

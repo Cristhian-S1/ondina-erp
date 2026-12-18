@@ -156,6 +156,8 @@ body { @apply bg-slate-100 text-slate-800 antialiased; }
   «Registrar producción».
 - Debajo, los accesos del rol como tarjetas-enlace (ícono `text-brand-700` sin
   fondo, nombre y `descripcion`), agrupados por área cuando hay más de una.
+- Vendedor: bajo el botón principal va «Mi carga de hoy» (`ResumenCarga`). El
+  antiguo «Resumen» de ventas se fusionó aquí; `/ventas` redirige al inicio.
 - Al final, «Tu cuenta» con nombre, RUT y teléfono.
 
 ### 4.3 Logout
