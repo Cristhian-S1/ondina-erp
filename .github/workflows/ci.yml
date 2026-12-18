@@ -57,9 +57,9 @@ jobs:
       - name: Unit/Integration tests + cobertura
         run: npm run test:coverage -- --reporter=dot
 
-      - name: Edge Function unit tests (CORS admin-usuarios)
+      - name: Edge Function unit tests (admin-usuarios CORS and leaked passwords)
         working-directory: supabase/functions
-        run: node --test --experimental-strip-types admin-usuarios/cors.test.ts
+        run: node --test --experimental-strip-types admin-usuarios/cors.test.ts admin-usuarios/filtradas.test.ts
 
   migrations-check:
     name: Validar migraciones Supabase
