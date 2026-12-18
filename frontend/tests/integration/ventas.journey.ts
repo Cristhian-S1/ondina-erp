@@ -57,6 +57,7 @@ describe('Recorrido vendedor · HU-02 registrar cliente', () => {
       telefono: '+56900000000',
       numero_local: '12',
       tipo: 'minorista',
+      rut: '', nombre_local: 'Local sintético', nombre_dueno: 'Dueño sintético', dias_visita: ['lun'], bidones_en_cliente: 0, latitud: null, longitud: null,
       vendedor_id: seller.user.id,
       sucursal_id: ctx.fixtures.sucursales.A,
       creado_por: seller.user.id,

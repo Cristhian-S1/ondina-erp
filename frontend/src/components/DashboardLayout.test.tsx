@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { AuthContext } from '@/context/auth-context'
@@ -6,6 +6,9 @@ import { makePerfil } from '@/test/render'
 import type { Role } from '@/types'
 import DashboardLayout from './DashboardLayout'
 import { obtenerSucursalDashboard } from '@/lib/dashboard'
+
+vi.mock('@/domains/ventas/components/CompartirUbicacion', () => ({ default: () => null }))
+vi.mock('@/domains/ventas/components/ColaVentasPendientes', () => ({ default: () => null }))
 
 vi.mock('@/domains', () => ({ domains: [{ nav: [
   { path: '/stock', label: 'Stock', roles: ['bodega', 'administrador'], icon: () => null },
@@ -90,6 +93,35 @@ describe('Dashboard navigation', () => {
     expect(toggle).toHaveFocus()
   })
 
+  it('cierra el drawer al cruzar el breakpoint móvil → escritorio → móvil', () => {
+    let desktop = false
+    const listeners = new Set<() => void>()
+    Object.defineProperty(window, 'matchMedia', {
+      configurable: true,
+      value: vi.fn(() => ({
+        get matches() { return desktop },
+        addEventListener: (_: string, listener: () => void) => listeners.add(listener),
+        removeEventListener: (_: string, listener: () => void) => listeners.delete(listener),
+      })),
+    })
+    const cambiarAncho = (esEscritorio: boolean) => {
+      desktop = esEscritorio
+      act(() => listeners.forEach((listener) => listener()))
+    }
+    const { container } = setup('/', 'bodega')
+    const toggle = screen.getByRole('button', { name: 'Alternar menú lateral' })
+    fireEvent.click(toggle)
+    expect(screen.getByRole('dialog', { name: 'Menú principal' })).toBeInTheDocument()
+
+    cambiarAncho(true)
+    cambiarAncho(false)
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    expect(container.querySelector('aside')).toHaveAttribute('inert')
+    expect(container.querySelector('div.fixed.inset-0')).not.toBeInTheDocument()
+  })
+
   it('no muestra la campana de notificaciones sin acción', () => {
     setup('/', 'bodega')
     expect(screen.queryByRole('button', { name: 'Notificaciones' })).not.toBeInTheDocument()
@@ -104,11 +136,10 @@ describe('Dashboard navigation', () => {
     expect(await screen.findByText('Sucursal Norte')).toBeInTheDocument()
   })
 
-  it('marca como Próximamente las rutas de administración en construcción', () => {
+  it('no marca como Próximamente las rutas de administración ya construidas', () => {
     setup('/', 'administrador')
     fireEvent.click(screen.getByRole('button', { name: 'Alternar menú lateral' }))
-    const enlace = screen.getByRole('link', { name: /Reportes/ })
-    expect(enlace).toHaveTextContent('Próximamente')
+    expect(screen.getByRole('link', { name: /Reportes/ })).not.toHaveTextContent('Próximamente')
     expect(screen.getByRole('link', { name: /Stock/ })).not.toHaveTextContent('Próximamente')
   })
 
@@ -141,5 +172,52 @@ describe('Dashboard navigation', () => {
     setup('/', 'bodega')
     fireEvent.click(screen.getByRole('button', { name: 'Alternar menú lateral' }))
     expect(screen.getByRole('button', { name: 'Cerrar sesión' })).toHaveAttribute('aria-label', 'Cerrar sesión')
+  })
+})
+
+describe('#172 · cerrar sesión con ventas sin enviar', () => {
+  function setupVendedor(signOut: () => Promise<void>) {
+    const vista = render(<AuthContext.Provider value={{ perfil: makePerfil({ rol: 'vendedor', id: 'u1' }), loading: false, signIn: vi.fn(), signOut }}>
+      <MemoryRouter initialEntries={['/']}><Routes>
+        <Route element={<DashboardLayout />}><Route path="/" element={<p>Home page</p>} /></Route>
+      </Routes></MemoryRouter>
+    </AuthContext.Provider>)
+    fireEvent.click(screen.getByRole('button', { name: 'Alternar menú lateral' }))
+    return vista
+  }
+  const pendiente = JSON.stringify([{ clave: 'k1', creadaEn: new Date().toISOString(), args: {} }])
+
+  it('sin ventas pendientes cierra sesión directamente', () => {
+    const signOut = vi.fn().mockResolvedValue(undefined)
+    setupVendedor(signOut)
+    fireEvent.click(screen.getByRole('button', { name: 'Cerrar sesión' }))
+    expect(signOut).toHaveBeenCalledOnce()
+  })
+
+  it('con pendientes pregunta; volver no cierra y borrar cierra y vacía la cola', async () => {
+    localStorage.setItem('ondina:cola-ventas:u1', pendiente)
+    const signOut = vi.fn().mockResolvedValue(undefined)
+    setupVendedor(signOut)
+    fireEvent.click(screen.getByRole('button', { name: 'Cerrar sesión' }))
+    expect(await screen.findByText(/Hay 1 venta\(s\) guardada\(s\) en este teléfono/)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Volver y enviarlas' }))
+    expect(signOut).not.toHaveBeenCalled()
+    expect(localStorage.getItem('ondina:cola-ventas:u1')).toBe(pendiente)
+    fireEvent.click(screen.getByRole('button', { name: 'Cerrar sesión' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Borrarlas y cerrar sesión' }))
+    expect(signOut).toHaveBeenCalledOnce()
+    await waitFor(() => expect(localStorage.getItem('ondina:cola-ventas:u1')).toBeNull())
+    localStorage.clear()
+  })
+
+  it('si el cierre de sesión falla, la cola se conserva', async () => {
+    localStorage.setItem('ondina:cola-ventas:u1', pendiente)
+    const signOut = vi.fn().mockRejectedValue(new Error('red'))
+    setupVendedor(signOut)
+    fireEvent.click(screen.getByRole('button', { name: 'Cerrar sesión' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Borrarlas y cerrar sesión' }))
+    await waitFor(() => expect(signOut).toHaveBeenCalledOnce())
+    expect(localStorage.getItem('ondina:cola-ventas:u1')).toBe(pendiente)
+    localStorage.clear()
   })
 })

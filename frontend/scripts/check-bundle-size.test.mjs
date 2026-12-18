@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { mkdtempSync, mkdirSync, readFileSync, readdirSync, writeFileSync, copyFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { spawnSync } from 'node:child_process'
 import { gzipSync } from 'node:zlib'
 import ts from 'typescript'
@@ -114,7 +114,7 @@ it('separa Supabase en un vendor precargado y mantiene la página como import di
   writeFileSync(join(root, 'index.html'), '<script type="module" src="/main.js"></script>')
   writeFileSync(join(root, 'main.js'), 'import { createClient } from "@supabase/supabase-js"; window.cliente = createClient(); window.abrir = () => import("./pagina.js")')
   writeFileSync(join(root, 'pagina.js'), 'export const pagina = "pagina diferida"')
-  const codigo = `import { build, loadConfigFromFile } from ${JSON.stringify(join(frontend, 'node_modules/vite/dist/node/index.js'))};
+  const codigo = `import { build, loadConfigFromFile } from ${JSON.stringify(pathToFileURL(join(frontend, 'node_modules/vite/dist/node/index.js')).href)};
     const { config } = await loadConfigFromFile({ command: 'build', mode: 'production' }, ${JSON.stringify(join(frontend, 'vite.config.ts'))});
     await build({ ...config, configFile: false, root: ${JSON.stringify(root)}, logLevel: 'silent', build: { ...config.build, manifest: true } });`
   const result = spawnSync(process.execPath, ['--input-type=module', '-e', codigo], { encoding: 'utf8', cwd: frontend })
@@ -128,7 +128,7 @@ it('separa Supabase en un vendor precargado y mantiene la página como import di
 
 it('keeps the authenticated shell, domain metadata and form libraries outside the real login boot set', { timeout: 30000 }, () => {
   const outDir = join(temporal(), 'dist')
-  const code = `import { build } from ${JSON.stringify(join(frontend, 'node_modules/vite/dist/node/index.js'))};
+  const code = `import { build } from ${JSON.stringify(pathToFileURL(join(frontend, 'node_modules/vite/dist/node/index.js')).href)};
     await build({ root: ${JSON.stringify(frontend)}, logLevel: 'silent', build: { outDir: ${JSON.stringify(outDir)}, manifest: true, sourcemap: 'hidden' } });`
   const result = spawnSync(process.execPath, ['--input-type=module', '-e', code], { encoding: 'utf8', cwd: frontend, env: { ...process.env, NODE_ENV: 'production' } })
   expect(result.status, result.stderr).toBe(0)

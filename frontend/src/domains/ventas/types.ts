@@ -22,6 +22,23 @@ export interface ClienteCartera {
   tipo: string
   activo: boolean
   creado_en: string
+  rut: string | null
+  nombre_local: string | null
+  nombre_dueno: string | null
+  latitud: number | null
+  longitud: number | null
+  dias_visita: string[]
+  bidones_en_cliente: number
+}
+
+export interface Comodato {
+  id: string
+  cliente_id: string
+  descripcion: string
+  cantidad: number
+  entregado_en: string
+  retirado_en: string | null
+  motivo_retiro: string | null
 }
 
 export type CargaVendedorRow = Database['public']['Tables']['carga_vendedor']['Row']

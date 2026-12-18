@@ -6,6 +6,9 @@ import { makePerfil } from './test/render'
 import type { Role } from './types'
 import App from './App'
 
+vi.mock('@/domains/ventas/components/CompartirUbicacion', () => ({ default: () => null }))
+vi.mock('@/domains/ventas/components/ColaVentasPendientes', () => ({ default: () => null }))
+
 vi.mock('./pages/Dashboard', () => ({ default: () => <p>Home page</p> }))
 vi.mock('./pages/Login', () => ({ default: () => <p>Login page</p> }))
 vi.mock('./domains/bodega/pages/Stock', () => ({ default: () => <p>Restricted page</p> }))

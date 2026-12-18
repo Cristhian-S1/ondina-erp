@@ -1,6 +1,7 @@
 import { supabase } from '../../lib/supabase'
 import { mensajeErrorSupabase } from '../../lib/errors'
 import type { Role, TipoProducto } from '../../types'
+import { fechaSantiago } from '../../lib/jornada'
 
 // The admin RPCs raise Spanish messages with these codes; anything else gets the generic mapping.
 function mensajeAdmin(error: unknown): string {
@@ -229,4 +230,25 @@ export async function restablecerPassword(id: string, password: string): Promise
 
 export async function cambiarEstadoUsuario(id: string, activo: boolean): Promise<string | undefined> {
   return (await invocarUsuarios({ accion: 'estado', id, activo })).aviso
+}
+
+// --- HU-16 (#64): ruta del día de un vendedor (RLS limita a administración de su ámbito) ---
+export interface PuntoRuta {
+  id: number
+  latitud: number
+  longitud: number
+  precision_m: number | null
+  registrado_en: string
+}
+
+export async function obtenerRutaVendedor(vendedorId: string, fecha: string): Promise<PuntoRuta[]> {
+  // Rango amplio en UTC; el día exacto en hora de Chile se filtra en el cliente (cambia con el horario de verano).
+  const desde = new Date(`${fecha}T00:00:00Z`); desde.setUTCHours(-12)
+  const hasta = new Date(`${fecha}T00:00:00Z`); hasta.setUTCHours(36)
+  const { data, error } = await supabase.from('ubicaciones_vendedores')
+    .select('id, latitud, longitud, precision_m, registrado_en')
+    .eq('vendedor_id', vendedorId).gte('registrado_en', desde.toISOString()).lt('registrado_en', hasta.toISOString())
+    .order('registrado_en').limit(1000)
+  if (error) fallar(error)
+  return (data ?? []).filter((p) => fechaSantiago(new Date(p.registrado_en)) === fecha)
 }

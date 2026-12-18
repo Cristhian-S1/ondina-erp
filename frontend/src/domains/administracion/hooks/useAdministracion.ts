@@ -3,7 +3,7 @@ import { obtenerProductos, obtenerTiposEmpaque } from '../../../lib/catalog'
 import {
   HISTORIAL_PAGINA, actualizarUsuario, cambiarEstadoUsuario, crearUsuario, listarUsuarios, restablecerPassword,
   configurarDiasInactividad, guardarProducto, nuevaReglaComision, obtenerHistorialCliente, obtenerReglasComision,
-  obtenerReporte, obtenerSeguimientoClientes, obtenerVendedores,
+  obtenerReporte, obtenerRutaVendedor, obtenerSeguimientoClientes, obtenerVendedores,
   type FiltrosReporte, type ProductoInput, type UsuarioInput,
 } from '../api'
 import type { TipoProducto } from '../../../types'
@@ -79,4 +79,12 @@ export function useUsuarios(sucursalId?: string) {
   const estado = useMutation({ mutationFn: ({ id, activo }: { id: string; activo: boolean }) => cambiarEstadoUsuario(id, activo), onSuccess: refrescar })
   const password = useMutation({ mutationFn: ({ id, clave }: { id: string; clave: string }) => restablecerPassword(id, clave) })
   return { lista, crear, actualizar, estado, password }
+}
+
+export function useRutaVendedor(vendedorId: string, fecha: string) {
+  return useQuery({
+    queryKey: ['administracion', 'ruta', vendedorId, fecha],
+    queryFn: () => obtenerRutaVendedor(vendedorId, fecha),
+    enabled: !!vendedorId && !!fecha,
+  })
 }

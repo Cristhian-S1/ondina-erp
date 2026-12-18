@@ -2,6 +2,7 @@ import { useRef } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '../../../context/auth-context'
 import { registrarVenta } from '../api'
+import { encolarVenta } from '../colaVentas'
 import type { RegistrarVentaForm } from '../schemas'
 import type { RegistrarVentaArgs } from '../types'
 
@@ -35,10 +36,17 @@ export function useRegistrarVenta() {
       if (intento.current?.contenido !== contenido) {
         intento.current = { contenido, clave: crypto.randomUUID() }
       }
-      return registrarVenta({ ...args, p_idempotency_key: intento.current.clave })
+      const clave = intento.current.clave
+      return registrarVenta({ ...args, p_idempotency_key: clave }).then((res) => {
+        if (!res.sinConexion) return { ...res, pendiente: false }
+        // #145: sin señal se guarda en el teléfono y ColaVentasPendientes la envía al volver la conexión.
+        encolarVenta(perfil.id, { clave, args, creadaEn: new Date().toISOString() })
+        intento.current = null
+        return { id: null, error: null, pendiente: true }
+      })
     },
     onSuccess: (res, form) => {
-      if (res.error) return
+      if (res.error || res.pendiente) return
       if (intento.current?.contenido === JSON.stringify([perfil?.id, aArgs(form)])) {
         intento.current = null
       }

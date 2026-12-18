@@ -2,14 +2,10 @@
 // Every authorization rule is in the database RPCs, which run with the caller's JWT before
 // the service key touches Auth; this function never decides who may do what.
 import { createClient } from 'npm:@supabase/supabase-js@2'
+import { cabecerasCors } from './cors.ts'
 
-const cors = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-}
 const BANEO = '876000h' // ~100 years: the account stays banned until reactivated.
-const respuesta = (body: unknown, status = 200) => Response.json(body, { status, headers: cors })
+const respuesta = (body: unknown, status = 200) => Response.json(body, { status })
 const fallo = (e: { message: string; code?: string }) =>
   respuesta({ error: e.message }, e.code === '42501' ? 403 : e.code === 'P0002' ? 404 : 400)
 
@@ -18,8 +14,7 @@ const passwordValida = (p: unknown): p is string =>
   typeof p === 'string' && p.length >= 10 && p.length <= 72 && /[a-z]/.test(p) && /[A-Z]/.test(p) && /\d/.test(p)
 const MSG_PASSWORD = 'La contraseña debe tener al menos 10 caracteres, con mayúsculas, minúsculas y números.'
 
-Deno.serve(async (req) => {
-  if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
+async function manejar(req: Request): Promise<Response> {
   if (req.method !== 'POST') return respuesta({ error: 'Método no permitido.' }, 405)
   const authorization = req.headers.get('Authorization')
   if (!authorization?.startsWith('Bearer ')) return respuesta({ error: 'Inicia sesión nuevamente.' }, 401)
@@ -96,4 +91,12 @@ Deno.serve(async (req) => {
   }
 
   return respuesta({ error: 'Acción no válida.' }, 400)
+}
+
+Deno.serve(async (req) => {
+  const cors = cabecerasCors(req.headers.get('Origin'), Deno.env.get('ALLOWED_ORIGINS'))
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
+  const res = await manejar(req)
+  for (const [k, v] of Object.entries(cors)) res.headers.set(k, v)
+  return res
 })

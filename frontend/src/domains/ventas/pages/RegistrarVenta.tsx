@@ -250,6 +250,11 @@ function FormularioVenta({ identidad }: { identidad: RefObject<string | undefine
           setConfirmada({ id: res.id, cliente: clientes.data?.find(item => item.id === values.clienteId)?.nombre ?? 'Cliente' })
           reset(defaults)
           cerrar()
+        } else if (res.pendiente) {
+          draftActivo.current = false
+          if (storageKey) limpiarDraft(storageKey)
+          reset(defaults)
+          mostrar('Sin señal: la venta quedó guardada en este teléfono y se enviará sola al volver la conexión.', 'exito')
         } else if (res.error) mostrar(res.error, 'error')
       },
       onError: err => mostrar(mensajeErrorSupabase(err), 'error'),

@@ -121,6 +121,13 @@ export type Database = {
           modificado_por: string | null
           nombre: string
           numero_local: string | null
+          bidones_en_cliente: number
+          dias_visita: string[]
+          latitud: number | null
+          longitud: number | null
+          nombre_dueno: string | null
+          nombre_local: string | null
+          rut: string | null
           sucursal_id: string
           telefono: string | null
           tipo: string
@@ -136,6 +143,13 @@ export type Database = {
           modificado_por?: string | null
           nombre: string
           numero_local?: string | null
+          bidones_en_cliente?: number
+          dias_visita?: string[]
+          latitud?: number | null
+          longitud?: number | null
+          nombre_dueno?: string | null
+          nombre_local?: string | null
+          rut?: string | null
           sucursal_id: string
           telefono?: string | null
           tipo?: string
@@ -151,6 +165,13 @@ export type Database = {
           modificado_por?: string | null
           nombre?: string
           numero_local?: string | null
+          bidones_en_cliente?: number
+          dias_visita?: string[]
+          latitud?: number | null
+          longitud?: number | null
+          nombre_dueno?: string | null
+          nombre_local?: string | null
+          rut?: string | null
           sucursal_id?: string
           telefono?: string | null
           tipo?: string
@@ -207,6 +228,45 @@ export type Database = {
             referencedColumns: ["vendedor_id", "sucursal_id"]
           },
         ]
+      }
+      comodatos: {
+        Row: {
+          cantidad: number
+          cliente_id: string
+          descripcion: string
+          entregado_en: string
+          entregado_por: string
+          id: string
+          motivo_retiro: string | null
+          retirado_en: string | null
+          retirado_por: string | null
+          sucursal_id: string
+        }
+        Insert: {
+          cantidad: number
+          cliente_id: string
+          descripcion: string
+          entregado_en?: string
+          entregado_por: string
+          id?: string
+          motivo_retiro?: string | null
+          retirado_en?: string | null
+          retirado_por?: string | null
+          sucursal_id: string
+        }
+        Update: {
+          cantidad?: number
+          cliente_id?: string
+          descripcion?: string
+          entregado_en?: string
+          entregado_por?: string
+          id?: string
+          motivo_retiro?: string | null
+          retirado_en?: string | null
+          retirado_por?: string | null
+          sucursal_id?: string
+        }
+        Relationships: []
       }
       configuracion: {
         Row: {
@@ -1257,6 +1317,7 @@ export type Database = {
           id: number
           latitud: number
           longitud: number
+          precision_m: number | null
           registrado_en: string
           vendedor_id: string
         }
@@ -1264,6 +1325,7 @@ export type Database = {
           id?: never
           latitud: number
           longitud: number
+          precision_m: number | null
           registrado_en?: string
           vendedor_id: string
         }
@@ -1271,6 +1333,7 @@ export type Database = {
           id?: never
           latitud?: number
           longitud?: number
+          precision_m?: number | null
           registrado_en?: string
           vendedor_id?: string
         }
@@ -1860,6 +1923,117 @@ export type Database = {
       }
     }
     Functions: {
+      actualizar_cliente: {
+        Args: {
+          p_bidones_en_cliente: number
+          p_cliente_id: string
+          p_dias_visita: string[]
+          p_direccion: string
+          p_latitud: number
+          p_longitud: number
+          p_nombre: string
+          p_nombre_dueno: string
+          p_nombre_local: string
+          p_numero_local: string
+          p_rut: string
+          p_telefono: string
+          p_tipo: string
+        }
+        Returns: undefined
+      }
+      importar_clientes: {
+        Args: { p_filas: Json; p_vendedor_id: string }
+        Returns: number
+      }
+      reasignar_clientes: {
+        Args: { p_cliente_ids: string[]; p_vendedores: string[] }
+        Returns: number
+      }
+      registrar_comodato: {
+        Args: { p_cantidad: number; p_cliente_id: string; p_descripcion: string }
+        Returns: string
+      }
+      retirar_comodato: {
+        Args: { p_comodato_id: string; p_motivo: string }
+        Returns: undefined
+      }
+      registrar_ubicacion: {
+        Args: { p_latitud: number; p_longitud: number; p_precision_m: number }
+        Returns: boolean
+      }
+      errores_frontend_recientes: {
+        Args: { p_minutos?: number }
+        Returns: number
+      }
+      registrar_error_frontend: {
+        Args: { p_entorno: string; p_operacion: string; p_operacion_id: string; p_tipo: string; p_version: string }
+        Returns: undefined
+      }
+      ajustar_despacho: {
+        Args: {
+          p_despacho_id: string
+          p_idempotency_key: string
+          p_lineas: Json
+        }
+        Returns: Json
+      }
+      anular_merma_bodega: {
+        Args: { p_merma_id: string; p_motivo: string }
+        Returns: string
+      }
+      cuadre_diario_bodega: {
+        Args: {
+          p_desde: string
+          p_hasta: string
+          p_sucursal_id: string
+          p_vendedor_id?: string
+        }
+        Returns: {
+          carga_actual: number
+          comparacion_disponible: boolean
+          despachado: number
+          devuelto: number
+          diferencia_carga: number
+          esperado_en_carga: number
+          fecha: string
+          mermas: number
+          producto_id: string
+          saldo_inicial: number
+          sucursal_id: string
+          vendedor_id: string
+          vendido: number
+        }[]
+      }
+      registrar_merma_bodega: {
+        Args: {
+          p_cantidad: number
+          p_despacho_id: string
+          p_devolucion_envase_id?: string
+          p_idempotency_key: string
+          p_motivo: string
+          p_origen: string
+          p_producto_id: string
+          p_sucursal_id: string
+          p_tipo_empaque_id: string
+        }
+        Returns: string
+      }
+      vendedores_historial_sucursal: {
+        Args: { p_sucursal_id: string }
+        Returns: {
+          activo: boolean
+          apellidos: string
+          id: string
+          nombres: string
+        }[]
+      }
+      ventana_ajuste_despacho: {
+        Args: never
+        Returns: {
+          minutos: number
+          servidor_ahora: string
+        }[]
+      }
       anular_despacho: {
         Args: { p_despacho_id: string; p_motivo: string }
         Returns: undefined

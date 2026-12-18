@@ -127,3 +127,21 @@ Use the shared **Previous / Next** pattern (`components/Paginacion.tsx`, default
 Bodega splits `useDatosBodega` (catalog, authoritative stock/envases and seller load) from `usePaginaBodega` (filtered dispatch headers plus details, containers and returns for visible IDs only). Date bounds are Santiago civil days with an exclusive next-day upper bound. The returns selector is itself paginated; a separate ID-and-branch-scoped query pins its selected dispatch so paging does not drop the return draft. The returns panel on Despachos describes only the current page. No totals depend on adding paginated rows. Successful writes invalidate every cached Bodega page and resource in the current identity/branch, the stock view and seller load; failed writes do not invalidate or clear drafts.
 
 References: [Supabase range](https://supabase.com/docs/reference/javascript/range), [TanStack paginated queries](https://tanstack.com/query/latest/docs/framework/react/guides/paginated-queries).
+
+## Sales without signal (#145) — 2026-12-17
+
+- When `registrar_venta` gets no server response (browser offline or a failed fetch), `useRegistrarVenta`
+  stores the sale in `localStorage` under `ondina:cola-ventas:<perfil id>` with its idempotency key and the
+  form is cleared with a "saved on this phone" notice. Business rejections are not queued.
+- `ColaVentasPendientes` (lazy, sellers only, in the layout) resends queued sales on mount, on the
+  `online` event and every minute, with the same key, so a sale that did reach the server is not
+  duplicated. A server rejection (e.g. not enough load) stays visible until the seller discards it and
+  registers it again; stock is never reserved offline.
+- Signing out with pending sales opens a confirmation (#172): "Volver y enviarlas" keeps the session, and
+  "Borrarlas y cerrar sesión" clears that profile's queue only after the sign-out succeeds. Without a
+  decision to discard, the queue is sent when that seller signs in again.
+- Sales older than `DIAS_VENCIMIENTO` (7 days) are dropped before each send attempt and a notice
+  (`ondina:cola-ventas-vencidas:<perfil id>`) stays until the seller acknowledges it. The queue holds
+  customer ids, quantities and prices, so seller phones need a screen lock and must not be shared.
+- Limit: there is no service worker, so the app must already be open when the signal drops; reloading
+  without signal cannot load it. A PWA with offline shell caching would be a separate change.

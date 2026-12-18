@@ -3,7 +3,7 @@ create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 select no_plan();
 
-select tables_are('public', array['auditoria','carga_vendedor','clientes','configuracion','despacho_detalles','despacho_envases','despachos','devoluciones_envases','devoluciones_productos','gastos_extras','incidencias_produccion','mermas','perfiles','producciones','productos','reglas_comision','stock_bodega','stock_envases','sucursales','tipos_empaque','ubicaciones_vendedores','pedidos','venta_detalles','ventas','visitas_sin_compra'], 'All 25 production tables exist');
+select tables_are('public', array['auditoria','carga_vendedor','clientes','configuracion','despacho_detalles','despacho_envases','despachos','devoluciones_envases','devoluciones_productos','gastos_extras','incidencias_produccion','mermas','perfiles','producciones','productos','reglas_comision','stock_bodega','stock_envases','sucursales','tipos_empaque','ubicaciones_vendedores','pedidos','comodatos','errores_frontend','venta_detalles','ventas','visitas_sin_compra'], 'All 27 production tables exist');
 select views_are('public', array['v_bidones_vacios_vendedor','v_comision_vendedor','v_indicadores_produccion_diarios','v_ranking_vendedores','v_stock_actual','v_cuadre_despacho','v_ventas_diarias','v_clientes_inactivos','v_historial_cliente','v_ventas_producto'], 'All baseline and added report views exist');
 select is((select count(*) from pg_class c join pg_namespace n on n.oid=c.relnamespace
  where n.nspname='public' and c.relkind in ('r','p') and not c.relrowsecurity), 0::bigint,
@@ -71,7 +71,7 @@ set local role authenticated;
 insert into public.mermas(id,sucursal_id,producto_id,cantidad,motivo,creado_por)
 values ('70000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000001',
  '40000000-0000-0000-0000-000000000001', 2, 'Synthetic test', '20000000-0000-0000-0001-000000000001');
-update public.mermas set anulado=true where id='70000000-0000-0000-0000-000000000001';
+select public.anular_merma_bodega('70000000-0000-0000-0000-000000000001','Synthetic cancellation');
 reset role;
 select is((select cantidad from public.stock_bodega where sucursal_id='10000000-0000-0000-0000-000000000001' and producto_id='40000000-0000-0000-0000-000000000001'), 107, 'Ordinary merma cancellation restores stock once');
 select is((select count(*) from public.auditoria where tabla='mermas' and registro_id='70000000-0000-0000-0000-000000000001' and accion='ANULACION'), 1::bigint, 'Merma cancellation has an audit record');
