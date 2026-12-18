@@ -5,12 +5,14 @@ import logo from '../assets/logo.jpg'
 import type { Role } from '../types'
 import type { NavItem } from '../types/module'
 import { domains } from '../domains'
+import { descartarCola, leerCola } from '../domains/ventas/colaVentas'
 import { HomeIcon, LogOutIcon, MenuIcon } from './icons'
 
 // HU-16: diferido para no sumar el cliente de ventas al shell autenticado.
 const CompartirUbicacion = lazy(() => import('../domains/ventas/components/CompartirUbicacion'))
 // #145: diferido para no sumar el cliente de ventas al shell autenticado.
 const ColaVentasPendientes = lazy(() => import('../domains/ventas/components/ColaVentasPendientes'))
+const ConfirmarCierreSesion = lazy(() => import('../domains/ventas/components/ConfirmarCierreSesion'))
 
 const TODOS: Role[] = ['vendedor', 'bodega', 'produccion', 'administrador', 'dueno']
 
@@ -44,6 +46,7 @@ function subscribeDesktop(onChange: () => void) {
 export default function DashboardLayout() {
   const { perfil, signOut } = useAuth()
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [pendientesSalida, setPendientesSalida] = useState(0)
   const [collapsed, setCollapsed] = useState(false)
   const desktop = useSyncExternalStore(subscribeDesktop, isDesktop)
   // Al cruzar el breakpoint el drawer móvil no debe reaparecer abierto al volver.
@@ -221,7 +224,12 @@ export default function DashboardLayout() {
         <div className="shrink-0 border-t border-brand-800 p-3">
           <button
             type="button"
-            onClick={() => void signOut().catch(() => {})}
+            onClick={() => {
+              // #172: un vendedor con ventas sin enviar decide antes de salir si las borra de este teléfono.
+              const n = perfil.rol === 'vendedor' ? leerCola(perfil.id).length : 0
+              if (n) setPendientesSalida(n)
+              else void signOut().catch(() => {})
+            }}
             aria-label="Cerrar sesión"
             title={collapsed ? 'Cerrar sesión' : undefined}
             className={`flex min-h-11 min-w-11 w-full items-center gap-3 rounded-lg py-2.5 text-sm text-slate-300 transition-colors hover:bg-red-500/10 hover:text-red-400 ${
@@ -231,6 +239,20 @@ export default function DashboardLayout() {
             <LogOutIcon className="h-5 w-5 shrink-0" />
             <span className={`${collapsed ? 'lg:hidden' : ''}`}>Cerrar sesión</span>
           </button>
+          {pendientesSalida > 0 && (
+            <Suspense fallback={null}>
+              <ConfirmarCierreSesion
+                pendientes={pendientesSalida}
+                onCancelar={() => setPendientesSalida(0)}
+                onDescartar={() => {
+                  const id = perfil.id
+                  setPendientesSalida(0)
+                  // Se borra solo si el cierre de sesión se completó.
+                  void signOut().then(() => descartarCola(id)).catch(() => {})
+                }}
+              />
+            </Suspense>
+          )}
         </div>
       </aside>
 

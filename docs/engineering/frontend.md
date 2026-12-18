@@ -137,6 +137,11 @@ References: [Supabase range](https://supabase.com/docs/reference/javascript/rang
   `online` event and every minute, with the same key, so a sale that did reach the server is not
   duplicated. A server rejection (e.g. not enough load) stays visible until the seller discards it and
   registers it again; stock is never reserved offline.
-- The queue is kept on sign-out so sales are not lost; it is sent when that seller signs in again.
+- Signing out with pending sales opens a confirmation (#172): "Volver y enviarlas" keeps the session, and
+  "Borrarlas y cerrar sesión" clears that profile's queue only after the sign-out succeeds. Without a
+  decision to discard, the queue is sent when that seller signs in again.
+- Sales older than `DIAS_VENCIMIENTO` (7 days) are dropped before each send attempt and a notice
+  (`ondina:cola-ventas-vencidas:<perfil id>`) stays until the seller acknowledges it. The queue holds
+  customer ids, quantities and prices, so seller phones need a screen lock and must not be shared.
 - Limit: there is no service worker, so the app must already be open when the signal drops; reloading
   without signal cannot load it. A PWA with offline shell caching would be a separate change.

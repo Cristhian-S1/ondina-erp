@@ -3,13 +3,14 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '../../../context/auth-context'
 import { fmtFechaHora } from '../../../lib/format'
 import { registrarVenta } from '../api'
-import { leerCola, marcarErrorVenta, quitarVenta, suscribirCola } from '../colaVentas'
+import { DIAS_VENCIMIENTO, leerCola, leerVencidas, llaveVencidas, marcarErrorVenta, olvidarVencidas, purgarVencidas, quitarVenta, suscribirCola } from '../colaVentas'
 
 const REINTENTO_MS = 60_000
 
 // #145: muestra las ventas guardadas sin señal y las envía al volver la conexión (al montar, con el
 // evento `online` y cada minuto). Un rechazo del servidor (p. ej. sin stock) queda a la vista para
-// que el vendedor la descarte y la registre de nuevo.
+// que el vendedor la descarte y la registre de nuevo. Las de más de DIAS_VENCIMIENTO días se descartan
+// con aviso (#172).
 export default function ColaVentasPendientes() {
   const { perfil } = useAuth()
   const perfilId = perfil?.id ?? ''
@@ -17,10 +18,14 @@ export default function ColaVentasPendientes() {
   const crudo = useSyncExternalStore(suscribirCola, () => (perfilId ? localStorage.getItem(`ondina:cola-ventas:${perfilId}`) : null))
   const cola = crudo && perfilId ? leerCola(perfilId) : []
   const [enviando, setEnviando] = useState(false)
+  const vencidasCrudo = useSyncExternalStore(suscribirCola, () => (perfilId ? localStorage.getItem(llaveVencidas(perfilId)) : null))
+  const vencidas = vencidasCrudo && perfilId ? leerVencidas(perfilId) : 0
   const ocupado = useRef(false)
 
   const enviar = useCallback(async () => {
-    if (!perfilId || ocupado.current || !navigator.onLine) return
+    if (!perfilId) return
+    purgarVencidas(perfilId)
+    if (ocupado.current || !navigator.onLine) return
     ocupado.current = true
     setEnviando(true)
     let enviadas = 0
@@ -45,10 +50,16 @@ export default function ColaVentasPendientes() {
     return () => { window.clearInterval(reloj); window.removeEventListener('online', enviar) }
   }, [enviar])
 
-  if (!cola.length) return null
+  if (!cola.length && !vencidas) return null
   const pendientes = cola.filter((v) => !v.error).length
   return (
     <section role="region" aria-label="Ventas sin enviar" className="mb-4 space-y-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm">
+      {vencidas > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p role="alert" className="text-red-800">Se descartaron {vencidas} venta(s) guardada(s) hace más de {DIAS_VENCIMIENTO} días sin poder enviarse. Regístralas de nuevo si corresponde.</p>
+          <button type="button" className="min-h-11 rounded-lg border border-red-300 px-3 font-medium text-red-800" onClick={() => olvidarVencidas(perfilId)}>Entendido</button>
+        </div>
+      )}
       {pendientes > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p role="status" className="font-medium text-amber-900">
