@@ -14,7 +14,7 @@ This guide describes repository configuration. Verify live project settings, env
 
 Workflows pin actions by commit SHA (`actions/checkout`, `actions/setup-node`) and the Vercel CLI by version (`vercel@63.1.2`), take Node from `frontend/.nvmrc` (22) with npm caching, and run deploy jobs only when `github.repository` is `Cristhian-S1/ondina-erp`. The migration job starts an isolated local Supabase stack, rebuilds migrations and synthetic seed, runs pgTAP and local role journeys, then stops the stack. It does not apply production migrations; deployment jobs apply no SQL. The `workflow_dispatch` triggers and their `ref` input appear in the Actions UI only once these files exist on the default branch (`main`).
 
-`frontend/vercel.json` adds security headers (`X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options`) and an enforced `Content-Security-Policy` for all routes. O4 preserves the complete file, including the CSP. Confirm the effective deployment headers before relying on them.
+`frontend/vercel.json` adds security headers (`X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options`, `Strict-Transport-Security`, `Cross-Origin-Opener-Policy: same-origin`, `Cross-Origin-Resource-Policy: same-origin`) and an enforced `Content-Security-Policy` for all routes. HSTS is declared in the repository (#170) so it no longer depends on the Vercel platform default; it omits `preload` until the owner decides to submit the domain. COOP requires every external window to open with `noopener` (WhatsApp share, OpenStreetMap links already do). O4 preserves the complete file, including the CSP. Confirm the effective deployment headers before relying on them.
 
 ## Repository deployment controls
 
