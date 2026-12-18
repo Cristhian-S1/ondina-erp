@@ -4,6 +4,8 @@ import { restablecerSchema, solicitudSchema } from './schemas'
 
 const auth = vi.hoisted(() => ({ resetPasswordForEmail: vi.fn(), updateUser: vi.fn(), signOut: vi.fn() }))
 vi.mock('../../lib/supabase', () => ({ supabase: { auth } }))
+const filtradas = vi.hoisted(() => ({ contrasenaFiltrada: vi.fn(), MSG_FILTRADA: 'Esta contraseña aparece en filtraciones de datos conocidas. Elige otra.' }))
+vi.mock('./filtradas', () => filtradas)
 beforeEach(() => vi.resetAllMocks())
 
 it('passes the email and exact public redirect to Supabase', async () => {
@@ -31,6 +33,11 @@ it.each(['session_not_found', 'session_expired', 'refresh_token_not_found', 'otp
     await expect(actualizarPassword('NuevaClave2026')).rejects.toThrow('Solicita otro enlace.')
   },
 )
+it('rejects a leaked password before calling Supabase', async () => {
+  filtradas.contrasenaFiltrada.mockResolvedValue(true)
+  await expect(actualizarPassword('Password123')).rejects.toThrow('filtraciones de datos conocidas')
+  expect(auth.updateUser).not.toHaveBeenCalled()
+})
 it('explains the same-password rejection', async () => {
   auth.updateUser.mockResolvedValue({ error: { code: 'same_password' } })
   await expect(actualizarPassword('NuevaClave2026')).rejects.toThrow('Elige una contraseña diferente')

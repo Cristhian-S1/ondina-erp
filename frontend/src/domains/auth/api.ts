@@ -1,4 +1,5 @@
 import { supabase } from '../../lib/supabase'
+import { contrasenaFiltrada, MSG_FILTRADA } from './filtradas'
 
 export async function solicitarRecuperacion(email: string, redirectTo: string): Promise<void> {
   const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo })
@@ -6,6 +7,7 @@ export async function solicitarRecuperacion(email: string, redirectTo: string): 
 }
 
 export async function actualizarPassword(password: string): Promise<void> {
+  if (await contrasenaFiltrada(password)) throw new Error(MSG_FILTRADA)
   const { error } = await supabase.auth.updateUser({ password })
   if (!error) {
     // Revoke the account's other sessions so a stolen one dies with the old password; the password is already changed, so a failure here is not reported as one.
