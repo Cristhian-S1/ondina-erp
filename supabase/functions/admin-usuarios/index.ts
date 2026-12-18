@@ -3,6 +3,7 @@
 // the service key touches Auth; this function never decides who may do what.
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { cabecerasCors } from './cors.ts'
+import { contrasenaFiltrada, MSG_FILTRADA } from './filtradas.ts'
 
 const BANEO = '876000h' // ~100 years: the account stays banned until reactivated.
 const respuesta = (body: unknown, status = 200) => Response.json(body, { status })
@@ -44,6 +45,7 @@ async function manejar(req: Request): Promise<Response> {
     const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : ''
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) return respuesta({ error: 'Correo no válido.' }, 400)
     if (!passwordValida(body.password)) return respuesta({ error: MSG_PASSWORD }, 400)
+    if (await contrasenaFiltrada(body.password)) return respuesta({ error: MSG_FILTRADA }, 400)
 
     const creado = await admin.auth.admin.createUser({ email, password: body.password, email_confirm: true })
     if (creado.error) {
@@ -67,6 +69,7 @@ async function manejar(req: Request): Promise<Response> {
     if (!passwordValida(body.password)) return respuesta({ error: MSG_PASSWORD }, 400)
     const permiso = await comoUsuario.rpc('autorizar_cambio_password', { p_id: id })
     if (permiso.error) return fallo(permiso.error)
+    if (await contrasenaFiltrada(body.password)) return respuesta({ error: MSG_FILTRADA }, 400)
     const cambio = await admin.auth.admin.updateUserById(id, { password: body.password })
     if (cambio.error) {
       console.error('updateUserById password', cambio.error.code)
