@@ -24,7 +24,7 @@ export const cardCls = 'rounded-2xl border border-slate-200 bg-white shadow-sm'
 
 // Encabezado de tabla: text-slate-600 mide 7,24:1 sobre slate-50 (slate-400 medía 2,45:1; AA exige 4,5:1)
 export const thCls =
-  'px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-600'
+  'px-4 py-3 text-left text-sm font-medium text-slate-600'
 
 export const tdCls = 'px-4 py-3 text-sm text-slate-900'
 

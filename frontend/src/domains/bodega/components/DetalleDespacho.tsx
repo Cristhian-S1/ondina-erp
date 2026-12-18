@@ -24,7 +24,7 @@ export default function DetalleDespacho({ d, detalles, envases, devs, llegada, p
   return (
     <div id={`despacho-${d.id}`} className="space-y-3 border-t border-slate-100 px-4 py-3">
       <div>
-        <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
+        <p className="text-sm font-medium text-slate-600">
           Productos despachados
         </p>
         {detalles.length === 0 ? (
@@ -60,7 +60,7 @@ export default function DetalleDespacho({ d, detalles, envases, devs, llegada, p
 
       {envases.length > 0 && (
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
+          <p className="text-sm font-medium text-slate-600">
             Envases despachados
           </p>
           <ul className="mt-2 overflow-hidden rounded-lg border border-slate-200 bg-white">
@@ -85,7 +85,7 @@ export default function DetalleDespacho({ d, detalles, envases, devs, llegada, p
       {(devs.productos.length > 0 || devs.envases.length > 0) && (
         <div>
           <div className="flex items-center justify-between">
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
+            <p className="text-sm font-medium text-slate-600">
               Devoluciones
             </p>
             {llegada && (

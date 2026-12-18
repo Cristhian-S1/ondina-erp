@@ -16,23 +16,25 @@ const pages = {
 }
 
 const bodegaModule: DomainModule = {
-  name: 'bodega',
+  name: 'bodega', titulo: 'Bodega',
   nav: [
     {
       path: '/despachos',
       label: 'Despachos',
+      descripcion: 'Salidas de producto hacia vendedores',
       icon: TruckIcon,
       roles: allowedRoles,
     },
     {
       path: '/devoluciones',
       label: 'Devoluciones',
+      descripcion: 'Lo que vuelve al terminar la ruta',
       icon: RecycleIcon,
       roles: allowedRoles,
     },
-    { path: '/stock', label: 'Stock', icon: BoxIcon, roles: allowedRoles },
-    { path: '/mermas', label: 'Mermas', icon: AlertIcon, roles: allowedRoles },
-    { path: '/cuadre-diario', label: 'Cuadre diario', icon: BarChartIcon, roles: allowedRoles },
+    { path: '/stock', label: 'Stock', descripcion: 'Existencias por sucursal', icon: BoxIcon, roles: allowedRoles },
+    { path: '/mermas', label: 'Mermas', descripcion: 'Productos o envases perdidos', icon: AlertIcon, roles: allowedRoles },
+    { path: '/cuadre-diario', label: 'Cuadre diario', descripcion: 'Movimientos por vendedor y día', icon: BarChartIcon, roles: allowedRoles },
   ],
   routes: [
     { path: '/despachos', roles: allowedRoles, element: <Suspense fallback={<EstadoVista variante="cargando" mensaje="Cargando página..." />}><pages.Despachos /></Suspense> },

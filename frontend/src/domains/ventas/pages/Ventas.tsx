@@ -33,7 +33,7 @@ export default function Ventas() {
           to="/ventas/registrar"
           className={`${cardCls} group flex items-center gap-4 p-5 transition hover:border-brand-300`}
         >
-          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-600 text-white">
+          <span className="flex shrink-0 items-center justify-center text-brand-700">
             <PlusCircleIcon className="h-6 w-6" />
           </span>
           <div>
@@ -48,7 +48,7 @@ export default function Ventas() {
           to="/clientes"
           className={`${cardCls} group flex items-center gap-4 p-5 transition hover:border-brand-300`}
         >
-          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-slate-100 text-slate-700">
+          <span className="flex shrink-0 items-center justify-center text-brand-700">
             <UsersIcon className="h-6 w-6" />
           </span>
           <div>
@@ -63,7 +63,7 @@ export default function Ventas() {
           to="/carga"
           className={`${cardCls} group flex items-center gap-4 p-5 transition hover:border-brand-300`}
         >
-          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-slate-100 text-slate-700">
+          <span className="flex shrink-0 items-center justify-center text-brand-700">
             <DropletIcon className="h-6 w-6" />
           </span>
           <div>
@@ -78,7 +78,7 @@ export default function Ventas() {
           to="/gastos"
           className={`${cardCls} group flex items-center gap-4 p-5 transition hover:border-brand-300`}
         >
-          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-slate-100 text-slate-700">
+          <span className="flex shrink-0 items-center justify-center text-brand-700">
             <DollarIcon className="h-6 w-6" />
           </span>
           <div>

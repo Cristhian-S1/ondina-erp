@@ -45,7 +45,7 @@ export default function CompartirUbicacion() {
     <div role="region" aria-label="Ubicación en ruta" className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm">
       <div>
         <p className="font-medium text-slate-900">
-          {activo ? '📍 Compartiendo tu ubicación en ruta' : 'Ubicación en ruta desactivada'}
+          {activo ? 'Compartiendo tu ubicación en ruta' : 'Ubicación en ruta desactivada'}
         </p>
         <p role="status" className="text-slate-600">
           {estado.tipo === 'error' ? estado.mensaje

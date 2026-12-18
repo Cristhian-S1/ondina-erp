@@ -407,7 +407,7 @@ function DevolucionesSucursal({ sucursalId, setOcupado }: { sucursalId: string; 
                         <span className={`shrink-0 ${estadoBadge[dEstado]}`}>{estadoEtiqueta[dEstado]}</span>
                       </div>
                       <p className="mt-0.5 text-xs text-slate-600">
-                        {fmtFechaHora(d.creado_en)} · Despacho #{d.id.slice(0, 8)} · {d.totalUnidades} unid.
+                        {fmtFechaHora(d.creado_en)}, Despacho #{d.id.slice(0, 8)}, {d.totalUnidades} unid.
                       </p>
                     </button>
                   </li>

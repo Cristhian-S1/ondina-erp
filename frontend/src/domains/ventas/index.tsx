@@ -31,59 +31,68 @@ const pages = {
 }
 
 const ventasModule: DomainModule = {
-  name: 'ventas',
+  name: 'ventas', titulo: 'Ventas',
   nav: [
     {
       path: '/ventas',
       label: 'Resumen',
+      descripcion: 'Tu carga y accesos de venta',
       icon: ClipboardListIcon,
       roles: allowedRoles,
     },
     {
       path: '/ventas/registrar',
       label: 'Registrar venta',
+      descripcion: 'Cliente, productos y forma de pago',
       icon: ShoppingCartIcon,
       roles: allowedRoles,
     },
     {
       path: '/clientes',
       label: 'Clientes',
+      descripcion: 'Cartera de clientes y alta nueva',
       icon: UsersIcon,
       roles: allowedRoles,
     },
     {
       path: '/pedidos',
       label: 'Pedidos',
+      descripcion: 'Pedidos por teléfono o WhatsApp',
       icon: ClipboardListIcon,
       roles: allowedRoles,
     },
     {
       path: '/carga',
       label: 'Mi carga',
+      descripcion: 'Productos asignados para vender',
       icon: DropletIcon,
       roles: allowedRoles,
     },
     {
       path: '/gastos',
       label: 'Gastos',
+      descripcion: 'Gastos de ruta con foto de la boleta',
       icon: DollarIcon,
       roles: allowedRoles,
     },
     {
       path: '/ventas/dia',
       label: 'Ventas del día',
+      descripcion: 'Revisar, aprobar y anular lo del día',
       icon: ClipboardListIcon,
       roles: adminRoles,
     },
     {
       path: '/mi-comision',
       label: 'Mi comisión',
+      descripcion: 'Comisión acumulada por tus ventas',
       icon: PercentIcon,
       roles: commissionRoles,
     },
     {
       path: '/ranking-vendedores',
       label: 'Ranking vendedores',
+      descripcion: 'Ventas por vendedor',
       icon: TrophyIcon,
       roles: allowedRoles,
     },
