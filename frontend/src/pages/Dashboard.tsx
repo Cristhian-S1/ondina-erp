@@ -51,7 +51,7 @@ export default function Dashboard() {
 
   const sucursalTexto = !perfil.sucursal_id ? 'Todas las sucursales' : isError ? 'Sucursal no disponible' : isPending ? 'Cargando sucursal...' : sucursal?.nombre ?? 'Sucursal no disponible'
   const grupos = domains
-    .map((module) => ({ titulo: module.titulo, items: module.nav.filter((item) => item.roles.includes(perfil.rol)) }))
+    .map((module) => ({ titulo: module.titulo, items: module.nav.filter((item) => item.roles.includes(perfil.rol) && !item.proximamente) }))
     .filter((grupo) => grupo.items.length > 0)
   const principal = grupos.flatMap((grupo) => grupo.items).find((item) => item.path === PRINCIPAL[perfil.rol])
   const PrincipalIcon = principal?.icon

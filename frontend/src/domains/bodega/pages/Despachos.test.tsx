@@ -764,7 +764,7 @@ it('R1-14 · la página carga con las etiquetas previas si la RPC histórica no 
   vi.mocked(api.obtenerDespachos).mockResolvedValue([
     makeDespachoHoy(), { ...makeDespachoHoy(), id: 'd-2', vendedor_id: 'user-off-123456' }])
   renderWithProviders(<Despachos />)
-  expect(await screen.findByRole('button', { name: /Vendedor no disponible/ })).toHaveTextContent('Vendedor no disponible · ref. user-off')
+  expect(await screen.findByRole('button', { name: /Vendedor no disponible/ })).toHaveTextContent('Vendedor no disponible, ref. user-off')
   expect(screen.getAllByText('Ana López').length).toBeGreaterThan(0)
   expect(screen.queryByRole('alert')).not.toBeInTheDocument()
 })
@@ -914,6 +914,6 @@ describe('HU-26 · Agregar productos dentro de la ventana', () => {
     expect(lineas).toHaveLength(3)
     expect(lineas[0]).not.toHaveTextContent('Ajuste')
     expect(lineas[1]).toHaveTextContent('Hielo en Bolsa 1kg')
-    expect(lineas[1]).toHaveTextContent(/Ajuste · 13-10-2026/)
+    expect(lineas[1]).toHaveTextContent(/Ajuste del 13-10-2026/)
   })
 })

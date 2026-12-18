@@ -25,7 +25,7 @@ interface Props {
 
 function etiquetaDespacho({ despacho }: DespachoDelDia, recursos: RecursosDespacho) {
   const vendedor = recursos.vendedoresHistorial.find(v => v.id === despacho.vendedor_id)
-  return `${vendedor ? etiquetaVendedorHistorial(vendedor) : 'Vendedor no disponible'} · ${fmtFechaHora(despacho.creado_en).split(' ')[1]} · #${despacho.id.slice(0, 8)}`
+  return `${vendedor ? etiquetaVendedorHistorial(vendedor) : 'Vendedor no disponible'}, ${fmtFechaHora(despacho.creado_en).split(' ')[1]}, #${despacho.id.slice(0, 8)}`
 }
 
 // HU-29: registra una merma de bodega (producto o envase vacío) o de un despacho del día (solo producto).

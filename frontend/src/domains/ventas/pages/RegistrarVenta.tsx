@@ -282,14 +282,14 @@ function FormularioVenta({ identidad }: { identidad: RefObject<string | undefine
       </div>)}
       <fieldset disabled={esAdmin} className="min-w-0 space-y-6 border-0 p-0">
       <section className={cardCls}>
-        <h2 className="border-b border-slate-100 px-5 py-4 font-semibold">1 · Cliente</h2>
+        <h2 className="border-b border-slate-100 px-5 py-4 font-semibold">1. Cliente</h2>
         <div className="p-5"><CampoFormulario etiqueta="Cliente de tu cartera" error={errors.clienteId?.message}>
           {atributos => <Controller control={control} name="clienteId" render={({ field }) => <select {...atributos} {...field}><option value="">Selecciona un cliente...</option>{clientes.data?.map(item => <option key={item.id} value={item.id}>{item.nombre}</option>)}</select>} />}
         </CampoFormulario></div>
       </section>
       <section className={`${cardCls} min-w-0`}>
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
-          <h2 className="font-semibold">2 · Productos</h2>
+          <h2 className="font-semibold">2. Productos</h2>
           <button type="button" className={btnSecondary} disabled={!!motivoLimite} aria-describedby={motivoLimite ? limiteId : undefined} onClick={() => append({ productoId: '', cantidad: 0, precioUnitario: 0, envasesRecibidos: 0 })}><PlusCircleIcon className="h-4 w-4" />Agregar producto</button>
           {motivoLimite && <span id={limiteId} className={errorTextCls}>{motivoLimite}</span>}
         </div>
@@ -300,7 +300,7 @@ function FormularioVenta({ identidad }: { identidad: RefObject<string | undefine
         {errors.detalles?.message && <p className={`px-5 py-2 ${errorTextCls}`}>{errors.detalles.message}</p>}
       </section>
       <section className={cardCls}>
-        <h2 className="border-b border-slate-100 px-5 py-4 font-semibold">3 · Pago</h2>
+        <h2 className="border-b border-slate-100 px-5 py-4 font-semibold">3. Pago</h2>
         <div className="grid min-w-0 grid-cols-1 gap-4 p-5 sm:grid-cols-3">
           <CampoFormulario etiqueta="Método de pago" error={errors.metodoPago?.message}>
             {atributos => <select {...atributos} {...register('metodoPago')}>{METODOS.map(item => <option key={item.value} value={item.value}>{item.label}</option>)}</select>}

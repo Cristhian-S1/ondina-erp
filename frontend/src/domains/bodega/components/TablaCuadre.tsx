@@ -24,7 +24,7 @@ function Comparacion({ fila }: { fila: FilaCuadre }) {
 export default function TablaCuadre({ filas, recursos }: { filas: FilaCuadre[]; recursos: RecursosDespacho }) {
   const vendedor = (id: string) => {
     const v = recursos.vendedoresHistorial.find(x => x.id === id)
-    return v ? etiquetaVendedorHistorial(v) : `Vendedor no disponible · ref. ${id.slice(0, 8)}`
+    return v ? etiquetaVendedorHistorial(v) : `Vendedor no disponible, ref. ${id.slice(0, 8)}`
   }
   const producto = (id: string) => recursos.productos.find(p => p.id === id)?.nombre ?? 'Producto no disponible'
   return (

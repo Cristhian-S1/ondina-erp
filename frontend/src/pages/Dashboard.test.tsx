@@ -39,5 +39,6 @@ describe('Dashboard branch query', () => {
       expect(screen.getByRole('heading', { name: area })).toBeInTheDocument()
     }
     expect(screen.getByRole('link', { name: /Usuarios/ })).toHaveAttribute('href', '/usuarios')
+    expect(screen.queryByRole('link', { name: /Auditoría/ })).not.toBeInTheDocument()
   })
 })

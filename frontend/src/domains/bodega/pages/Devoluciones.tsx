@@ -322,7 +322,9 @@ function DevolucionesSucursal({ sucursalId, setOcupado }: { sucursalId: string; 
       <div className={`${cardCls} min-w-0`}>
         <div className="flex flex-wrap items-center gap-3 px-5 py-3">
           <div className="flex flex-wrap items-center gap-1.5">
-            {OPCIONES_DIA.filter(([valor]) => esAdmin || valor === 'hoy').map(
+            {/* Sin otras opciones, un botón «Hoy» solitario no filtra nada: se muestra como texto. */}
+        {!esAdmin && <span className="text-sm font-medium text-slate-700">Hoy</span>}
+        {esAdmin && OPCIONES_DIA.map(
               ([valor, etiqueta]) => (
                 <button
                   key={valor}
@@ -453,8 +455,8 @@ function DevolucionesSucursal({ sucursalId, setOcupado }: { sucursalId: string; 
                               <p className="break-words text-sm font-semibold text-slate-900">{producto?.nombre ?? 'Producto'}</p>
                               <p className="mt-0.5 text-xs text-slate-600">
                                 Despachado <b className="text-slate-900">{formatMiles(despachado)}</b>
-                                {editarProductos && <> · Disponible <b className="text-slate-900">{formatMiles(disponible)}</b></>}
-                                {estado === 'pendiente' && <> · Carga <b className="text-slate-900">{formatMiles(cargaDeDespacho(seleccionado, productoId))}</b></>}
+                                {editarProductos && <>, disponible <b className="text-slate-900">{formatMiles(disponible)}</b></>}
+                                {estado === 'pendiente' && <>, carga <b className="text-slate-900">{formatMiles(cargaDeDespacho(seleccionado, productoId))}</b></>}
                               </p>
                             </div>
                             {editarProductos ? (
@@ -500,7 +502,7 @@ function DevolucionesSucursal({ sucursalId, setOcupado }: { sucursalId: string; 
                             <p className="break-words text-sm font-semibold text-slate-900">{t.nombre}</p>
                             <p className="mt-0.5 text-xs text-slate-600">
                               Despachadas <b className="text-slate-900">{formatMiles(despachadas)}</b>
-                              {' · '}En bodega <b className="text-slate-900">{formatMiles(stockEnvaseDe(t.id))}</b>
+                              {', '}en bodega <b className="text-slate-900">{formatMiles(stockEnvaseDe(t.id))}</b>
                             </p>
                           </div>
                           {editarEnvases ? (

@@ -41,7 +41,7 @@ export default function DetalleDespacho({ d, detalles, envases, devs, llegada, p
                     'Producto'}
                   {det.es_ajuste && (
                     <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900">
-                      Ajuste · {fmtFechaHora(det.creado_en)}
+                      Ajuste del {fmtFechaHora(det.creado_en)}
                     </span>
                   )}
                 </span>
@@ -90,7 +90,7 @@ export default function DetalleDespacho({ d, detalles, envases, devs, llegada, p
             </p>
             {llegada && (
               <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700">
-                Llegada · {fmtFecha(llegada)}
+                Llegada el {fmtFecha(llegada)}
               </span>
             )}
           </div>

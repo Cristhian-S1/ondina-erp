@@ -27,7 +27,9 @@ export default function FiltrosHistorialDespachos({ esAdmin, diaFiltro, fechaSel
   return (
     <div className="flex flex-wrap items-center gap-3 border-b border-slate-100 px-5 py-3">
       <div className="flex flex-wrap items-center gap-1.5">
-        {OPCIONES_DIA.filter(([valor]) => esAdmin || valor === 'hoy').map(
+        {/* Sin otras opciones, un botón «Hoy» solitario no filtra nada: se muestra como texto. */}
+        {!esAdmin && <span className="text-sm font-medium text-slate-700">Hoy</span>}
+        {esAdmin && OPCIONES_DIA.map(
           ([valor, etiqueta]) => (
             <button
               key={valor}

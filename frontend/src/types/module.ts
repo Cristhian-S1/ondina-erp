@@ -7,6 +7,8 @@ export interface NavItem {
   label: string
   // Una línea que dice qué se hace en la pantalla; la muestra el inicio.
   descripcion?: string
+  // Pantalla aún no construida: el menú la marca y el inicio no la ofrece.
+  proximamente?: boolean
   icon: ComponentType<IconProps>
   roles: Role[]
 }

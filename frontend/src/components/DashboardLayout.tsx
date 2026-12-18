@@ -29,7 +29,6 @@ const rolEtiqueta: Record<Role, string> = {
 }
 
 // Secciones de administración aún sin funcionalidad (UX-03): visibles, pero marcadas.
-const PROXIMAMENTE = new Set(['/ubicaciones', '/auditoria'])
 
 const FOCUSABLE = 'a[href], button:not([disabled])'
 
@@ -223,7 +222,7 @@ export default function DashboardLayout() {
                 >
                   <item.icon className="h-5 w-5 shrink-0" />
                   <span className={`truncate ${collapsed ? 'lg:hidden' : ''}`}>{item.label}</span>
-                  {PROXIMAMENTE.has(item.path) && (
+                  {item.proximamente && (
                     <span className={`ml-auto shrink-0 rounded-full bg-brand-800 px-2 py-0.5 text-[11px] font-medium text-slate-200 ${collapsed ? 'lg:hidden' : ''}`}>
                       Próximamente
                     </span>

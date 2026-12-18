@@ -145,6 +145,8 @@ body { @apply bg-slate-100 text-slate-800 antialiased; }
   los grupos con `space-y-4`. Con un solo dominio no hay títulos.
 - Cada `NavItem` lleva `descripcion`: una línea, sin punto final, que dice qué se
   hace en la pantalla. La usa el inicio.
+- Una pantalla aún no construida lleva `proximamente: true`: el menú la marca
+  «Próximamente» y el inicio no la ofrece.
 
 ### 4.4 Inicio (`pages/Dashboard.tsx`)
 
@@ -327,6 +329,11 @@ La paginación compartida se documenta en `docs/engineering/frontend.md`.
   para texto; usa `slate-600` o más oscuro.
 - `aria-label` en botones de icono (cerrar, alternar menú).
 - `aria-hidden="true"` en iconos decorativos.
+- Nunca un `<input type="file">` visible: su botón nativo sale en el idioma del
+  navegador («Choose File»). Se oculta con `sr-only peer` y lo abre un `<label>`
+  con `btnSecondary` y foco `peer-focus-visible:` (ver `Gastos.tsx`).
+- Un filtro con una sola opción no es botón: se muestra como texto.
+- Los conteos concuerdan en número: «1 registro», «2 registros».
 - Toda animación tiene `motion-reduce:` (por ejemplo `motion-reduce:animate-none`).
 - Íconos sin «baldosa» de color detrás (`rounded-xl bg-*` alrededor del ícono):
   el ícono va solo, en `text-brand-700` o el color del texto. Se mantienen los

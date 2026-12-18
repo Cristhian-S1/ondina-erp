@@ -156,7 +156,7 @@ export default function Usuarios() {
             <div>
               <p className="font-medium text-slate-900">{u.nombres} {u.apellidos}{u.id === perfil?.id ? ' (tú)' : ''}</p>
               <p className="break-all text-sm text-slate-600">{u.email}</p>
-              <p className="text-sm text-slate-600">{etiquetaRol(u.rol)} · {nombreSucursal(u.sucursal_id)}{u.activo ? '' : ' · Inactivo'}</p>
+              <p className="text-sm text-slate-600">{etiquetaRol(u.rol)}, {nombreSucursal(u.sucursal_id)}{u.activo ? '' : ', inactivo'}</p>
             </div>
             <div className="flex flex-wrap gap-2">
               <button type="button" className={btnSecondary} onClick={() => setEditando(u)} aria-label={`Editar ${u.nombres} ${u.apellidos}`}>Editar</button>
@@ -173,7 +173,7 @@ export default function Usuarios() {
           esGlobal={esGlobal} sucursalPropia={perfil?.sucursal_id ?? null} onClose={() => setEditando(null)} />}
       </Dialog>
 
-      <Dialog open={!!clave} onClose={() => setClave(null)} title="Cambiar contraseña" description={clave ? `${clave.nombres} ${clave.apellidos} · ${clave.email}` : ''}>
+      <Dialog open={!!clave} onClose={() => setClave(null)} title="Cambiar contraseña" description={clave ? `${clave.nombres} ${clave.apellidos}, ${clave.email}` : ''}>
         {clave && <FormularioPassword key={clave.id} usuario={clave} gestion={gestion} onClose={() => setClave(null)} />}
       </Dialog>
 

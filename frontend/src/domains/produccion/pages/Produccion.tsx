@@ -47,7 +47,7 @@ export default function Produccion() {
 
   return <div className="min-w-0 space-y-6">
     <header className="min-w-0">
-      <h1 className="text-2xl font-bold text-slate-900">Producción · {seccion.titulo}</h1>
+      <h1 className="text-2xl font-bold text-slate-900">{seccion.titulo}</h1>
       <p className="mt-1 text-sm text-slate-600">{seccion.descripcion}</p>
     </header>
     {esAdmin && <SucursalSelector disabled={ocupado} value={sucursalId} onChange={id => setSeleccion({ perfilId: perfil.id, sucursalId: id })} />}
@@ -226,7 +226,7 @@ function ProduccionSucursal({ sucursalId, seccion, setOcupado }: { sucursalId: s
       <div className="border-b border-slate-100 px-5 py-4"><h2 className="font-semibold">Envases vacíos disponibles</h2><p className="mt-1 text-sm text-slate-600">Empaques retornables de la sucursal. Horas de America/Santiago.</p></div>
       <EstadoConsulta consulta={consulta.envases} cargando="Cargando envases...">
         {!consulta.envases.data?.length ? <EstadoVista variante="vacio" mensaje="No hay envases retornables disponibles." /> : <div className="grid min-w-0 grid-cols-1 gap-4 p-5 sm:grid-cols-2 xl:grid-cols-3">{consulta.envases.data.map(item => <article className="min-w-0 rounded-xl border border-slate-200 p-5 [overflow-wrap:anywhere]" key={item.tipo_empaque_id}>
-          <p className="text-sm font-medium text-slate-600">{item.nombre}</p><p className="mt-2 text-3xl font-bold text-brand-800">{formatMiles(item.cantidad)}</p><p className="mt-2 text-xs text-slate-600">Retornable · actualizado {fmtFechaHora(item.modificado_en)}</p>
+          <p className="text-sm font-medium text-slate-600">{item.nombre}</p><p className="mt-2 text-3xl font-bold text-brand-800">{formatMiles(item.cantidad)}</p><p className="mt-2 text-xs text-slate-600">Retornable, actualizado {fmtFechaHora(item.modificado_en)}</p>
         </article>)}</div>}
       </EstadoConsulta>
     </section>}
