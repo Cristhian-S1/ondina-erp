@@ -174,3 +174,50 @@ describe('Dashboard navigation', () => {
     expect(screen.getByRole('button', { name: 'Cerrar sesión' })).toHaveAttribute('aria-label', 'Cerrar sesión')
   })
 })
+
+describe('#172 · cerrar sesión con ventas sin enviar', () => {
+  function setupVendedor(signOut: () => Promise<void>) {
+    const vista = render(<AuthContext.Provider value={{ perfil: makePerfil({ rol: 'vendedor', id: 'u1' }), loading: false, signIn: vi.fn(), signOut }}>
+      <MemoryRouter initialEntries={['/']}><Routes>
+        <Route element={<DashboardLayout />}><Route path="/" element={<p>Home page</p>} /></Route>
+      </Routes></MemoryRouter>
+    </AuthContext.Provider>)
+    fireEvent.click(screen.getByRole('button', { name: 'Alternar menú lateral' }))
+    return vista
+  }
+  const pendiente = JSON.stringify([{ clave: 'k1', creadaEn: new Date().toISOString(), args: {} }])
+
+  it('sin ventas pendientes cierra sesión directamente', () => {
+    const signOut = vi.fn().mockResolvedValue(undefined)
+    setupVendedor(signOut)
+    fireEvent.click(screen.getByRole('button', { name: 'Cerrar sesión' }))
+    expect(signOut).toHaveBeenCalledOnce()
+  })
+
+  it('con pendientes pregunta; volver no cierra y borrar cierra y vacía la cola', async () => {
+    localStorage.setItem('ondina:cola-ventas:u1', pendiente)
+    const signOut = vi.fn().mockResolvedValue(undefined)
+    setupVendedor(signOut)
+    fireEvent.click(screen.getByRole('button', { name: 'Cerrar sesión' }))
+    expect(await screen.findByText(/Hay 1 venta\(s\) guardada\(s\) en este teléfono/)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Volver y enviarlas' }))
+    expect(signOut).not.toHaveBeenCalled()
+    expect(localStorage.getItem('ondina:cola-ventas:u1')).toBe(pendiente)
+    fireEvent.click(screen.getByRole('button', { name: 'Cerrar sesión' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Borrarlas y cerrar sesión' }))
+    expect(signOut).toHaveBeenCalledOnce()
+    await waitFor(() => expect(localStorage.getItem('ondina:cola-ventas:u1')).toBeNull())
+    localStorage.clear()
+  })
+
+  it('si el cierre de sesión falla, la cola se conserva', async () => {
+    localStorage.setItem('ondina:cola-ventas:u1', pendiente)
+    const signOut = vi.fn().mockRejectedValue(new Error('red'))
+    setupVendedor(signOut)
+    fireEvent.click(screen.getByRole('button', { name: 'Cerrar sesión' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Borrarlas y cerrar sesión' }))
+    await waitFor(() => expect(signOut).toHaveBeenCalledOnce())
+    expect(localStorage.getItem('ondina:cola-ventas:u1')).toBe(pendiente)
+    localStorage.clear()
+  })
+})

@@ -35,3 +35,16 @@ describe('#145 · ColaVentasPendientes', () => {
     expect(leerCola('u1')).toEqual([])
   })
 })
+
+describe('#172 · ventas vencidas', () => {
+  it('descarta las de más de 7 días sin enviarlas y avisa hasta que el vendedor lo confirma', async () => {
+    const perfil = { id: 'u1', rol: 'vendedor' as const }
+    encolarVenta('u1', { clave: 'vieja', args, creadaEn: new Date(Date.now() - 8 * 86_400_000).toISOString() })
+    renderWithProviders(<ColaVentasPendientes />, { perfil: perfil as never })
+    expect(await screen.findByText(/Se descartaron 1 venta\(s\) guardada\(s\) hace más de 7 días/)).toBeInTheDocument()
+    expect(api.registrarVenta).not.toHaveBeenCalled()
+    expect(leerCola('u1')).toEqual([])
+    fireEvent.click(screen.getByRole('button', { name: 'Entendido' }))
+    await waitFor(() => expect(screen.queryByRole('region', { name: 'Ventas sin enviar' })).toBeNull())
+  })
+})
