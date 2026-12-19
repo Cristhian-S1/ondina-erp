@@ -4,23 +4,23 @@ export const labelCls = 'block text-sm font-medium text-slate-700'
 
 // min-h-11 (44 px): objetivo táctil mínimo en tablet para controles compartidos
 export const inputCls =
-  'mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/30 focus:outline-none'
+  'mt-1 min-h-11 w-full rounded-lg border border-slate-500 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm placeholder:text-slate-500 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/30 focus:outline-none'
 
 export const btnPrimary =
-  'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-60'
+  'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-800 disabled:cursor-not-allowed disabled:opacity-60'
 
 export const btnSecondary =
-  'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-brand-200 bg-white px-4 py-2 text-sm font-medium text-brand-800 transition hover:bg-brand-50 disabled:cursor-not-allowed disabled:opacity-60'
+  'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-brand-600 bg-white px-4 py-2 text-sm font-semibold text-brand-800 transition hover:bg-brand-50 disabled:cursor-not-allowed disabled:opacity-60'
 
 export const btnDanger =
-  'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60'
+  'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60'
 
 // Acción destructiva reversible/repetida (p. ej. "Quitar" en tarjetas móviles): borde y texto red-700 (6,42:1 sobre blanco).
 // El rojo sólido (btnDanger) queda para acciones destructivas irreversibles.
 export const btnDangerOutline =
   'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-red-700 bg-white px-4 py-2 text-sm font-semibold text-red-700 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60'
 
-export const cardCls = 'rounded-2xl border border-slate-200 bg-white shadow-sm'
+export const cardCls = 'rounded-2xl border border-slate-300 bg-white shadow-sm'
 
 // Encabezado de tabla: text-slate-600 mide 7,24:1 sobre slate-50 (slate-400 medía 2,45:1; AA exige 4,5:1)
 export const thCls =

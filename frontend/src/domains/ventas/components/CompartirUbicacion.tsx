@@ -49,7 +49,7 @@ export default function CompartirUbicacion() {
           {activo ? 'Compartiendo tu ubicación en ruta' : 'Ubicación en ruta desactivada'}
         </p>
         <button type="button" aria-pressed={activo}
-          className={`min-h-11 shrink-0 rounded-lg border px-3 font-medium ${activo ? 'border-slate-300 text-slate-700 hover:bg-slate-50' : 'border-brand-600 text-brand-700 hover:bg-brand-50'}`}
+          className={`min-h-11 shrink-0 rounded-lg border px-3 font-medium ${activo ? 'border-brand-600 font-semibold text-brand-800 hover:bg-brand-50' : 'border-brand-600 text-brand-700 hover:bg-brand-50'}`}
           onClick={() => {
             ultimoEnvio.current = 0
             if (activo) setEstado({ tipo: 'apagado' })

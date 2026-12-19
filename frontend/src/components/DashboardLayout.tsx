@@ -199,9 +199,9 @@ export default function DashboardLayout() {
           </div>
         </div>
 
-        <nav className="flex-1 space-y-4 overflow-y-auto p-3">
+        <nav className="menu-scroll flex-1 space-y-4 overflow-y-auto p-3 lg:space-y-3">
           {[{ titulo: '', items: [HOME] }, ...grupos].map((grupo) => (
-            <div key={grupo.titulo || 'inicio'} role={grupo.titulo ? 'group' : undefined} aria-label={grupo.titulo || undefined} className="space-y-1">
+            <div key={grupo.titulo || 'inicio'} role={grupo.titulo ? 'group' : undefined} aria-label={grupo.titulo || undefined} className="space-y-1 lg:space-y-0.5">
               {conTitulos && grupo.titulo && (
                 <p aria-hidden="true" className={`px-4 pb-1 text-xs font-medium text-slate-300 ${collapsed ? 'lg:hidden' : ''}`}>{grupo.titulo}</p>
               )}
@@ -213,7 +213,7 @@ export default function DashboardLayout() {
                   title={collapsed ? item.label : undefined}
                   onClick={() => setMobileOpen(false)}
                   className={({ isActive }) =>
-                    `flex min-h-11 min-w-11 items-center gap-3 rounded-lg py-2.5 text-sm transition-colors ${
+                    `flex min-h-11 min-w-11 items-center gap-3 rounded-lg py-2.5 text-sm lg:min-h-10 lg:py-2 transition-colors ${
                       isActive
                         ? 'bg-brand-700 text-white shadow-[inset_4px_0_0_#fff]'
                         : 'text-slate-300 hover:bg-brand-800 hover:text-white'
