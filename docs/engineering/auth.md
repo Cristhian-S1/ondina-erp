@@ -1,6 +1,6 @@
 # Supabase Auth configuration
 
-Status: 2026-10-15 · GitHub #44 · OND-d40. Local values live in
+Status: 2026-12-19 · GitHub #44 (closed) · OND-d40. Local values live in
 [`supabase/config.toml`](../../supabase/config.toml) and mirror the intended remote settings.
 The remote project is configured manually in the Supabase dashboard; `config.toml` does not
 apply to it. Use the checklist below when the release gate authorizes a remote change, and
@@ -8,7 +8,9 @@ record the date and the value you saw before and after.
 
 Authorization does not depend on Auth settings: RLS, grants and the active-profile helpers
 (B2) decide what a user can read or write. Deactivating a profile (`perfiles.activo = false`)
-stops data access immediately, even while an already issued JWT is still valid. Auth
+stops data access immediately, even while an already issued JWT is still valid (verified on
+ondina-dev on 2026-12-19: with a valid JWT an inactive administrator read 0 rows from `ventas`,
+`clientes`, `perfiles` and `auditoria`; an active global administrator read 106). Auth
 configuration reduces the chance of account abuse; it does not replace that check.
 
 ## Remote dashboard checklist
@@ -34,8 +36,8 @@ after the change.
 | Anonymous sign-ins | Off | Authentication → Sign In / Providers → Anonymous: off. | ✓ |
 | Manual account linking | Off | Keep off unless a story requires it. | ✓ |
 | Leaked password protection | Not in local config | Supabase's built-in check requires the **Pro plan** (the API refused it on 2026-12-18). Replaced by our own HaveIBeenPwned range check (k-anonymity: only the first 5 hex chars of the SHA-1 are sent): enforced server-side in `admin-usuarios` (`crear`, `password`) and advisory in the reset screen, which calls Auth from the browser and can be bypassed. Fails open if HIBP does not answer within 3 s. Code: `supabase/functions/admin-usuarios/filtradas.ts`, mirrored in `frontend/src/domains/auth/filtradas.ts`; the CSP allows `https://api.pwnedpasswords.com`. | Compensated (OND-d40.1) |
-| MFA for administrators | Enrollment and verification off | **Open decision** under #44. Supabase's project default leaves TOTP enrollment/verification available in the API (seen on both projects), but the app neither offers enrollment nor requires AAL2, so it has no effect today. | Owner decision |
-| CAPTCHA (Turnstile or hCaptcha) | Off | **Open decision** under #44; off on both projects. If enabled, login and recovery must send valid tokens, and expired-token and retry errors must be tested. | Owner decision |
+| MFA for administrators | Enrollment and verification off | **Not now** (owner decision, 2026-12-19). Supabase's project default leaves TOTP enrollment/verification available in the API (seen on both projects), but the app neither offers enrollment nor requires AAL2, so it has no effect today. | Deferred |
+| CAPTCHA (Turnstile or hCaptcha) | Off | **Not now** (owner decision, 2026-12-19); off on both projects. Sign-ups are closed and Auth rate limits apply. If enabled, login and recovery must send valid tokens, and expired-token and retry errors must be tested. | Deferred |
 
 ## Password recovery
 
@@ -43,7 +45,13 @@ The repository now implements self-service password recovery for #44 alongside H
 The public routes `/recuperar` and `/restablecer` sit outside `ProtectedRoute` and load
 lazily so the recovery forms do not inflate the login bundle. UI messages are Spanish.
 
-1. Login links to **¿Olvidaste tu contraseña?**. `/recuperar` validates the email with
+Without custom SMTP, Supabase's built-in sender only delivers to members of the project's
+team; other addresses fail with `email_address_not_authorized`. Since 2026-12-19 the login
+screen therefore tells users to ask an administrator, who resets the password from Usuarios
+(`admin-usuarios`, accion `password`). The routes below stay in place and work for team
+members; restore the login link once custom SMTP is configured.
+
+1. `/recuperar` validates the email with
    Zod v4 and calls the auth domain service, which uses `resetPasswordForEmail` with
    `redirectTo = window.location.origin + '/restablecer'`.
 2. A successful request always shows the same neutral message: if the email is registered,
@@ -82,10 +90,10 @@ hosts or paths. Test delivery and callback navigation on staging after the appro
 change; the token-exchange journey alone does not establish a deployed redirect allowlist.
 See [Supabase redirect URLs](https://supabase.com/docs/guides/auth/redirect-urls).
 
-### Pending owner decisions
+### Deferred owner decisions (2026-12-19: not now)
 
 - **Custom SMTP:** both projects still use Supabase's default sender (2 emails per hour on
-  2026-12-17), so at most two recovery emails per hour can go out. Choose a transactional provider, verify the sender domain and configure
+  2026-12-17), which only reaches team members, so employees reset passwords through an administrator. Choose a transactional provider, verify the sender domain and configure
   SMTP secrets only in Supabase's dashboard/secret store. Supabase's default sender is
   restricted, has low delivery limits and is unsuitable as the production delivery plan.
   Validate delivery, spam placement, an expired link and rate-limit feedback before release.

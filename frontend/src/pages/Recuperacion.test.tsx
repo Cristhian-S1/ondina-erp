@@ -19,7 +19,11 @@ function setup(path = '/recuperar', recovery = true, loading = false) {
 function request() { fireEvent.change(screen.getByLabelText('Correo electrónico'), { target: { value: 'persona@example.invalid' } }); fireEvent.click(screen.getByRole('button', { name: 'Enviar enlace' })) }
 function update(password = 'NuevaClave2026', confirm = password) { fireEvent.change(screen.getByLabelText('Nueva contraseña'), { target: { value: password } }); fireEvent.change(screen.getByLabelText('Confirmar contraseña'), { target: { value: confirm } }); fireEvent.click(screen.getByRole('button', { name: 'Guardar contraseña' })) }
 beforeEach(() => { vi.resetAllMocks(); sessionStorage.clear(); api.solicitarRecuperacion.mockResolvedValue(undefined); api.actualizarPassword.mockResolvedValue(undefined); signOut.mockResolvedValue(undefined) })
-it('login links to recovery', () => { setup('/login', false); expect(screen.getByRole('link', { name: '¿Olvidaste tu contraseña?' })).toHaveAttribute('href', '/recuperar') })
+it('login sends forgotten passwords to the administrator (no custom SMTP)', () => {
+  setup('/login', false)
+  expect(screen.getByText('¿Olvidaste tu contraseña? Pide al administrador que la restablezca.')).toBeInTheDocument()
+  expect(screen.queryByRole('link', { name: /Olvidaste/ })).not.toBeInTheDocument()
+})
 it('validates email with Spanish linked errors and focus', async () => {
   setup(); fireEvent.change(screen.getByLabelText('Correo electrónico'), { target: { value: 'bad' } }); fireEvent.click(screen.getByRole('button', { name: 'Enviar enlace' })); expect(await screen.findByText('Ingresa un correo electrónico válido.')).toBeInTheDocument(); await waitFor(() => expect(screen.getByLabelText('Correo electrónico')).toHaveFocus()); expect(api.solicitarRecuperacion).not.toHaveBeenCalled()
 })
