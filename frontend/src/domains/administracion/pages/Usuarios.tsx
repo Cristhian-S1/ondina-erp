@@ -127,7 +127,7 @@ export default function Usuarios() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Usuarios</h1>
+          <h1 className="text-2xl font-semibold text-slate-900">Usuarios</h1>
           <p className="mt-1 text-sm text-slate-600">
             {esGlobal ? 'Cuentas de vendedores, bodega, producción y administración.' : 'Cuentas de vendedores, bodega y producción.'} Las cuentas no se borran: se desactivan y conservan su historial.
           </p>

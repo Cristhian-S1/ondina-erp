@@ -17,8 +17,8 @@ import { useToast } from '../../../components/toast-utils'
 import Dialog from '../../../components/Dialog'
 import EstadoVista from '../../../components/EstadoVista'
 import InputNumerico from '../../../components/InputNumerico'
-import { btnSecondary, cardCls, errorTextCls, thCls } from '../../../lib/ui'
-import { PlusCircleIcon } from '../../../components/icons'
+import { btnAgregarLinea, btnSecondary, cardCls, errorTextCls, thCls } from '../../../lib/ui'
+import { PlusIcon } from '../../../components/icons'
 import CampoFormulario from '../../../components/CampoFormulario'
 import FilaProductoVenta from '../components/FilaProductoVenta'
 import { precioParaCliente } from '../precios'
@@ -272,7 +272,7 @@ function FormularioVenta({ identidad }: { identidad: RefObject<string | undefine
     <Toast toast={toast} onClose={cerrar} />
     <form onSubmit={event => void handleSubmit(onSubmit)(event)} className="min-w-0 space-y-6 pb-28 sm:pb-0 [&_input]:scroll-mb-28 [&_select]:scroll-mb-28 [&_button]:scroll-mb-28 sm:[&_input]:scroll-mb-0 sm:[&_select]:scroll-mb-0 sm:[&_button]:scroll-mb-0" noValidate>
       <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0"><h1 className="text-2xl font-bold text-slate-900">Registrar venta</h1><p className="mt-1 text-sm text-slate-600">Elige cliente, productos y forma de pago para confirmar tu venta.</p></div>
+        <div className="min-w-0"><h1 className="text-2xl font-semibold text-slate-900">Registrar venta</h1><p className="mt-1 text-sm text-slate-600">Elige cliente, productos y forma de pago para confirmar tu venta.</p></div>
         <button type="button" className={`${btnSecondary} shrink-0`} onClick={() => navigate('/')}>Cancelar</button>
       </div>
       {motivos.map((motivo, index) => <div key={motivoIds[index]}>
@@ -282,25 +282,26 @@ function FormularioVenta({ identidad }: { identidad: RefObject<string | undefine
       </div>)}
       <fieldset disabled={esAdmin} className="min-w-0 space-y-6 border-0 p-0">
       <section className={cardCls}>
-        <h2 className="border-b border-slate-100 px-5 py-4 font-semibold">1. Cliente</h2>
+        <h2 className="border-b border-slate-200 px-5 py-4 font-semibold">1. Cliente</h2>
         <div className="p-5"><CampoFormulario etiqueta="Cliente de tu cartera" error={errors.clienteId?.message}>
           {atributos => <Controller control={control} name="clienteId" render={({ field }) => <select {...atributos} {...field}><option value="">Selecciona un cliente...</option>{clientes.data?.map(item => <option key={item.id} value={item.id}>{item.nombre}</option>)}</select>} />}
         </CampoFormulario></div>
       </section>
       <section className={`${cardCls} min-w-0`}>
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
-          <h2 className="font-semibold">2. Productos</h2>
-          <button type="button" className={btnSecondary} disabled={!!motivoLimite} aria-describedby={motivoLimite ? limiteId : undefined} onClick={() => append({ productoId: '', cantidad: 0, precioUnitario: 0, envasesRecibidos: 0 })}><PlusCircleIcon className="h-4 w-4" />Agregar producto</button>
-          {motivoLimite && <span id={limiteId} className={errorTextCls}>{motivoLimite}</span>}
-        </div>
+        <h2 className="border-b border-slate-200 px-5 py-4 font-semibold">2. Productos</h2>
         <div className="@container min-w-0"><div className="min-w-0 @4xl:overflow-x-auto"><table role="table" className="block w-full @4xl:table">
           <thead role="rowgroup" className="sr-only @4xl:not-sr-only @4xl:table-header-group"><tr role="row" className="bg-slate-50">{['Producto', 'Disponible', 'Cantidad', 'Precio unit.', 'Subtotal', ''].map((titulo, index) => <th role="columnheader" scope="col" key={index} className={thCls}>{titulo}</th>)}</tr></thead>
-          <tbody role="rowgroup" className="block space-y-3 bg-slate-50 p-2 sm:p-3 @4xl:table-row-group @4xl:space-y-0 @4xl:bg-transparent @4xl:p-0">{fields.map((field, index) => <FilaProductoVenta key={field.id} control={control} index={index} productos={catalogo} seleccionados={idsSeleccionados} carga={cargaPorProducto} puedeQuitar={fields.length > 1} precioEditable={puedeDescontar} onQuitar={() => remove(index)} />)}</tbody>
+          <tbody role="rowgroup" className="block space-y-3 p-2 sm:p-3 @4xl:table-row-group @4xl:space-y-0 @4xl:bg-transparent @4xl:p-0">{fields.map((field, index) => <FilaProductoVenta key={field.id} control={control} index={index} productos={catalogo} seleccionados={idsSeleccionados} carga={cargaPorProducto} puedeQuitar={fields.length > 1} precioEditable={puedeDescontar} onQuitar={() => remove(index)} />)}</tbody>
         </table></div></div>
+        {/* Agregar va al final de la lista, donde aparece la nueva línea. */}
+        <div className="px-2 pb-3 sm:px-3 @4xl:px-5 @4xl:py-4">
+          <button type="button" className={btnAgregarLinea} disabled={!!motivoLimite} aria-describedby={motivoLimite ? limiteId : undefined} onClick={() => append({ productoId: '', cantidad: 0, precioUnitario: 0, envasesRecibidos: 0 })}><PlusIcon className="h-5 w-5" aria-hidden="true" />Agregar otro producto</button>
+          {motivoLimite && <p id={limiteId} className={errorTextCls}>{motivoLimite}</p>}
+        </div>
         {errors.detalles?.message && <p className={`px-5 py-2 ${errorTextCls}`}>{errors.detalles.message}</p>}
       </section>
       <section className={cardCls}>
-        <h2 className="border-b border-slate-100 px-5 py-4 font-semibold">3. Pago</h2>
+        <h2 className="border-b border-slate-200 px-5 py-4 font-semibold">3. Pago</h2>
         <div className="grid min-w-0 grid-cols-1 gap-4 p-5 sm:grid-cols-3">
           <CampoFormulario etiqueta="Método de pago" error={errors.metodoPago?.message}>
             {atributos => <select {...atributos} {...register('metodoPago')}>{METODOS.map(item => <option key={item.value} value={item.value}>{item.label}</option>)}</select>}

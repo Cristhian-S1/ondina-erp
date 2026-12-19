@@ -68,7 +68,7 @@ export default function Reportes() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">Reportes de ventas</h1>
+        <h1 className="text-2xl font-semibold text-slate-900">Reportes de ventas</h1>
         <p className="mt-1 text-sm text-slate-600">Montos netos de descuentos, sin ventas anuladas. El rango que incluye hoy se actualiza cada minuto.</p>
         <p className="mt-1 hidden text-sm text-slate-600 print:block">Del {fmtFecha(desde)} al {fmtFecha(hasta)}</p>
         {r && rangoValido && (
@@ -118,7 +118,7 @@ export default function Reportes() {
               {[['Ingresos', `$${formatMiles(r.total)}`], ['Ventas', formatCantidad(r.ventas)], ['Unidades', formatCantidad(r.unidades)]].map(([t, v]) => (
                 <div key={t} className={`${cardCls} p-4`}>
                   <p className="text-sm text-slate-600">{t}</p>
-                  <p className="mt-1 text-2xl font-bold text-slate-900">{v}</p>
+                  <p className="mt-1 text-2xl font-semibold text-slate-900">{v}</p>
                 </div>
               ))}
             </div>

@@ -48,10 +48,10 @@ function etiquetaCatalogo(valor?: string | null) {
 const tablaCls = 'block w-full sm:table'
 const theadCls = 'sr-only sm:not-sr-only sm:table-header-group'
 const tbodyCls = 'block space-y-2 p-3 sm:table-row-group sm:space-y-0 sm:divide-y sm:divide-slate-100 sm:p-0'
-const filaCls = 'grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 rounded-xl border border-slate-200 bg-white px-4 py-3 sm:table-row sm:rounded-none sm:border-0 sm:px-0 sm:py-0'
+const filaCls = 'grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 rounded-xl border border-linea bg-white px-4 py-3 sm:table-row sm:rounded-none sm:border-0 sm:px-0 sm:py-0'
 const celdaNombreCls = 'col-start-1 row-start-1 block min-w-0 break-words text-base font-semibold text-slate-900 sm:table-cell sm:px-4 sm:py-3 sm:text-sm sm:font-normal'
 const celdaTipoCls = 'col-start-1 row-start-2 block text-xs text-slate-600 sm:table-cell sm:px-4 sm:py-3 sm:text-sm sm:text-slate-900'
-const celdaUnidadesCls = 'col-start-2 row-span-2 row-start-1 block text-right text-xl font-bold text-slate-900 sm:table-cell sm:px-4 sm:py-3 sm:text-sm sm:font-semibold'
+const celdaUnidadesCls = 'col-start-2 row-span-2 row-start-1 block text-right text-xl font-semibold text-slate-900 sm:table-cell sm:px-4 sm:py-3 sm:text-sm sm:font-semibold'
 
 function SeccionStock({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
@@ -145,7 +145,7 @@ export default function Stock() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">Stock</h1>
+        <h1 className="text-2xl font-semibold text-slate-900">Stock</h1>
         <p className="mt-1 text-sm text-slate-600">Consulta existencias de productos y envases.</p>
       </div>
 

@@ -55,7 +55,7 @@ export default function SeguimientoClientes() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">Clientes y alertas</h1>
+        <h1 className="text-2xl font-semibold text-slate-900">Clientes y alertas</h1>
         <p className="mt-1 text-sm text-slate-600">Compras por cliente e inactivos para contactar. Toca un cliente para ver su historial.</p>
       </div>
       {esGlobal && <SucursalSelector value={sucursalId} onChange={setSucursalId} />}

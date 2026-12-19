@@ -209,7 +209,7 @@ export default function Administracion() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">Administración</h1>
+        <h1 className="text-2xl font-semibold text-slate-900">Administración</h1>
         <p className="mt-1 text-sm text-slate-600">Catálogo de productos y reglas de comisión.</p>
       </div>
       {!editable && <p role="note" className="rounded-2xl bg-slate-50 px-4 py-3 text-sm text-slate-700">Solo la administración general puede modificar el catálogo y las comisiones. Aquí puedes consultarlos.</p>}

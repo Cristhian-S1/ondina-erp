@@ -3,7 +3,8 @@ import Dialog from '../../../components/Dialog'
 import InputNumerico from '../../../components/InputNumerico'
 import { useAuth } from '../../../context/auth-context'
 import { crearDespacho } from '../api'
-import { btnPrimary, btnSecondary } from '../../../lib/ui'
+import { btnAgregarLinea, btnPrimary, btnSecondary } from '../../../lib/ui'
+import { PlusIcon } from '../../../components/icons'
 import { formatMiles, parseMiles } from '../../../lib/format'
 import LineaDespacho from './LineaDespacho'
 import CampoFormulario from '../../../components/CampoFormulario'
@@ -274,10 +275,10 @@ export default function ModalNuevoDespacho({ open, sucursalId, recursos, errorLe
               onQuitar={() => { setError(null); setLineas(prev => prev.filter(item => item.id !== linea.id)) }} />
           })}
         </ul>
-        <button type="button" className={`${btnSecondary} w-full sm:w-auto`} disabled={!!motivoLimite}
+        <button type="button" className={btnAgregarLinea} disabled={!!motivoLimite}
           aria-describedby={motivoLimite ? 'limite-productos-despacho' : undefined}
           onClick={() => setLineas(prev => prev.length < productosActivos.length ? [...prev, nuevaLinea()] : prev)}>
-          + Agregar producto
+          <PlusIcon className="h-5 w-5" aria-hidden="true" />Agregar otro producto
         </button>
         {motivoLimite && <p id="limite-productos-despacho" className="text-xs text-slate-600">{motivoLimite}</p>}
       </div>

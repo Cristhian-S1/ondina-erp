@@ -47,7 +47,7 @@ function CuadreSucursal({ sucursalId }: { sucursalId: string }) {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">Cuadre diario</h1>
+        <h1 className="text-2xl font-semibold text-slate-900">Cuadre diario</h1>
         <p className="mt-1 text-sm text-slate-600">
           Movimientos por vendedor, día y producto (máximo {MAX_DIAS_CUADRE} días). Cada movimiento se cuenta en su propio día y las anulaciones reexpresan los días anteriores.
         </p>

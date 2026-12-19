@@ -39,7 +39,7 @@ export default function RankingVendedores() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">Ranking de vendedores</h1>
+        <h1 className="text-2xl font-semibold text-slate-900">Ranking de vendedores</h1>
         <p className="mt-1 text-sm text-slate-600">{descripcion}</p>
       </div>
 
@@ -96,7 +96,7 @@ export default function RankingVendedores() {
               >
                 <div className="flex min-w-0 items-center gap-3">
                   <span
-                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-bold ${
+                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-semibold ${
                       destacado ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-700'
                     }`}
                   >

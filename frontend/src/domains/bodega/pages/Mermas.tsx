@@ -51,7 +51,7 @@ function MermasSucursal({ sucursalId, setOcupado }: { sucursalId: string; setOcu
     <div className="space-y-6">
       <Toast toast={toast} onClose={cerrar} />
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">Mermas</h1>
+        <h1 className="text-2xl font-semibold text-slate-900">Mermas</h1>
         <p className="mt-1 text-sm text-slate-600">Registra productos o envases perdidos en bodega o en un despacho del día.</p>
       </div>
       <FormularioMerma sucursalId={sucursalId} recursos={recursos.data} despachosDelDia={despachos.data ?? []}

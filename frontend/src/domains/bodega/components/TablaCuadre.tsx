@@ -25,7 +25,7 @@ function Comparacion({ fila }: { fila: FilaCuadre }) {
 const tablaCls = 'block w-full lg:table'
 const theadCls = 'sr-only lg:not-sr-only lg:table-header-group'
 const tbodyCls = 'grid gap-2 p-3 lg:table-row-group lg:divide-y lg:divide-slate-100 lg:p-0'
-const filaCls = 'grid grid-cols-2 gap-x-3 gap-y-2 rounded-xl border border-slate-200 bg-white px-4 py-3 sm:grid-cols-4 lg:table-row lg:rounded-none lg:border-0 lg:p-0'
+const filaCls = 'grid grid-cols-2 gap-x-3 gap-y-2 rounded-xl border border-linea bg-white px-4 py-3 sm:grid-cols-4 lg:table-row lg:rounded-none lg:border-0 lg:p-0'
 const celdaCls = 'block min-w-0 text-sm text-slate-900 lg:table-cell lg:px-4 lg:py-3'
 const mitadCls = `${celdaCls} sm:col-span-2`
 const anchaCls = `${celdaCls} col-span-2`

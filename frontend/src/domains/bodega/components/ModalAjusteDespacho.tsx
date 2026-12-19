@@ -2,7 +2,8 @@ import { useRef, useState } from 'react'
 import Dialog from '../../../components/Dialog'
 import { ajustarDespacho } from '../api'
 import type { ResultadoAjusteDespacho } from '../api'
-import { btnPrimary, btnSecondary, errorBlockCls } from '../../../lib/ui'
+import { btnAgregarLinea, btnPrimary, btnSecondary, errorBlockCls } from '../../../lib/ui'
+import { PlusIcon } from '../../../components/icons'
 import { fmtFechaHora } from '../../../lib/format'
 import { ajusteDespachoSchema } from '../validacion'
 import { useVentanaAjuste } from '../hooks/useVentanaAjuste'
@@ -162,10 +163,10 @@ export default function ModalAjusteDespacho({ despacho, expiraEn, recursos, setO
               onQuitar={() => { limpiarErrores(); setLineas(prev => prev.length > 1 ? prev.filter(item => item.id !== linea.id) : [nuevaLinea()]) }} />
           })}
         </ul>
-        <button type="button" className={`${btnSecondary} w-full sm:w-auto`} disabled={!!motivoLimite || enviando}
+        <button type="button" className={btnAgregarLinea} disabled={!!motivoLimite || enviando}
           aria-describedby={motivoLimite ? 'limite-productos-ajuste' : undefined}
           onClick={() => setLineas(prev => prev.length < productosActivos.length ? [...prev, nuevaLinea()] : prev)}>
-          + Agregar producto
+          <PlusIcon className="h-5 w-5" aria-hidden="true" />Agregar otro producto
         </button>
         {motivoLimite && <p id="limite-productos-ajuste" className="text-xs text-slate-600">{motivoLimite}</p>}
         <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">

@@ -86,7 +86,7 @@ function DespachosSucursal({ sucursalId, setOcupado }: { sucursalId: string; set
       ) : <>
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">Despachos</h1>
+            <h1 className="text-2xl font-semibold text-slate-900">Despachos</h1>
             <p className="mt-1 text-sm text-slate-600">
               Registra salidas hacia vendedores y devoluciones de productos o envases.
             </p>

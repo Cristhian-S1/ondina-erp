@@ -45,7 +45,8 @@ export default function EstadoVista({ variante, mensaje, accion, onReintentar }:
   }
 
   return (
-    <div className={`${base} border border-dashed border-slate-300 bg-white text-slate-600`}>
+    // Sin borde propio: casi siempre vive dentro de una tarjeta, y un recuadro dentro de otro se lee como ruido.
+    <div className={`${base} text-slate-600`}>
       <p>{mensaje}</p>
       {accion}
     </div>
