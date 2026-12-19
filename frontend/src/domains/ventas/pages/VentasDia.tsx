@@ -78,7 +78,7 @@ export default function VentasDia() {
       </div>
       <div className="flex flex-wrap items-end gap-4">
         {!perfil?.sucursal_id && <SucursalSelector value={sucursalElegida} onChange={setSucursal} />}
-        <div>
+        <div className="w-full sm:w-56">
           <label htmlFor="dia-ventas" className={labelCls}>Día</label>
           <InputFecha id="dia-ventas" className={inputCls} etiquetaCalendario="Elegir día" value={diaVista} max={hoy}
             onChange={(e) => setDia(e.target.value && e.target.value < hoy ? e.target.value : '')} />
@@ -95,8 +95,8 @@ export default function VentasDia() {
                 <li key={venta.id} className={`${cardCls} p-4`}>
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
-                      <p className="font-medium text-slate-900">{hora(venta.creado_en)} · {persona(venta.vendedor)}</p>
-                      <p className="text-sm text-slate-600">{venta.cliente?.nombre ?? 'Cliente'} · {venta.metodo_pago}{venta.folio_documento ? ` · ${venta.tipo_documento ?? 'doc.'} ${venta.folio_documento}` : ''}</p>
+                      <p className="font-medium text-slate-900">{hora(venta.creado_en)}, {persona(venta.vendedor)}</p>
+                      <p className="text-sm text-slate-600">{venta.cliente?.nombre ?? 'Cliente'}, {venta.metodo_pago}{venta.folio_documento ? `, ${venta.tipo_documento ?? 'doc.'} ${venta.folio_documento}` : ''}</p>
                     </div>
                     <div className="flex items-center gap-2"><Estado anulado={venta.anulado} /><span className="font-semibold text-slate-900">${formatMiles(venta.total)}</span></div>
                   </div>
@@ -119,8 +119,8 @@ export default function VentasDia() {
                 <li key={gasto.id} className={`${cardCls} space-y-2 p-4`}>
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                      <p className="font-medium text-slate-900">{hora(gasto.creado_en)} · {persona(gasto.vendedor)}</p>
-                      <p className="text-sm text-slate-600">{TIPO_GASTO[gasto.tipo] ?? gasto.tipo}{gasto.motivo ? ` · ${gasto.motivo}` : ''}</p>
+                      <p className="font-medium text-slate-900">{hora(gasto.creado_en)}, {persona(gasto.vendedor)}</p>
+                      <p className="text-sm text-slate-600">{TIPO_GASTO[gasto.tipo] ?? gasto.tipo}{gasto.motivo ? `, ${gasto.motivo}` : ''}</p>
                       {gasto.motivo_revision && <p className="text-xs text-slate-500">Revisión: {gasto.motivo_revision}</p>}
                     </div>
                     <div className="flex items-center gap-2">

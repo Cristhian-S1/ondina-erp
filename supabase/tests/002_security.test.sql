@@ -82,8 +82,10 @@ select ok(not exists(select 1 from pg_proc p where p.pronamespace='public'::regn
 select ok(not exists(select 1 from pg_proc p where p.pronamespace in ('public'::regnamespace,'private'::regnamespace)
  and p.prosecdef and not coalesce(p.proconfig @> array['search_path=""'],false)), 'Every definer has empty search_path');
 select is((select count(*) from pg_constraint where conname like '%_finito_b2' and not convalidated),8::bigint,'All eight finite-money checks remain NOT VALID for remote review');
-select ok(not has_table_privilege('authenticated','public.auditoria','SELECT')
- and not has_table_privilege('authenticated','public.configuracion','SELECT'), 'Unused frontend tables have no API grants');
+select ok(not has_table_privilege('authenticated','public.configuracion','SELECT'), 'Unused frontend tables have no API grants');
+-- The audit screen reads auditoria; RLS keeps it to administrators in scope.
+select ok(has_table_privilege('authenticated','public.auditoria','SELECT')
+ and not has_table_privilege('authenticated','public.auditoria','INSERT,UPDATE,DELETE'), 'Auditoria is read-only for the API');
 select ok(not has_table_privilege('authenticated','public.stock_bodega','UPDATE')
  and not has_table_privilege('authenticated','public.stock_envases','INSERT')
  and not has_table_privilege('authenticated','public.carga_vendedor','DELETE'), 'Balances are database-owned');

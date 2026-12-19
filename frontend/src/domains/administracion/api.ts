@@ -2,6 +2,7 @@ import { supabase } from '../../lib/supabase'
 import { mensajeErrorSupabase } from '../../lib/errors'
 import type { Role, TipoProducto } from '../../types'
 import { fechaSantiago } from '../../lib/jornada'
+import { rangoPagina, type Pagina } from '../../lib/paginacion'
 
 // The admin RPCs raise Spanish messages with these codes; anything else gets the generic mapping.
 function mensajeAdmin(error: unknown): string {
@@ -251,4 +252,25 @@ export async function obtenerRutaVendedor(vendedorId: string, fecha: string): Pr
     .order('registrado_en').limit(1000)
   if (error) fallar(error)
   return (data ?? []).filter((p) => fechaSantiago(new Date(p.registrado_en)) === fecha)
+}
+
+export interface RegistroAuditoria {
+  id: number
+  tabla: string
+  accion: string
+  creado_en: string
+  motivo: string | null
+  valores_anteriores: Record<string, unknown> | null
+  valores_nuevos: Record<string, unknown> | null
+  usuario: { nombres: string; apellidos: string } | null
+}
+
+export async function obtenerPaginaAuditoria(opciones: { pagina: number; tabla?: string }): Promise<Pagina<RegistroAuditoria>> {
+  let query = supabase.from('auditoria')
+    .select('id, tabla, accion, creado_en, motivo, valores_anteriores, valores_nuevos, usuario:perfiles!auditoria_usuario_id_fkey(nombres, apellidos)', { count: 'exact' })
+    .order('creado_en', { ascending: false }).order('id', { ascending: false })
+  if (opciones.tabla) query = query.eq('tabla', opciones.tabla)
+  const { data, count, error } = await query.range(...rangoPagina(opciones.pagina)).returns<RegistroAuditoria[]>()
+  if (error) fallar(error)
+  return { filas: data ?? [], total: count ?? 0 }
 }

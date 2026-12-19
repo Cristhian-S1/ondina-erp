@@ -48,7 +48,7 @@ describe('Administrator customer scope', () => {
 
   it('requires sucursal and vendedor before querying, even with an assigned branch', async () => {
     renderWithProviders(<Clientes />, { perfil: makePerfil({ rol: 'administrador' }) })
-    expect(screen.getByText(/Selecciona una sucursal y un vendedor para consultar/)).toBeInTheDocument()
+    expect(screen.getByText(/Selecciona un vendedor para consultar/)).toBeInTheDocument()
     expect(screen.queryByText('Este vendedor aún no tiene clientes en su ruta.')).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Nuevo cliente' })).toBeDisabled()
     await screen.findByRole('option', { name: 'Norte' })
@@ -100,7 +100,7 @@ describe('Administrator customer scope', () => {
     await screen.findByRole('option', { name: 'Norte' })
     fireEvent.change(screen.getByRole('combobox', { name: 'Sucursal' }), { target: { value: 's1' } })
     expect(await screen.findByRole('alert')).toHaveTextContent('No fue posible cargar los vendedores')
-    expect(screen.queryByText('No hay vendedores activos en esta sucursal.')).not.toBeInTheDocument()
+    expect(screen.queryByText('No hay vendedores activos.')).not.toBeInTheDocument()
     vi.mocked(api.obtenerVendedoresSucursal).mockResolvedValue([vendedor])
     fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }))
     await screen.findByRole('option', { name: 'Ana López' })
@@ -112,7 +112,7 @@ describe('Administrator customer scope', () => {
     renderWithProviders(<Clientes />, { perfil: admin })
     await screen.findByRole('option', { name: 'Norte' })
     fireEvent.change(screen.getByRole('combobox', { name: 'Sucursal' }), { target: { value: 's1' } })
-    expect(await screen.findByText('No hay vendedores activos en esta sucursal.')).toBeInTheDocument()
+    expect(await screen.findByText('No hay vendedores activos.')).toBeInTheDocument()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 

@@ -64,7 +64,10 @@ select set_config('request.jwt.claim.sub','20000000-0000-0000-0001-000000000004'
 alter table ventas disable trigger venta_descuento_admin;
 insert into ventas(id,sucursal_id,vendedor_id,cliente_id,metodo_pago,total,descuento,creado_por,creado_en) values('64000000-0000-0000-0000-000000000003','10000000-0000-0000-0000-000000000001','20000000-0000-0000-0001-000000000004','50000000-0000-0000-0000-000000000001','efectivo',0,300,'20000000-0000-0000-0001-000000000004','2026-07-01 01:00Z');
 alter table ventas enable trigger venta_descuento_admin;
+-- Fixed-price fixture (predates #150, which sets seller lines to the list price).
+alter table venta_detalles disable trigger venta_detalle_precio_lista;
 insert into venta_detalles(venta_id,producto_id,cantidad,precio_unitario) values('64000000-0000-0000-0000-000000000003','40000000-0000-0000-0000-000000000001',1,1000),('64000000-0000-0000-0000-000000000003','40000000-0000-0000-0000-000000000004',1,500);
+alter table venta_detalles enable trigger venta_detalle_precio_lista;
 set local timezone='UTC';
 select is((select base_comision from v_comision_vendedor where jornada='2026-06-30' and tipo='agua'),800::numeric,'Prorated net base water: 1000 minus 200');
 select is((select base_comision from v_comision_vendedor where jornada='2026-06-30' and tipo='hielo'),400::numeric,'Prorated net base ice: 500 minus 100');

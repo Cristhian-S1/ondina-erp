@@ -42,29 +42,30 @@ export default function CompartirUbicacion() {
   }, [activo])
 
   return (
-    <div role="region" aria-label="Ubicación en ruta" className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm">
-      <div>
-        <p className="font-medium text-slate-900">
-          {activo ? '📍 Compartiendo tu ubicación en ruta' : 'Ubicación en ruta desactivada'}
+    <div role="region" aria-label="Ubicación en ruta" className="mb-4 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm">
+      {/* Aparece en todas las pantallas del vendedor: una fila y un botón secundario para no competir con la tarea de la página. */}
+      <div className="flex items-center justify-between gap-3">
+        <p className="min-w-0 font-medium text-slate-900">
+          {activo ? 'Compartiendo tu ubicación en ruta' : 'Ubicación en ruta desactivada'}
         </p>
-        <p role="status" className="text-slate-600">
-          {estado.tipo === 'error' ? estado.mensaje
-            : estado.tipo === 'activo' && estado.fueraHorario ? 'Fuera del horario de jornada: no se guarda.'
-            : estado.tipo === 'activo' && estado.ultimo ? `Último punto guardado: ${fmtFechaHora(estado.ultimo)}`
-            : activo ? 'Buscando ubicación...'
-            : 'Solo se comparte con la app abierta, en horario de jornada, y la ve la administración de tu sucursal.'}
-        </p>
+        <button type="button" aria-pressed={activo}
+          className={`min-h-11 shrink-0 rounded-lg border px-3 font-medium ${activo ? 'border-brand-600 font-semibold text-brand-800 hover:bg-brand-50' : 'border-brand-600 text-brand-700 hover:bg-brand-50'}`}
+          onClick={() => {
+            ultimoEnvio.current = 0
+            if (activo) setEstado({ tipo: 'apagado' })
+            else if (!navigator.geolocation) setEstado({ tipo: 'error', mensaje: 'Este equipo no permite compartir la ubicación.' })
+            else setEstado({ tipo: 'buscando' })
+          }}>
+          {activo ? 'Dejar de compartir' : 'Compartir ubicación'}
+        </button>
       </div>
-      <button type="button" aria-pressed={activo}
-        className={activo ? 'min-h-11 rounded-lg border border-slate-300 px-4 font-medium text-slate-700' : 'min-h-11 rounded-lg bg-brand-600 px-4 font-medium text-white'}
-        onClick={() => {
-          ultimoEnvio.current = 0
-          if (activo) setEstado({ tipo: 'apagado' })
-          else if (!navigator.geolocation) setEstado({ tipo: 'error', mensaje: 'Este equipo no permite compartir la ubicación.' })
-          else setEstado({ tipo: 'buscando' })
-        }}>
-        {activo ? 'Dejar de compartir' : 'Compartir ubicación'}
-      </button>
+      <p role="status" className="pb-1 text-xs text-slate-600">
+        {estado.tipo === 'error' ? estado.mensaje
+          : estado.tipo === 'activo' && estado.fueraHorario ? 'Fuera del horario de jornada: no se guarda.'
+          : estado.tipo === 'activo' && estado.ultimo ? `Último punto guardado: ${fmtFechaHora(estado.ultimo)}`
+          : activo ? 'Buscando ubicación...'
+          : 'Solo se comparte con la app abierta, en horario de jornada, y solo la ve la administración.'}
+      </p>
     </div>
   )
 }

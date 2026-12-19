@@ -76,7 +76,7 @@ afterEach(() => vi.clearAllMocks())
 
 async function abrir(perfil = bodega) {
   renderWithProviders(<Mermas />, { perfil })
-  await screen.findByRole('table', { name: 'Mermas de la sucursal' })
+  await screen.findByRole('table', { name: 'Mermas registradas' })
   return screen.getByRole('form', { name: 'Registrar merma' })
 }
 const elegir = (etiqueta: string, valor: string, ambito: HTMLElement) =>
@@ -89,7 +89,7 @@ const escribir = (form: HTMLElement, cantidad: string, motivo: string) => {
 describe('HU-29 · Mermas · lista', () => {
   it('muestra fecha, origen, ítem, cantidad, motivo, actor y estado', async () => {
     await abrir()
-    const filas = within(screen.getByRole('table', { name: 'Mermas de la sucursal' })).getAllByRole('row')
+    const filas = within(screen.getByRole('table', { name: 'Mermas registradas' })).getAllByRole('row')
     const [, primera, segunda, tercera] = filas
     expect(within(primera).getByText('Bodega')).toBeInTheDocument()
     expect(within(primera).getByText('Bidón POL')).toBeInTheDocument()
@@ -113,7 +113,7 @@ describe('HU-29 · Mermas · lista', () => {
   it('muestra el estado vacío y el error de lectura con reintento', async () => {
     vi.mocked(api.obtenerPaginaMermas).mockResolvedValue(pagina([]))
     renderWithProviders(<Mermas />, { perfil: bodega })
-    expect(await screen.findByText('Aún no hay mermas registradas para esta sucursal.')).toBeInTheDocument()
+    expect(await screen.findByText('Aún no hay mermas registradas.')).toBeInTheDocument()
   })
 
   it('no confunde un error de lectura con una lista vacía', async () => {
@@ -201,7 +201,7 @@ describe('HU-29 · Mermas · registro', () => {
     expect(within(form).getByText(/devolución en estado malo/)).toBeInTheDocument()
     expect(within(form).getByLabelText('Producto')).toBeDisabled()
     elegir('Despacho', 'd-1', form)
-    expect(within(form).getByRole('option', { name: /Vera Vendedora · \d\d:\d\d · #d-1/ })).toBeInTheDocument()
+    expect(within(form).getByRole('option', { name: /Vera Vendedora, \d\d:\d\d, #d-1/ })).toBeInTheDocument()
     const opciones = within(form).getAllByRole('option').map(o => o.textContent)
     expect(opciones).toContain('Hielo 5 kg')
     expect(opciones).not.toContain('Bidón POL')

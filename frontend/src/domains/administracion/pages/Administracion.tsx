@@ -111,7 +111,7 @@ function Catalogo({ editable }: { editable: boolean }) {
           <li key={p.id} className={`${cardCls} flex items-start justify-between gap-3 p-4 ${p.activo ? '' : 'opacity-60'}`}>
             <div>
               <p className="font-medium text-slate-900">{p.nombre}</p>
-              <p className="text-sm text-slate-600">{etiquetaTipo(p.tipo)} · {nombreEmpaque(p.tipo_empaque_id)} · ${formatMiles(p.precio_base)}{p.precio_mayor != null ? ` · mayor $${formatMiles(p.precio_mayor)}` : ''}{p.precio_departamento != null ? ` · depto. $${formatMiles(p.precio_departamento)}` : ''}</p>
+              <p className="text-sm text-slate-600">{etiquetaTipo(p.tipo)}, {nombreEmpaque(p.tipo_empaque_id)}, ${formatMiles(p.precio_base)}{p.precio_mayor != null ? `, mayor $${formatMiles(p.precio_mayor)}` : ''}{p.precio_departamento != null ? `, depto. $${formatMiles(p.precio_departamento)}` : ''}</p>
               {!p.activo && <p className="text-xs font-medium text-slate-500">Inactivo</p>}
             </div>
             {editable && <button type="button" className={btnSecondary} onClick={() => setEditando(p)} aria-label={`Editar ${p.nombre}`}>Editar</button>}
@@ -160,7 +160,7 @@ function Comisiones({ editable }: { editable: boolean }) {
               {vigentes.length === 0 && <p className="text-sm text-slate-600">Sin reglas vigentes.</p>}
               {vigentes.map((v) => (
                 <div key={v.id} className={`${cardCls} p-4`}>
-                  <p className="text-sm text-slate-600">{v.etiqueta} · vigente</p>
+                  <p className="text-sm text-slate-600">{v.etiqueta}, vigente</p>
                   <p className="mt-1 font-semibold text-slate-900">{describirRegla(v.regla)}</p>
                   <p className="text-xs text-slate-500">Desde {fmtFechaHora(v.regla.vigente_desde)}</p>
                 </div>
@@ -210,7 +210,7 @@ export default function Administracion() {
     <div className="space-y-8">
       <div>
         <h1 className="text-2xl font-bold text-slate-900">Administración</h1>
-        <p className="mt-1 text-sm text-slate-600">Catálogo único de productos y reglas de comisión para todas las sucursales.</p>
+        <p className="mt-1 text-sm text-slate-600">Catálogo de productos y reglas de comisión.</p>
       </div>
       {!editable && <p role="note" className="rounded-2xl bg-slate-50 px-4 py-3 text-sm text-slate-700">Solo la administración general puede modificar el catálogo y las comisiones. Aquí puedes consultarlos.</p>}
       <Catalogo editable={editable} />

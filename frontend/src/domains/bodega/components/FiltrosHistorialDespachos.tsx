@@ -27,15 +27,17 @@ export default function FiltrosHistorialDespachos({ esAdmin, diaFiltro, fechaSel
   return (
     <div className="flex flex-wrap items-center gap-3 border-b border-slate-100 px-5 py-3">
       <div className="flex flex-wrap items-center gap-1.5">
-        {OPCIONES_DIA.filter(([valor]) => esAdmin || valor === 'hoy').map(
+        {/* Sin otras opciones, un botón «Hoy» solitario no filtra nada: se muestra como texto. */}
+        {!esAdmin && <span className="text-sm font-medium text-slate-700">Hoy</span>}
+        {esAdmin && OPCIONES_DIA.map(
           ([valor, etiqueta]) => (
             <button
               key={valor}
               type="button"
               className={
                 diaFiltro === valor
-                  ? 'min-h-11 rounded-full bg-brand-600 px-3 py-1.5 text-xs font-semibold text-white'
-                  : 'min-h-11 rounded-full border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:border-slate-400'
+                  ? 'min-h-11 rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-semibold text-white'
+                  : 'min-h-11 rounded-lg border border-slate-400 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:border-slate-400'
               }
               onClick={() => {
                 setDiaFiltro(valor)
@@ -51,7 +53,7 @@ export default function FiltrosHistorialDespachos({ esAdmin, diaFiltro, fechaSel
           <InputFecha
             aria-label="Fecha"
             etiquetaCalendario="Abrir calendario"
-            className="min-h-11 w-40 rounded-lg border border-slate-300 px-2 py-1.5 text-sm text-slate-900 focus:border-brand-600 focus:outline-none"
+            className="min-h-11 w-40 rounded-lg border border-slate-500 bg-white px-2 py-1.5 text-sm text-slate-900 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/30 focus:outline-none"
             value={fechaSeleccionada}
             onChange={(e) => {
               setFechaSeleccionada(e.target.value)
@@ -64,7 +66,7 @@ export default function FiltrosHistorialDespachos({ esAdmin, diaFiltro, fechaSel
 
       <select
         aria-label="Filtrar por vendedor"
-        className="min-h-11 min-w-0 max-w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-900 focus:border-brand-600 focus:outline-none"
+        className="min-h-11 min-w-0 max-w-full rounded-lg border border-slate-500 bg-white px-3 py-1.5 text-sm text-slate-900 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/30 focus:outline-none"
         value={vendedorFiltro}
         onChange={(e) => {
           setVendedorFiltro(e.target.value)

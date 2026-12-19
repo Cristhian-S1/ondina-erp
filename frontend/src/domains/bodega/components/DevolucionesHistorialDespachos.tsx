@@ -79,7 +79,7 @@ export default function DevolucionesHistorialDespachos({ pagina, productos, tipo
             <li key={g.despachoId} className="px-4 py-3">
               <div className="flex min-w-0 flex-col items-start gap-1">
                 <p className="max-w-full truncate text-sm font-semibold text-slate-900">{g.vendedor}</p>
-                <span className="text-xs text-slate-600">{fmtFechaHora(g.fecha)} · Despacho #{g.despachoId.slice(0, 8)}</span>
+                <span className="text-xs text-slate-600">{fmtFechaHora(g.fecha)}, despacho #{g.despachoId.slice(0, 8)}</span>
               </div>
               <ul className="mt-2 space-y-1">
                 {g.lineas.map((l) => (

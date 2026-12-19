@@ -194,27 +194,12 @@ it('FX2 R4-06 · doble clic antes de resolver la creación envía una sola petic
   expect(guardar).toBeDisabled()
 })
 
-it('#141 · el vendedor debe registrar la ubicación antes de guardar', async () => {
+it('el vendedor registra al cliente con la dirección escrita, sin pedir su ubicación', async () => {
   await renderModal()
+  expect(screen.queryByRole('button', { name: /mi ubicación/ })).not.toBeInTheDocument()
   fireEvent.change(screen.getByLabelText('Nombre'), { target: { value: 'Cliente' } })
   fireEvent.change(screen.getByLabelText('Dirección'), { target: { value: 'Calle 1' } })
   completarFichaCliente()
-  Object.defineProperty(navigator, 'geolocation', { configurable: true, value: undefined })
-  // completarFichaCliente ya pulsó "Usar mi ubicación": el guardado envía las coordenadas.
   fireEvent.click(screen.getByRole('button', { name: 'Guardar cliente' }))
-  await waitFor(() => expect(api.crearCliente).toHaveBeenCalledWith(expect.objectContaining({ latitud: -18.4783, longitud: -70.3126, rut: '12.345.678-5', dias_visita: ['lun'] })))
-})
-
-it('#141 · sin ubicación no se guarda y se explica por qué', async () => {
-  await renderModal()
-  fireEvent.change(screen.getByLabelText('Nombre'), { target: { value: 'Cliente' } })
-  fireEvent.change(screen.getByLabelText('Dirección'), { target: { value: 'Calle 1' } })
-  fireEvent.change(screen.getByLabelText('Teléfono'), { target: { value: '555' } })
-  fireEvent.change(screen.getByLabelText('RUT'), { target: { value: '12.345.678-5' } })
-  fireEvent.change(screen.getByLabelText('Nombre del local'), { target: { value: 'L' } })
-  fireEvent.change(screen.getByLabelText('Nombre del dueño'), { target: { value: 'D' } })
-  fireEvent.click(screen.getByRole('checkbox', { name: 'Lun' }))
-  fireEvent.click(screen.getByRole('button', { name: 'Guardar cliente' }))
-  expect(await screen.findByText(/Registra la ubicación del local/)).toBeInTheDocument()
-  expect(api.crearCliente).not.toHaveBeenCalled()
+  await waitFor(() => expect(api.crearCliente).toHaveBeenCalledWith(expect.objectContaining({ direccion: 'Calle 1', latitud: null, longitud: null, rut: '12.345.678-5', dias_visita: ['lun'] })))
 })

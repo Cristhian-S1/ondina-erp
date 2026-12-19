@@ -25,7 +25,7 @@ import TablaProduccionResponsive from '../components/TablaProduccionResponsive'
 
 const secciones: { id: SeccionProduccion; titulo: string; descripcion: string }[] = [
   { id: 'registrar', titulo: 'Registrar producción', descripcion: 'Registra las unidades producidas y consulta la producción reciente.' },
-  { id: 'envases', titulo: 'Envases vacíos', descripcion: 'Consulta los envases retornables disponibles en la sucursal.' },
+  { id: 'envases', titulo: 'Envases vacíos', descripcion: 'Consulta los envases retornables disponibles.' },
   { id: 'historial', titulo: 'Historial', descripcion: 'Consulta la producción por producto y fechas. Horas de America/Santiago.' },
   { id: 'indicadores', titulo: 'Indicadores', descripcion: 'Revisa las unidades y registros de producción del período en America/Santiago.' },
   { id: 'incidencias', titulo: 'Incidencias', descripcion: 'Registra incidencias del turno y mermas de productos. Horas de America/Santiago.' },
@@ -47,7 +47,7 @@ export default function Produccion() {
 
   return <div className="min-w-0 space-y-6">
     <header className="min-w-0">
-      <h1 className="text-2xl font-bold text-slate-900">Producción · {seccion.titulo}</h1>
+      <h1 className="text-2xl font-bold text-slate-900">{seccion.titulo}</h1>
       <p className="mt-1 text-sm text-slate-600">{seccion.descripcion}</p>
     </header>
     {esAdmin && <SucursalSelector disabled={ocupado} value={sucursalId} onChange={id => setSeleccion({ perfilId: perfil.id, sucursalId: id })} />}
@@ -55,7 +55,7 @@ export default function Produccion() {
       {secciones.map(item => <NavLink key={item.id} to={`/produccion/${item.id}`} className={({ isActive }) => `inline-flex min-h-11 items-center rounded-xl px-3 py-2 text-sm font-medium ${isActive ? 'bg-brand-800 text-white' : 'bg-white text-slate-700 ring-1 ring-slate-200'}`}>{item.titulo}</NavLink>)}
     </nav>
     {sucursalId && perfil ? <ProduccionSucursal key={`${perfil.id}:${sucursalId}`} sucursalId={sucursalId} seccion={seccion.id} setOcupado={setOcupado} />
-      : <EstadoVista variante="vacio" mensaje={esAdmin ? 'Selecciona una sucursal para trabajar en producción.' : 'Para trabajar en producción debes tener una sucursal operativa asignada. Contacta al administrador.'} />}
+      : <EstadoVista variante="vacio" mensaje={esAdmin ? 'Selecciona una sucursal para trabajar en producción.' : 'Tu usuario aún no está habilitado para producción. Contacta al administrador.'} />}
   </div>
 }
 
@@ -223,10 +223,10 @@ function ProduccionSucursal({ sucursalId, seccion, setOcupado }: { sucursalId: s
     </TabsIncidencias>}
 
     {seccion === 'envases' && <section className={`${cardCls} min-w-0`}>
-      <div className="border-b border-slate-100 px-5 py-4"><h2 className="font-semibold">Envases vacíos disponibles</h2><p className="mt-1 text-sm text-slate-600">Empaques retornables de la sucursal. Horas de America/Santiago.</p></div>
+      <div className="border-b border-slate-100 px-5 py-4"><h2 className="font-semibold">Envases vacíos disponibles</h2><p className="mt-1 text-sm text-slate-600">Empaques retornables. Horas de America/Santiago.</p></div>
       <EstadoConsulta consulta={consulta.envases} cargando="Cargando envases...">
         {!consulta.envases.data?.length ? <EstadoVista variante="vacio" mensaje="No hay envases retornables disponibles." /> : <div className="grid min-w-0 grid-cols-1 gap-4 p-5 sm:grid-cols-2 xl:grid-cols-3">{consulta.envases.data.map(item => <article className="min-w-0 rounded-xl border border-slate-200 p-5 [overflow-wrap:anywhere]" key={item.tipo_empaque_id}>
-          <p className="text-sm font-medium text-slate-600">{item.nombre}</p><p className="mt-2 text-3xl font-bold text-brand-800">{formatMiles(item.cantidad)}</p><p className="mt-2 text-xs text-slate-600">Retornable · actualizado {fmtFechaHora(item.modificado_en)}</p>
+          <p className="text-sm font-medium text-slate-600">{item.nombre}</p><p className="mt-2 text-3xl font-bold text-brand-800">{formatMiles(item.cantidad)}</p><p className="mt-2 text-xs text-slate-600">Retornable, actualizado {fmtFechaHora(item.modificado_en)}</p>
         </article>)}</div>}
       </EstadoConsulta>
     </section>}

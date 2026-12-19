@@ -88,7 +88,7 @@ it.each(['56d3d7aa-vendedor', undefined])('FX5 R5-05 · etiqueta la referencia d
   vi.mocked(api.obtenerPaginaDespachos).mockResolvedValue({ filas: [{ id: 'page-1', vendedor_id: vendedorId } as never], total: 1 })
   vi.mocked(api.obtenerDespacho).mockResolvedValue([{ id: 'fuera-de-pagina', vendedor_id: vendedorId } as never])
   renderWithProviders(<Nombres />)
-  const esperado = vendedorId ? 'Vendedor no disponible · ref. 56d3d7aa' : 'Vendedor no disponible'
+  const esperado = vendedorId ? 'Vendedor no disponible, ref. 56d3d7aa' : 'Vendedor no disponible'
   await waitFor(() => expect(screen.getByTestId('lista')).toHaveTextContent(esperado))
   await waitFor(() => expect(screen.getByTestId('individual')).toHaveTextContent(esperado))
   expect(screen.getByTestId('lista')).not.toHaveTextContent('#')
@@ -103,5 +103,5 @@ it('R1-14 · marca como inactivo al vendedor inactivo y mantiene el respaldo par
     return <p data-testid="lista">{q.data?.despachos.map(d => d.vendedorNombre).join('|')}</p>
   }
   renderWithProviders(<Lista />)
-  await waitFor(() => expect(screen.getByTestId('lista')).toHaveTextContent('Bruno Soto (inactivo)|Vendedor no disponible · ref. v-ausent'))
+  await waitFor(() => expect(screen.getByTestId('lista')).toHaveTextContent('Bruno Soto (inactivo)|Vendedor no disponible, ref. v-ausent'))
 })

@@ -25,6 +25,6 @@ export default function ResumenVentaConfirmada({ id, cliente, perfilId, onOtra }
     {copia && <p role="status" className="text-sm text-slate-600">{copia}</p>}
     <p>Cliente: <strong>{cliente}</strong></p>
     {consulta.isPending ? <EstadoVista variante="cargando" mensaje="Cargando total confirmado..." /> : consulta.error ? <EstadoVista variante="error" mensaje="No fue posible cargar el resumen de la venta. Inténtalo de nuevo." onReintentar={() => void consulta.refetch()} /> : <p>Total confirmado: <strong>$ {formatMiles(consulta.data.total)}</strong></p>}
-    <div className="flex flex-wrap gap-3"><button type="button" className={btnPrimary} onClick={onOtra}>Registrar otra venta</button><Link to="/ventas" className={btnSecondary}>Ir a Ventas</Link></div>
+    <div className="flex flex-wrap gap-3"><button type="button" className={btnPrimary} onClick={onOtra}>Registrar otra venta</button><Link to="/" className={btnSecondary}>Volver al inicio</Link></div>
   </section>
 }

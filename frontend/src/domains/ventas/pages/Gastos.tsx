@@ -150,10 +150,18 @@ export default function Gastos() {
 
         <div className="space-y-2">
           <label htmlFor="foto-comprobante" className="block text-sm font-medium text-slate-700">Foto del comprobante</label>
-          <input id="foto-comprobante" ref={inputFoto} type="file" accept="image/*" capture="environment" disabled={procesando || crear.isPending}
-            aria-required="true" aria-invalid={faltaFoto} aria-describedby={faltaFoto ? 'foto-comprobante-error' : undefined}
-            className="block w-full text-sm text-slate-700 file:mr-3 file:rounded-lg file:border-0 file:bg-brand-50 file:px-3 file:py-2 file:font-semibold file:text-brand-800"
-            onChange={(event) => void elegirFoto(event.target.files?.[0])} />
+          {/* El selector nativo muestra «Choose File» según el idioma del navegador: se oculta y lo abre un botón propio. */}
+          <div className="flex flex-wrap items-center gap-3">
+            <input id="foto-comprobante" ref={inputFoto} type="file" accept="image/*" capture="environment" disabled={procesando || crear.isPending}
+              aria-required="true" aria-invalid={faltaFoto} aria-describedby={faltaFoto ? 'foto-comprobante-error' : undefined}
+              className="peer sr-only"
+              onChange={(event) => void elegirFoto(event.target.files?.[0])} />
+            <label htmlFor="foto-comprobante" aria-hidden="true"
+              className={`${btnSecondary} cursor-pointer peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand-600 peer-disabled:cursor-not-allowed peer-disabled:opacity-50`}>
+              {foto ? 'Cambiar foto' : 'Tomar o elegir foto'}
+            </label>
+            {!foto && <span className="text-sm text-slate-600">Sin foto adjunta</span>}
+          </div>
           {faltaFoto && <p id="foto-comprobante-error" role="alert" className={errorTextCls}>Adjunta la foto de la boleta o vale para registrar el gasto.</p>}
           {procesando && <p role="status" className="text-xs text-slate-600">Procesando foto...</p>}
           {foto && <div className="flex items-center gap-3">
@@ -221,7 +229,7 @@ export default function Gastos() {
                     ) : null}
                   </p>
                   <p className="text-xs text-slate-600">
-                    {TIPOS.find((t) => t.value === g.tipo)?.label ?? g.tipo} · {fmtFechaHora(g.creado_en)}
+                    {TIPOS.find((t) => t.value === g.tipo)?.label ?? g.tipo}, {fmtFechaHora(g.creado_en)}
                   </p>
                   {g.estado === 'rechazado' && g.motivo_revision && <p className="text-xs text-red-700">Motivo: {g.motivo_revision}</p>}
                 </div>

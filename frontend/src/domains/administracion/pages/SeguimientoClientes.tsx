@@ -20,11 +20,11 @@ function Historial({ cliente, onClose }: { cliente: SeguimientoCliente | null; o
         : <ul className="max-h-[60vh] space-y-3 overflow-y-auto">{ventas.map((v) => (
           <li key={v.id} className="rounded-lg border border-slate-200 p-3">
             <div className="flex flex-wrap items-start justify-between gap-2">
-              <p className="text-sm font-medium text-slate-900">{fmtFechaHora(v.creado_en)} · {v.vendedor ? `${v.vendedor.nombres} ${v.vendedor.apellidos}` : 'Vendedor'}</p>
+              <p className="text-sm font-medium text-slate-900">{fmtFechaHora(v.creado_en)}, {v.vendedor ? `${v.vendedor.nombres} ${v.vendedor.apellidos}` : 'Vendedor'}</p>
               <p className={`text-sm font-semibold ${v.anulado ? 'text-slate-400 line-through' : 'text-slate-900'}`}>${formatMiles(v.total)}</p>
             </div>
             <p className="mt-1 text-sm text-slate-700">{v.venta_detalles.map((d) => `${d.cantidad} × ${d.producto?.nombre ?? 'Producto'} ($${formatMiles(d.subtotal)})`).join(', ')}</p>
-            <p className="mt-1 text-xs text-slate-500">{v.metodo_pago}{v.descuento > 0 ? ` · descuento $${formatMiles(v.descuento)}` : ''}{v.anulado ? ' · Anulada' : ''}</p>
+            <p className="mt-1 text-xs text-slate-500">{v.metodo_pago}{v.descuento > 0 ? `, descuento $${formatMiles(v.descuento)}` : ''}{v.anulado ? ', anulada' : ''}</p>
           </li>))}
           {historial.hasNextPage && (
             <li><button type="button" className={`${btnSecondary} w-full`} disabled={historial.isFetchingNextPage}
@@ -59,7 +59,6 @@ export default function SeguimientoClientes() {
         <p className="mt-1 text-sm text-slate-600">Compras por cliente e inactivos para contactar. Toca un cliente para ver su historial.</p>
       </div>
       {esGlobal && <SucursalSelector value={sucursalId} onChange={setSucursalId} />}
-      {esGlobal && !sucursalId && <p className="text-sm text-slate-600">Sin sucursal elegida se muestran todas.</p>}
 
       {clientes.isPending ? <EstadoVista variante="cargando" mensaje="Cargando clientes..." />
         : clientes.error ? <EstadoVista variante="error" mensaje={clientes.error.message} onReintentar={() => void clientes.refetch()} />
@@ -102,12 +101,12 @@ export default function SeguimientoClientes() {
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div>
                         <p className="font-medium text-slate-900">{c.nombre}</p>
-                        <p className="text-sm text-slate-600">{c.vendedor ?? 'Sin vendedor'} · {c.compras} compras · ${formatMiles(c.total_comprado)}</p>
+                        <p className="text-sm text-slate-600">{c.vendedor ?? 'Sin vendedor'}, {c.compras} compras, ${formatMiles(c.total_comprado)}</p>
                       </div>
                       <div className="text-right text-sm">
                         {c.inactivo && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">Inactivo</span>}
                         <p className="mt-1 text-slate-600">{c.ultima_compra ? `Última compra ${fmtFecha(c.ultima_compra)} (${c.dias_sin_comprar} días)` : 'Nunca ha comprado'}</p>
-                        {c.ultima_visita && <p className="text-xs text-slate-500">{c.visitas_sin_compra} {c.visitas_sin_compra === 1 ? 'visita' : 'visitas'} sin compra · última {fmtFecha(c.ultima_visita)}</p>}
+                        {c.ultima_visita && <p className="text-xs text-slate-500">{c.visitas_sin_compra} {c.visitas_sin_compra === 1 ? 'visita' : 'visitas'} sin compra, última {fmtFecha(c.ultima_visita)}</p>}
                       </div>
                     </div>
                   </button>

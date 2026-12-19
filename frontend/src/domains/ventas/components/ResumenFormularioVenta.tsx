@@ -15,7 +15,7 @@ export default function ResumenFormularioVenta({ control, pendiente, bloqueado, 
   const subtotal = (detalles ?? []).reduce((sum, item) => sum + (Number(item.cantidad) || 0) * (Number(item.precioUnitario) || 0), 0)
   const total = Math.max(0, subtotal - (Number(descuento) || 0))
   return <section className={cardCls}>
-    <h2 className="border-b border-slate-100 px-5 py-4 font-semibold">4 · Resumen</h2>
+    <h2 className="border-b border-slate-100 px-5 py-4 font-semibold">4. Resumen</h2>
     <div className="space-y-4 p-5">
       <dl className="space-y-1 text-sm">
         <div className="flex justify-between gap-6"><dt>Subtotal</dt><dd>$ {formatMiles(subtotal)}</dd></div>

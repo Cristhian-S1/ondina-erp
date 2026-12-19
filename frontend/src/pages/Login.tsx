@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/auth-context'
 import { mensajeErrorAutenticacion } from '../lib/errors'
 import { btnPrimary, errorBlockCls, inputCls, labelCls } from '../lib/ui'
@@ -107,7 +107,8 @@ export default function Login() {
         >
           {submitting ? 'Entrando...' : 'Ingresar'}
         </button>
-        <Link to="/recuperar" className="flex min-h-11 items-center justify-center text-sm font-medium text-brand-800 underline">¿Olvidaste tu contraseña?</Link>
+        {/* shortcut: Supabase's built-in mailer only reaches project team members; restore the /recuperar link once custom SMTP is configured. */}
+        <p className="text-center text-sm text-slate-600">¿Olvidaste tu contraseña? Pide al administrador que la restablezca.</p>
       </form>
     </div>
   )

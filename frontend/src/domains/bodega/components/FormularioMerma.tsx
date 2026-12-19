@@ -25,7 +25,7 @@ interface Props {
 
 function etiquetaDespacho({ despacho }: DespachoDelDia, recursos: RecursosDespacho) {
   const vendedor = recursos.vendedoresHistorial.find(v => v.id === despacho.vendedor_id)
-  return `${vendedor ? etiquetaVendedorHistorial(vendedor) : 'Vendedor no disponible'} · ${fmtFechaHora(despacho.creado_en).split(' ')[1]} · #${despacho.id.slice(0, 8)}`
+  return `${vendedor ? etiquetaVendedorHistorial(vendedor) : 'Vendedor no disponible'}, ${fmtFechaHora(despacho.creado_en).split(' ')[1]}, #${despacho.id.slice(0, 8)}`
 }
 
 // HU-29: registra una merma de bodega (producto o envase vacío) o de un despacho del día (solo producto).
@@ -143,7 +143,7 @@ export default function FormularioMerma({ sucursalId, recursos, despachosDelDia,
         )}
         {origen === 'despacho' && errorDespachos && <p role="alert" className={`${errorTextCls} sm:col-span-2`}>No fue posible cargar los despachos del día.</p>}
         {origen === 'despacho' && !errorDespachos && despachosDelDia.length === 0 && (
-          <p className="text-sm text-slate-600 sm:col-span-2">No hay despachos activos hoy para esta sucursal.</p>
+          <p className="text-sm text-slate-600 sm:col-span-2">No hay despachos activos hoy.</p>
         )}
         {itemEsProducto ? (
           <CampoFormulario etiqueta="Producto" error={errores.producto_id ?? errores.tipo_empaque_id}>

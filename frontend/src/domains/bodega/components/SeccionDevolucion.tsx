@@ -6,16 +6,14 @@ type Tono = 'producto' | 'envase'
 
 // Cada sección de la devolución lleva su propio color, icono y conteo para distinguir a simple vista
 // "Productos del despacho" (ámbar, cubos de hielo) de "Envases" (verde, bidón).
-const TONOS: Record<Tono, { caja: string; encabezado: string; icono: string }> = {
+const TONOS: Record<Tono, { caja: string; encabezado: string }> = {
   producto: {
     caja: 'border-amber-300',
     encabezado: 'border-amber-300 bg-amber-50 text-amber-900',
-    icono: 'bg-amber-200 text-amber-900',
   },
   envase: {
     caja: 'border-emerald-300',
     encabezado: 'border-emerald-300 bg-emerald-50 text-emerald-900',
-    icono: 'bg-emerald-200 text-emerald-900',
   },
 }
 
@@ -32,7 +30,7 @@ export default function SeccionDevolucion({ tono, titulo, lineas, yaDevueltos = 
   return (
     <section aria-labelledby={tituloId} data-tono={tono} className={`@container min-w-0 overflow-hidden rounded-xl border-2 bg-white ${estilo.caja}`}>
       <header className={`flex flex-wrap items-center gap-x-3 gap-y-1 border-b-2 px-3 py-3 ${estilo.encabezado}`}>
-        <span aria-hidden="true" className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${estilo.icono}`}>
+        <span aria-hidden="true" className="shrink-0">
           <Icono className="h-5 w-5" />
         </span>
         <h3 id={tituloId} className="min-w-0 flex-1 text-base font-bold">{titulo}</h3>

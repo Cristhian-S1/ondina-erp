@@ -10,10 +10,10 @@ import { obtenerSucursalDashboard } from '@/lib/dashboard'
 vi.mock('@/domains/ventas/components/CompartirUbicacion', () => ({ default: () => null }))
 vi.mock('@/domains/ventas/components/ColaVentasPendientes', () => ({ default: () => null }))
 
-vi.mock('@/domains', () => ({ domains: [{ nav: [
-  { path: '/stock', label: 'Stock', roles: ['bodega', 'administrador'], icon: () => null },
-  { path: '/reportes', label: 'Reportes', roles: ['administrador'], icon: () => null },
-] }] }))
+vi.mock('@/domains', () => ({ domains: [
+  { titulo: 'Bodega', nav: [{ path: '/stock', label: 'Stock', roles: ['bodega', 'administrador'], icon: () => null }] },
+  { titulo: 'Administración', nav: [{ path: '/reportes', label: 'Reportes', roles: ['administrador'], icon: () => null }] },
+] }))
 vi.mock('@/lib/dashboard', () => ({ obtenerSucursalDashboard: vi.fn().mockResolvedValue({ id: 'suc-1', nombre: 'Sucursal Norte' }) }))
 beforeEach(() => {
   Object.defineProperty(window, 'matchMedia', { configurable: true, value: vi.fn(() => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() })) })
@@ -127,13 +127,14 @@ describe('Dashboard navigation', () => {
     expect(screen.queryByRole('button', { name: 'Notificaciones' })).not.toBeInTheDocument()
   })
 
-  it('muestra nombre, rol y sucursal del usuario en el drawer móvil', async () => {
+  it('muestra nombre y rol del usuario en el drawer móvil, sin sucursal', async () => {
     setup('/', 'bodega')
     fireEvent.click(screen.getByRole('button', { name: 'Alternar menú lateral' }))
     const drawer = screen.getByRole('dialog', { name: 'Menú principal' })
     expect(drawer).toHaveTextContent('Ana López')
     expect(drawer).toHaveTextContent('Bodega')
-    expect(await screen.findByText('Sucursal Norte')).toBeInTheDocument()
+    expect(drawer).not.toHaveTextContent(/sucursal/i)
+    expect(obtenerSucursalDashboard).not.toHaveBeenCalled()
   })
 
   it('no marca como Próximamente las rutas de administración ya construidas', () => {
@@ -143,29 +144,23 @@ describe('Dashboard navigation', () => {
     expect(screen.getByRole('link', { name: /Stock/ })).not.toHaveTextContent('Próximamente')
   })
 
+  it('agrupa el menú por área solo cuando el rol ve más de una', () => {
+    const admin = setup('/', 'administrador')
+    for (const area of ['Bodega', 'Administración']) {
+      expect(screen.getByRole('group', { name: area, hidden: true })).toBeInTheDocument()
+      expect(screen.getByText(area, { selector: 'nav p' })).toBeInTheDocument()
+    }
+    admin.unmount()
+    setup('/', 'bodega')
+    expect(screen.queryByText('Bodega', { selector: 'nav p' })).not.toBeInTheDocument()
+  })
+  it('muestra el título de la pantalla en la cabecera', () => {
+    setup('/stock', 'bodega')
+    expect(screen.getByText('Stock', { selector: 'header p' })).toBeInTheDocument()
+  })
   it('actualiza document.title según la ruta', () => {
     setup('/stock', 'bodega')
     expect(document.title).toBe('Stock · Ondina')
-  })
-
-  it('R3-02: al cambiar de sucursal y fallar la lectura nueva no conserva el nombre anterior', async () => {
-    const mocked = vi.mocked(obtenerSucursalDashboard)
-    mocked.mockResolvedValueOnce({ id: 'suc-1', nombre: 'Sucursal A' } as never)
-    mocked.mockRejectedValueOnce(new Error('falla'))
-    const tree = (sucursal: string) => (
-      <AuthContext.Provider value={{ perfil: makePerfil({ rol: 'bodega', sucursal_id: sucursal }), loading: false, signIn: vi.fn(), signOut: vi.fn() }}>
-        <MemoryRouter initialEntries={['/']}><Routes>
-          <Route element={<DashboardLayout />}><Route path="/" element={<p>Home page</p>} /></Route>
-        </Routes></MemoryRouter>
-      </AuthContext.Provider>
-    )
-    const { rerender } = render(tree('suc-1'))
-    fireEvent.click(screen.getByRole('button', { name: 'Alternar menú lateral' }))
-    expect(await screen.findByText('Sucursal A')).toBeInTheDocument()
-    rerender(tree('suc-2'))
-    await waitFor(() => expect(mocked).toHaveBeenCalledWith('suc-2'))
-    expect(screen.queryByText('Sucursal A')).not.toBeInTheDocument()
-    expect(screen.getByText('Sucursal asignada')).toBeInTheDocument()
   })
 
   it('R3-05: "Cerrar sesión" conserva nombre accesible explícito al colapsar la barra', () => {

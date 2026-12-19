@@ -136,7 +136,7 @@ export default function ModalAjusteDespacho({ despacho, expiraEn, recursos, setO
       {despacho && <>
         {despacho && (
           <p className="text-sm text-slate-700">
-            {despacho.vendedorNombre} · {fmtFechaHora(despacho.creado_en)} · Despacho #{despacho.id.slice(0, 8)}
+            {despacho.vendedorNombre}, {fmtFechaHora(despacho.creado_en)}, Despacho #{despacho.id.slice(0, 8)}
           </p>
         )}
         {despacho && <PistaVentana creadoEn={despacho.creado_en} expiraEn={expiraEn} />}

@@ -486,11 +486,13 @@ it('FX R1-02 · conserva lista, modal y borrador durante un refetch fallido', as
   expect(within(screen.getByRole('dialog')).getByRole('button', { name: 'Reintentar' })).toBeInTheDocument()
 })
 
-it('FX R1-05/06 · bloquea sucursal durante RPC y conserva clave al reintentar', async () => {
+it('FX R1-05/06 · con varias sucursales bloquea el selector durante RPC y conserva clave al reintentar', async () => {
   let resolver!: (value: { error: string | null }) => void
   vi.mocked(catalog.obtenerProductos).mockResolvedValue([hielo])
   vi.mocked(api.obtenerStockBodega).mockResolvedValue([stockHielo])
   vi.mocked(api.crearDespacho).mockReturnValueOnce(new Promise(r => { resolver = r })).mockResolvedValue({ error: null })
+  // El selector solo existe si hay más de una sucursal activa.
+  vi.mocked(catalog.obtenerSucursales).mockResolvedValue([sucursal, { ...sucursal, id: 'suc-2', nombre: 'Sur' }])
   renderWithProviders(<Despachos />, { perfil: makePerfil({ rol: 'administrador' }) })
   fireEvent.click(await screen.findByRole('button', { name: 'Nuevo despacho' }))
   fireEvent.change(screen.getByLabelText('Vendedor'), { target: { value: vendedor.id } })
@@ -521,7 +523,7 @@ it('FX R1-02 · fallo del catálogo de sucursales no desmonta un ámbito ya carg
   vi.setSystemTime(new Date(Date.now() + 31000))
   await act(async () => { focusManager.setFocused(false); focusManager.setFocused(true) })
   await waitFor(() => expect(catalog.obtenerSucursales).toHaveBeenCalledTimes(2))
-  await waitFor(() => expect(document.querySelector('[role="alert"]')).toHaveTextContent('No fue posible actualizar las sucursales'))
+  await waitFor(() => expect(document.querySelector('[role="alert"]')).toHaveTextContent('No fue posible actualizar los datos de la bodega'))
   expect(screen.getByLabelText('Cantidad')).toHaveValue('4')
 })
 
@@ -624,9 +626,9 @@ it('M2 · cada producto del despacho es una tarjeta con encabezado, controles y 
   expect(tarjetas).toHaveLength(2)
   expect(within(dialogo).getByText('2 líneas')).toBeInTheDocument()
   fireEvent.change(within(tarjetas[0]).getByLabelText('Producto'), { target: { value: producto.id } })
-  expect(within(tarjetas[0]).getByText('Línea 1')).toBeInTheDocument()
+  expect(within(tarjetas[0]).queryByText('Línea 1')).not.toBeInTheDocument()
   expect(within(tarjetas[0]).getAllByText('Bidón POL').length).toBeGreaterThan(0)
-  expect(within(tarjetas[1]).getByText('Línea 2')).toBeInTheDocument()
+  expect(within(tarjetas[1]).queryByText('Línea 2')).not.toBeInTheDocument()
   expect(within(tarjetas[1]).getByText('Sin producto seleccionado')).toBeInTheDocument()
   for (const tarjeta of tarjetas) {
     expect(tarjeta).toHaveClass('border', 'rounded-xl')
@@ -764,7 +766,7 @@ it('R1-14 · la página carga con las etiquetas previas si la RPC histórica no 
   vi.mocked(api.obtenerDespachos).mockResolvedValue([
     makeDespachoHoy(), { ...makeDespachoHoy(), id: 'd-2', vendedor_id: 'user-off-123456' }])
   renderWithProviders(<Despachos />)
-  expect(await screen.findByRole('button', { name: /Vendedor no disponible/ })).toHaveTextContent('Vendedor no disponible · ref. user-off')
+  expect(await screen.findByRole('button', { name: /Vendedor no disponible/ })).toHaveTextContent('Vendedor no disponible, ref. user-off')
   expect(screen.getAllByText('Ana López').length).toBeGreaterThan(0)
   expect(screen.queryByRole('alert')).not.toBeInTheDocument()
 })
@@ -914,6 +916,6 @@ describe('HU-26 · Agregar productos dentro de la ventana', () => {
     expect(lineas).toHaveLength(3)
     expect(lineas[0]).not.toHaveTextContent('Ajuste')
     expect(lineas[1]).toHaveTextContent('Hielo en Bolsa 1kg')
-    expect(lineas[1]).toHaveTextContent(/Ajuste · 13-10-2026/)
+    expect(lineas[1]).toHaveTextContent(/Ajuste del 13-10-2026/)
   })
 })

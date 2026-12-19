@@ -35,7 +35,7 @@ it('rejects a seller outside the selected branch before writing', async () => {
   vi.mocked(obtenerVendedoresSucursal).mockResolvedValue([{ id: 'v1', nombres: 'Ana', apellidos: 'López' }])
   renderWithProviders(<Form sucursalId="s2" />, { perfil: makePerfil({ rol: 'administrador', sucursal_id: null }) })
   fireEvent.click(screen.getByRole('button'))
-  expect(await screen.findByRole('alert')).toHaveTextContent('Selecciona un vendedor activo de la sucursal elegida')
+  expect(await screen.findByRole('alert')).toHaveTextContent('Selecciona un vendedor activo')
   expect(obtenerVendedoresSucursal).toHaveBeenCalledWith('s2')
   expect(crearCliente).not.toHaveBeenCalled()
 })

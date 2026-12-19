@@ -78,12 +78,15 @@ Cada rol tiene un badge con fondo + texto:
 - Familia: la **fuente del sistema** (Tailwind por defecto, sin `@theme` de
   `--font-*`). No se carga Google Font.
 - Pesas usadas: `font-medium` (labels), `font-semibold` (botones, títulos de
-  sección), `font-bold` (h1).
+  sección y h1 del inicio), `font-bold` (h1 de las demás páginas).
 - Tamaños: `text-xs` (badges, metadatos), `text-sm` (cuerpo general, inputs,
   botones), `text-base` (títulos de sección), `text-lg` (títulos de modal),
   `text-2xl` (h1 de página).
-- Transforma a mayúsculas con `uppercase` solo en cabeceras de tabla junto a
-  `tracking-wide text-slate-600`.
+- **Sin mayúsculas con espaciado ancho** (`uppercase tracking-wide`), tampoco en
+  cabeceras de tabla: etiquetas y cabeceras van en tipo oración,
+  `text-sm font-medium text-slate-600` (frontend-unslop, 2026-12-18).
+- **Sin emojis** en la interfaz, ni como ícono ni como adorno.
+- Metadatos en una línea se separan con comas, no con puntos medios (`·`).
 - Localización de números/fechas: usa `lib/format.ts` (`formatMiles`,
   `parseMiles`, `fmtFechaHora`, es-CL). `fmtFecha` de `lib/ui.ts` está
   obsoleto (`@deprecated`); no lo uses en código nuevo.
@@ -119,10 +122,17 @@ body { @apply bg-slate-100 text-slate-800 antialiased; }
   texto `text-slate-300`/`text-white`, border `border-brand-800`. En móvil:
   `fixed` con overlay `bg-slate-950/60`.
 - **Header** sticky `top-0 z-20 h-16 bg-white/90 backdrop-blur`, border inferior
-  `border-slate-200`. Contiene botón de menú y avatar+nombre del usuario (la campana de
-  notificaciones fue retirada).
-- **Main** `flex-1 p-4 sm:p-6` con padding lateral que se ajusta al colapso del
-  sidebar (`lg:pl-64` / `lg:pl-16`).
+  `border-slate-200`. Contiene el botón de menú, **el título de la pantalla actual**
+  (solo bajo 1024 px, donde el menú está oculto) y nombre y rol del usuario desde
+  `sm:`. Sin avatar de iniciales ni campana.
+- **Main** `mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6`: tope de 1280 px para que
+  formularios y tablas no se estiren en pantallas de 1920.
+- El contenedor tiene padding lateral que se ajusta al colapso del
+  sidebar (`lg:pl-64` / `lg:pl-16`), sin animar el padding.
+- El sidebar solo anima `transform` (abrir y cerrar en móvil), 200 ms `ease-out`,
+  con `motion-reduce:transition-none`. Nunca `transition-all` ni animar ancho o
+  padding. El fondo oscuro del drawer es un `<button>` con `aria-hidden` y
+  `tabIndex={-1}`: Escape y «Cerrar menú» siguen siendo la vía accesible.
 
 ### 4.2 Nav
 
@@ -131,6 +141,26 @@ body { @apply bg-slate-100 text-slate-800 antialiased; }
 - Icono del item: `h-5 w-5 shrink-0`.
 - Las rutas se definen por `DomainModule` (ver `types/module.ts`); el header de
   nav filtra por rol del perfil.
+- **Grupos por área**: cada `DomainModule` tiene `titulo` (Ventas, Bodega,
+  Producción, Administración). Si el rol ve más de un dominio, el menú muestra el
+  título del grupo (`text-xs font-medium text-slate-300`, tipo oración) y separa
+  los grupos con `space-y-4`. Con un solo dominio no hay títulos.
+- Cada `NavItem` lleva `descripcion`: una línea, sin punto final, que dice qué se
+  hace en la pantalla. La usa el inicio.
+- Una pantalla aún no construida lleva `proximamente: true`: el menú la marca
+  «Próximamente» y el inicio no la ofrece.
+
+### 4.4 Inicio (`pages/Dashboard.tsx`)
+
+- Orientado a tareas, sin saludo: h1 «Inicio» y debajo «{Rol} en {sucursal}».
+- La tarea diaria del rol va primero como botón primario grande (`min-h-14`, ancho
+  completo en móvil): vendedor «Registrar venta», bodega «Despachos», producción
+  «Registrar producción».
+- Debajo, los accesos del rol como tarjetas-enlace (ícono `text-brand-700` sin
+  fondo, nombre y `descripcion`), agrupados por área cuando hay más de una.
+- Vendedor: bajo el botón principal va «Mi carga de hoy» (`ResumenCarga`). El
+  antiguo «Resumen» de ventas se fusionó aquí; `/ventas` redirige al inicio.
+- Al final, «Tu cuenta» con nombre, RUT y teléfono.
 
 ### 4.3 Logout
 
@@ -152,7 +182,7 @@ reutilizar sin repetir Tailwind. Úsalos siempre que aplique.
 | `btnDanger`      | fondo `red-600`, hover `red-700` (acciones irreversibles)      |
 | `btnDangerOutline` | borde y texto `red-700`, fondo blanco, hover `red-50` ("Quitar") |
 | `cardCls`        | `rounded-2xl border border-slate-200 bg-white shadow-sm`       |
-| `thCls`          | cabecera de tabla: `text-xs uppercase tracking-wide text-slate-600`|
+| `thCls`          | cabecera de tabla: `text-sm font-medium text-slate-600`, tipo oración |
 | `tdCls`          | celda: `text-sm text-slate-900`                                |
 | `errorTextCls`   | texto de error de campo bajo un input (`text-xs text-red-700`) |
 | `errorBlockCls`  | bloque de error de mutación (`bg-red-50 text-red-700`)         |
@@ -252,7 +282,8 @@ Usa siempre `components/EstadoVista.tsx` (no repitas el marcado):
 ### 7.7 Campos numéricos y de formulario
 
 - **`components/InputNumerico.tsx`**: entero controlado con miles es-CL (usa
-  `formatMiles`/`parseMiles`), `min`/`max`, flechas ±1, `error` enlazado por
+  `formatMiles`/`parseMiles`), `min`/`max`, botones «−» y «+» (en ese orden) que
+  restan o suman 1, `error` enlazado por
   ARIA. `onChange` entrega `number | undefined`. Úsalo para cantidades y
   montos; no reimplementes el formato.
 - **`components/CampoFormulario.tsx`**: etiqueta + control +
@@ -302,6 +333,25 @@ La paginación compartida se documenta en `docs/engineering/frontend.md`.
   para texto; usa `slate-600` o más oscuro.
 - `aria-label` en botones de icono (cerrar, alternar menú).
 - `aria-hidden="true"` en iconos decorativos.
+- Nunca un `<input type="file">` visible: su botón nativo sale en el idioma del
+  navegador («Choose File»). Se oculta con `sr-only peer` y lo abre un `<label>`
+  con `btnSecondary` y foco `peer-focus-visible:` (ver `Gastos.tsx`).
+- Un filtro con una sola opción no es botón: se muestra como texto. Los botones
+  de filtro (Hoy, Ayer, 7 días, Todo) usan `rounded-lg`, no `rounded-full`: un
+  círculo con texto corto parece un avatar.
+- Todo control con `focus:outline-none` lleva su reemplazo visible
+  (`focus:ring-2 focus:ring-brand-600/30`); un cambio de color del borde no basta.
+- Tablas que pasan a tarjetas: si no caben a 640 px (Cuadre diario, nueve
+  columnas), la tarjeta se mantiene hasta `lg:`. En tabla, la etiqueta de cada
+  fila queda `sr-only` porque el encabezado ya la nombra (`FilaProductoVenta`).
+- Los conteos concuerdan en número: «1 registro», «2 registros».
+- Toda animación tiene `motion-reduce:` (por ejemplo `motion-reduce:animate-none`).
+- Íconos sin «baldosa» de color detrás (`rounded-xl bg-*` alrededor del ícono):
+  el ícono va solo, en `text-brand-700` o el color del texto. Se mantienen los
+  círculos con iniciales que identifican a una persona.
+- Revisión automática: `npx unslop-anything detect frontend/src` (MIT). Los avisos
+  `icon-tile` restantes en `lib/ui.ts` e `InputNumerico.tsx` son botones con
+  borde, no baldosas, y se aceptan.
 - Objetivos táctiles de al menos 44 px (`min-h-11`), como en `inputCls` y los botones de `lib/ui.ts`.
 
 ---
