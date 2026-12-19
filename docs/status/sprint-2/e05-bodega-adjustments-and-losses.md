@@ -11,7 +11,7 @@ Deliver the UI for additive dispatch adjustments within the configured window (H
 - HU-26 (#66, OND-w76.9).
 - HU-29 (#67, OND-w76.10).
 
-**Roles:** Frontend (`frontend/src/domains/bodega/**`), Backend/Supabase only for contract gaps, Testing. **Depends on:** E1. Independent of E2–E4, so it can run in parallel with them.
+**Areas:** Frontend (`frontend/src/domains/bodega/**`), Database only for contract gaps, Testing. **Depends on:** E1. Independent of E2–E4, so it can run in parallel with them.
 
 ## Repository evidence
 

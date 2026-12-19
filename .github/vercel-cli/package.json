@@ -1,8 +1,22 @@
 {
   "name": "ondina-vercel-cli",
   "private": true,
-  "description": "Pins the Vercel CLI and its whole dependency tree for the deploy jobs (security audit #13). CI tooling only: nothing here ships to the browser.",
+  "description": "Pins the Vercel CLI and its whole dependency tree for the deploy jobs (security audit #13). CI tooling only: nothing here ships to the browser. Overrides force patched transitive versions the pinned CLI still ships (Dependabot, 2026-12-19); drop each once vercel itself ships the fix.",
   "devDependencies": {
-    "vercel": "63.1.2"
+    "vercel": "69.5.1"
+  },
+  "overrides": {
+    "@fastify/busboy": "3.2.2",
+    "ajv": "8.18.0",
+    "js-yaml": "4.3.2",
+    "smol-toml": "1.9.0",
+    "tar": "8.0.2",
+    "undici": "6.29.2",
+    "zod": "4.6.7",
+    "minimatch@^10": "11.0.19",
+    "semver@^6": "6.3.2",
+    "semver@^7": "7.8.6",
+    "path-to-regexp@^6": "6.3.0",
+    "path-to-regexp@^8": "8.4.2"
   }
 }

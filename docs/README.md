@@ -17,7 +17,7 @@ Read the row relevant to the current task, then the linked source. Root instruct
 | Configure CI/Vercel environments | [Deployment](engineering/deployment.md) |
 | Scan secrets, review dependencies or respond to an exposed credential | [CI security](engineering/security.md) |
 | Monitor availability, errors or rehearse alerts | [Observability](engineering/observability.md) |
-| Use Beads, Graphify or Mem0 | [Agent tools](agents/tools.md) |
+| Use Beads or Graphify | [Agent tools](agents/tools.md) |
 | Clarify domain terminology or an ADR | [Domain documentation](agents/domain.md) |
 | Choose an installed skill | [Skill catalog](skills.md) |
 | Supervise Orca workers | [Orchestration](orchestration/README.md) |

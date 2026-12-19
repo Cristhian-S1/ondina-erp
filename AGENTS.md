@@ -16,7 +16,7 @@ Ondina uses React/Vite/TypeScript in `frontend/` and Supabase as its backend. St
 - Use Beads for tasks, dependencies and durable project context. Run `bd prime` when recovering context and `bd stats` for a summary; close work only when its acceptance criteria are met.
 - When `graphify-out/graph.json` exists, use `graphify query "<question>"` for architecture and cross-module questions; use ordinary search for single lookups.
 - Select relevant skills from `.agents/skills/`; retain this shared source and its Claude symlinks. See `docs/skills.md`.
-- Use Mem0 only with the correct user/project scope and available client connection. Read `docs/agents/tools.md` when configuring tools.
+- Read `docs/agents/tools.md` when configuring tools.
 - For requested Orca supervision, read `docs/orchestration/README.md` and load the selected executable's guide. Models remain the user's choice.
 
 ## Invariants

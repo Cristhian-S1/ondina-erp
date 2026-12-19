@@ -18,7 +18,6 @@ CLAUDE.local.md
 
 # Local tool and deployment data
 /graphify-out/
-/.mem0/
 .dolt/
 *.db
 .beads-credential-key
@@ -39,3 +38,4 @@ referencia_archivos/
 /docs/orchestration/profiles.local.json
 /docs/orquestacion/perfiles.local.json
 /.superpowers/
+__pycache__/

@@ -11,7 +11,7 @@ Administrators see and export sales, expenses (with receipts) and commissions by
 - HU-14 (#62, OND-w76.5).
 - The [story status](../user-stories.md) discrepancy: follow-ups listed as open there are closed on GitHub.
 
-**Roles:** Backend/Supabase, Frontend (`administracion/pages/Reportes.tsx`), Documentation, Testing. **Depends on:** E3, E4, E6 and E7 (the data each report consolidates).
+**Areas:** Database, Frontend (`administracion/pages/Reportes.tsx`), Documentation, Testing. **Depends on:** E3, E4, E6 and E7 (the data each report consolidates).
 
 ## Repository evidence
 
