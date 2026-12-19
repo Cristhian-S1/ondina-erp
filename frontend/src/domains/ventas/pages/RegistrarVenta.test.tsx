@@ -372,11 +372,13 @@ it('#140 · el vendedor no ve el campo de descuento', async () => {
   expect(screen.queryByLabelText('Descuento (CLP)')).not.toBeInTheDocument()
 })
 
-it.each(['precio'])('FX2 R4-02 · total cero por %s requiere confirmación explícita', async (caso) => {
-  await renderForm()
+it('FX2 R4-02 · total cero por precio de lista requiere confirmación explícita', async () => {
+  setup()
+  vi.mocked(api.obtenerProductosVenta).mockResolvedValue(PRODUCTOS.map(p => p.id === 'p1' ? { ...p, precio_base: 0 } : p))
+  renderWithProviders(<RegistrarVenta />, { perfil: PERFIL })
+  await waitFor(() => expect(screen.getByLabelText('Cliente de tu cartera').querySelectorAll('option').length).toBeGreaterThan(1))
   fireEvent.change(screen.getByLabelText('Cliente de tu cartera'), { target: { value: 'c1' } })
   fireEvent.change(screen.getByLabelText('Cantidad de Bidón POL'), { target: { value: '2' } })
-  fireEvent.change(screen.getByLabelText(caso === 'precio' ? 'Precio unitario de Bidón POL' : 'Descuento (CLP)'), { target: { value: caso === 'precio' ? '' : '2000' } })
   await screen.findByText(/El total de la venta es \$0/)
   fireEvent.click(screen.getByRole('button', { name: 'Confirmar venta' }))
   const dialogo = await screen.findByRole('dialog', { name: 'Confirmar venta sin cobro' })
@@ -480,9 +482,14 @@ it('#139 · el precio de cada línea sigue la lista del cliente elegido', async 
   vi.mocked(api.obtenerClientesRuta).mockResolvedValue([...CLIENTES, { ...CLIENTES[0], id: 'c2', nombre: 'Distribuidora Norte', tipo: 'mayorista' }])
   renderWithProviders(<RegistrarVenta />, { perfil: PERFIL })
   const precio = await screen.findByRole('textbox', { name: 'Precio unitario de Bidón POL' })
-  expect(precio).toHaveValue('1.000')
+  expect(precio).toHaveValue('$ 1.000')
   fireEvent.change(screen.getByLabelText('Cliente de tu cartera'), { target: { value: 'c2' } })
-  await waitFor(() => expect(precio).toHaveValue('800'))
+  await waitFor(() => expect(precio).toHaveValue('$ 800'))
   fireEvent.change(screen.getByLabelText('Cliente de tu cartera'), { target: { value: 'c1' } })
-  await waitFor(() => expect(precio).toHaveValue('1.000'))
+  await waitFor(() => expect(precio).toHaveValue('$ 1.000'))
+})
+
+it('#150 · el vendedor ve el precio de lista sin poder cambiarlo', async () => {
+  await renderForm()
+  expect(screen.getByLabelText('Precio unitario de Bidón POL')).toHaveAttribute('readonly')
 })
