@@ -10,7 +10,7 @@ If the business ratifies it in [E1](e01-preparation-and-decisions.md), deliver a
 
 - HU-16 (#64, OND-w76.7), RF-27.
 
-**Roles:** Backend/Supabase (policies, retention, pgTAP), Frontend (`administracion/pages/Ubicaciones.tsx` and a capture hook in `ventas`), CI/CD (headers), Security/review, Documentation (privacy notice). **Depends on:** the E1 decision and a legal/labour sign-off (see Constraints).
+**Areas:** Database (policies, retention, pgTAP), Frontend (`administracion/pages/Ubicaciones.tsx` and a capture hook in `ventas`), CI/CD (headers), Security/review, Documentation (privacy notice). **Depends on:** the E1 decision and a legal/labour sign-off (see Constraints).
 
 ## Repository evidence
 

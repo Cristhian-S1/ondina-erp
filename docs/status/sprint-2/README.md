@@ -12,7 +12,7 @@ Prepared 2026-10-21 on `develop` at `edaa424`. This is a plan with options per s
 
 ## Stages
 
-| Stage | Scope | Recommendation | Main roles |
+| Stage | Scope | Recommendation | Main areas |
 | --- | --- | --- | --- |
 | [E1](e01-preparation-and-decisions.md) | Fleet setup; decisions on HU-05/06/07/16 and WhatsApp | One decision session with option sheets | Coordinator, user |
 | [E2](e02-user-administration.md) | HU-10 users | Edge Function (invite) + RPC with a last-admin guard; no JWT claims | Backend, Frontend, Security |

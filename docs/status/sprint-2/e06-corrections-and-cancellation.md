@@ -10,7 +10,7 @@ Administrators cancel or correct sales, dispatches, production and expenses with
 
 - HU-13 (#61, OND-w76.4).
 
-**Roles:** Backend/Supabase, Frontend (`administracion`, `Auditoria.tsx`), Security/review (mandatory), Testing. **Depends on:** E2 (admin role in the UI). E3 and E5 add new record types to cover.
+**Areas:** Database, Frontend (`administracion`, `Auditoria.tsx`), Security/review (mandatory), Testing. **Depends on:** E2 (admin role in the UI). E3 and E5 add new record types to cover.
 
 ## Repository evidence
 

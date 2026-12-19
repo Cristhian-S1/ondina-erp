@@ -11,7 +11,7 @@ Give sellers and administrators a purchase history per customer (HU-11), then al
 - HU-11 (#59, OND-w76.2).
 - HU-12 (#60, OND-w76.3), which is blocked in Beads by OND-w76.2.
 
-**Roles:** Backend/Supabase (access path, pgTAP), Frontend (`ventas` and/or `administracion` pages), Testing. **Depends on:** E1. HU-12 starts after HU-11 is accepted.
+**Areas:** Database (access path, pgTAP), Frontend (`ventas` and/or `administracion` pages), Testing. **Depends on:** E1. HU-12 starts after HU-11 is accepted.
 
 ## Repository evidence
 

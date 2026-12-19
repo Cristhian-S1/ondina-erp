@@ -15,7 +15,7 @@ Finish the stabilization items that gate a safe Sprint 2 release, mainly the rem
 - #54 (OND-5a4, in progress): observability and alerts.
 - #86, OND-c07.23 and OND-c07.24: mobile UX residue.
 
-**Roles:** CI/CD and operation (#39, #41, #46, #54); Security/review (#44, #46); Frontend (#86, c07.24); Backend (c07.23, the RPC for inactive sellers' names).
+**Areas:** CI/CD and operation (#39, #41, #46, #54); Security/review (#44, #46); Frontend (#86, c07.24); Backend (c07.23, the RPC for inactive sellers' names).
 **Depends on:** nothing. Use at most one slot so the three-worker cap holds.
 
 ## Options

@@ -11,7 +11,7 @@ Administrators maintain products and container types, including deactivation wit
 - HU-17 (#65, OND-w76.8).
 - HU-15 (#63, OND-w76.6).
 
-**Roles:** Backend/Supabase, Frontend (`administracion`), Testing. **Depends on:** E2 for the admin screens. The database guards already exist.
+**Areas:** Database, Frontend (`administracion`), Testing. **Depends on:** E2 for the admin screens. The database guards already exist.
 
 ## Repository evidence
 
