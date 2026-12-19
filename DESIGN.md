@@ -352,6 +352,28 @@ La paginación compartida se documenta en `docs/engineering/frontend.md`.
 
 ---
 
+### 7.12 Movimiento y respuesta
+
+Tomado de «10 tips de diseño para mejor UI/UX» (reel revisado por el responsable,
+2026-12-19), filtrado por las reglas de este documento:
+
+- **Pulso al tocar**: todo botón de `lib/ui.ts` se hunde a `scale-[0.97]` durante
+  150 ms (`active:`); deshabilitado no se mueve.
+- **Logro**: «Venta registrada» abre con un check verde que entra con
+  `animate-pulso` (450 ms) una sola vez.
+- **Entrada suave**: cada pantalla entra con `animate-fundido` (160 ms, solo
+  opacidad: un `transform` en el contenedor movería la barra fija de Confirmar
+  venta). Los diálogos usan `animate-entrada` (opacidad + 6 px hacia arriba).
+- **Agrandar lo importante**: en la barra fija de venta el total es `text-xl` y el
+  botón `min-h-12 text-base`.
+- **Respuesta en menos de 400 ms (Doherty)**: al enviar, el botón cambia de
+  inmediato a «Registrando venta...»/«Guardando...» sin esperar al servidor.
+- **Fitts y Hick**: la acción principal va abajo o a todo el ancho en celular, con
+  objetivos de 44 px; el inicio muestra solo la tarea del día y los accesos.
+- **No se aplica**: íconos con difuminado o brillo detrás (choca con la regla de
+  íconos sin baldosa, §9) ni rebote propio al final del scroll (lo hace el sistema).
+- Toda animación lleva su `motion-reduce:` equivalente.
+
 ## 8. Convenciones
 
 (Tomadas de `AGENTS.md` — obligatorias.)

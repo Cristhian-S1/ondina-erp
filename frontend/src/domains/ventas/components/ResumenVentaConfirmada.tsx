@@ -12,7 +12,12 @@ export default function ResumenVentaConfirmada({ id, cliente, perfilId, onOtra }
   useEffect(() => { titulo.current?.focus() }, [])
   const consulta = useQuery({ queryKey: ['ventas', 'resumen', perfilId, id], queryFn: () => obtenerResumenVenta(id), retry: false })
   return <section className={`${cardCls} min-w-0 space-y-5 p-5`}>
-    <h1 ref={titulo} tabIndex={-1} className="text-2xl font-semibold text-slate-900">Venta registrada</h1>
+    <div className="flex items-center gap-3">
+      <span aria-hidden="true" className="flex h-11 w-11 shrink-0 animate-pulso items-center justify-center rounded-full bg-emerald-600 text-white motion-reduce:animate-none">
+        <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
+      </span>
+      <h1 ref={titulo} tabIndex={-1} className="text-2xl font-semibold text-slate-900">Venta registrada</h1>
+    </div>
     <p role="status" className="text-sm text-slate-600">La venta quedó confirmada. Conserva el folio para cualquier consulta.</p>
     <label className={labelCls}>Folio de la venta<input className={inputCls} readOnly value={id} onFocus={event => event.currentTarget.select()} /></label>
     <button type="button" className={btnSecondary} onClick={() => {

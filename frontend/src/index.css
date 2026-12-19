@@ -20,6 +20,25 @@
   --shadow-card: 0 1px 2px rgb(12 61 97 / 0.06), 0 2px 8px rgb(12 61 97 / 0.05);
 
   --font-sans: "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
+
+  /* Entrada suave de pantallas y diálogos; el pulso marca un logro (venta registrada). */
+  --animate-entrada: entrada 180ms ease-out;
+  --animate-pulso: pulso 450ms ease-out;
+  /* Pantallas: solo opacidad; un transform en el contenedor desplazaría la barra fija de Confirmar venta. */
+  --animate-fundido: fundido 160ms ease-out;
+  @keyframes entrada {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes fundido {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes pulso {
+    0% { transform: scale(0.85); opacity: 0; }
+    60% { transform: scale(1.06); opacity: 1; }
+    100% { transform: scale(1); }
+  }
 }
 
 body {
