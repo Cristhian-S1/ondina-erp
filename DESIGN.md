@@ -177,6 +177,10 @@ El inicio de cada rol es lo más directo posible: qué hago ahora y a dónde voy
   Agrupados por área cuando el rol ve más de una.
 - Cada acceso del menú tiene un ícono **distinto**: dos pantallas con el mismo
   ícono se confunden en la cuadrícula.
+- **Administración** (Ley de Hick): botón principal «Ventas del día», cuatro
+  accesos frecuentes (`FRECUENTES`: Reportes, Stock, Clientes y alertas, Usuarios)
+  y el resto plegado en «Todas las secciones» (`<details>`, cerrado por defecto),
+  agrupado por área. Ningún acceso aparece dos veces.
 
 ### 4.4 Logout
 

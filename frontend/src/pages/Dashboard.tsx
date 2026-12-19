@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../context/auth-context'
 import { domains } from '../domains'
 import { btnPrimary } from '../lib/ui'
+import { ChevronDownIcon } from '../components/icons'
 import type { Role } from '../types'
 import type { NavItem } from '../types/module'
 
@@ -26,6 +27,12 @@ const PRINCIPAL: Partial<Record<Role, string>> = {
   vendedor: '/ventas/registrar',
   bodega: '/despachos',
   produccion: '/produccion/registrar',
+  administrador: '/ventas/dia',
+}
+
+// Ley de Hick: con muchas pantallas, el inicio muestra solo las de uso diario; el resto queda plegado.
+const FRECUENTES: Partial<Record<Role, string[]>> = {
+  administrador: ['/reportes', '/stock', '/seguimiento-clientes', '/usuarios'],
 }
 
 // Acceso compacto: en celular, dos por fila con ícono y nombre; la descripción aparece desde sm.
@@ -56,6 +63,19 @@ export default function Dashboard() {
     .filter((grupo) => grupo.items.length > 0)
   const principal = grupos.flatMap((grupo) => grupo.items).find((item) => item.path === PRINCIPAL[perfil.rol])
   const PrincipalIcon = principal?.icon
+  const todos = grupos.flatMap((grupo) => grupo.items)
+  const frecuentes = (FRECUENTES[perfil.rol] ?? []).map((path) => todos.find((item) => item.path === path)).filter((item): item is NavItem => !!item)
+  const mostrado = (item: NavItem) => item === principal || frecuentes.includes(item) || !!YA_EN_INICIO[perfil.rol]?.includes(item.path)
+  const secciones = grupos.map((grupo) => ({ ...grupo, items: grupo.items.filter((item) => !mostrado(item)) }))
+    .filter((grupo) => grupo.items.length > 0)
+    .map((grupo, _, lista) => (
+      <section key={grupo.titulo} aria-label={lista.length > 1 ? grupo.titulo : 'Accesos'}>
+        {lista.length > 1 && <h2 className="mb-3 text-base font-semibold text-slate-900">{grupo.titulo}</h2>}
+        <ul className="grid grid-cols-2 gap-3 xl:grid-cols-3">
+          {grupo.items.map((item) => <Acceso key={item.path} item={item} />)}
+        </ul>
+      </section>
+    ))
 
   return (
     <div className="space-y-6">
@@ -73,15 +93,23 @@ export default function Dashboard() {
 
       {perfil.rol === 'vendedor' && <Suspense fallback={null}><ResumenCarga /></Suspense>}
 
-      {grupos.map((grupo) => (
-        <section key={grupo.titulo} aria-label={grupos.length > 1 ? grupo.titulo : 'Accesos'}>
-          {grupos.length > 1 && <h2 className="mb-3 text-base font-semibold text-slate-900">{grupo.titulo}</h2>}
-          <ul className="grid grid-cols-2 gap-3 xl:grid-cols-3">
-            {grupo.items.filter((item) => item !== principal && !YA_EN_INICIO[perfil.rol]?.includes(item.path)).map((item) => <Acceso key={item.path} item={item} />)}
+      {frecuentes.length > 0 && (
+        <section aria-label="Accesos frecuentes">
+          <ul className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+            {frecuentes.map((item) => <Acceso key={item.path} item={item} />)}
           </ul>
         </section>
-      ))}
+      )}
 
+      {frecuentes.length > 0 ? (
+        <details className="group rounded-2xl border border-linea bg-white shadow-card">
+          <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 rounded-2xl px-5 py-3 text-base font-semibold text-slate-900 hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 [&::-webkit-details-marker]:hidden">
+            Todas las secciones
+            <ChevronDownIcon aria-hidden="true" className="h-5 w-5 shrink-0 text-brand-700 transition-transform group-open:rotate-180 motion-reduce:transition-none" />
+          </summary>
+          <div className="space-y-5 border-t border-slate-200 px-4 py-4 sm:px-5">{secciones}</div>
+        </details>
+      ) : secciones}
     </div>
   )
 }
