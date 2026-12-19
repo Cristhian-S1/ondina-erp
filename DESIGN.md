@@ -125,7 +125,9 @@ body { @apply bg-slate-100 text-slate-800 antialiased; }
   `border-slate-200`. Contiene el botón de menú, **el título de la pantalla actual**
   (solo bajo 1024 px, donde el menú está oculto) y nombre y rol del usuario desde
   `sm:`. Sin avatar de iniciales ni campana.
-- **Main** `flex-1 p-4 sm:p-6` con padding lateral que se ajusta al colapso del
+- **Main** `mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6`: tope de 1280 px para que
+  formularios y tablas no se estiren en pantallas de 1920.
+- El contenedor tiene padding lateral que se ajusta al colapso del
   sidebar (`lg:pl-64` / `lg:pl-16`), sin animar el padding.
 - El sidebar solo anima `transform` (abrir y cerrar en móvil), 200 ms `ease-out`,
   con `motion-reduce:transition-none`. Nunca `transition-all` ni animar ancho o
@@ -334,7 +336,14 @@ La paginación compartida se documenta en `docs/engineering/frontend.md`.
 - Nunca un `<input type="file">` visible: su botón nativo sale en el idioma del
   navegador («Choose File»). Se oculta con `sr-only peer` y lo abre un `<label>`
   con `btnSecondary` y foco `peer-focus-visible:` (ver `Gastos.tsx`).
-- Un filtro con una sola opción no es botón: se muestra como texto.
+- Un filtro con una sola opción no es botón: se muestra como texto. Los botones
+  de filtro (Hoy, Ayer, 7 días, Todo) usan `rounded-lg`, no `rounded-full`: un
+  círculo con texto corto parece un avatar.
+- Todo control con `focus:outline-none` lleva su reemplazo visible
+  (`focus:ring-2 focus:ring-brand-600/30`); un cambio de color del borde no basta.
+- Tablas que pasan a tarjetas: si no caben a 640 px (Cuadre diario, nueve
+  columnas), la tarjeta se mantiene hasta `lg:`. En tabla, la etiqueta de cada
+  fila queda `sr-only` porque el encabezado ya la nombra (`FilaProductoVenta`).
 - Los conteos concuerdan en número: «1 registro», «2 registros».
 - Toda animación tiene `motion-reduce:` (por ejemplo `motion-reduce:animate-none`).
 - Íconos sin «baldosa» de color detrás (`rounded-xl bg-*` alrededor del ícono):

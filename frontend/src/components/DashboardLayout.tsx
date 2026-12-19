@@ -300,7 +300,8 @@ export default function DashboardLayout() {
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6">
+        {/* Tope de 1280 px: en pantallas de 1920 los formularios y tablas no se estiran a 1700 px. */}
+        <main className="mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6">
           {perfil.rol === 'vendedor' && <Suspense fallback={null}><CompartirUbicacion /></Suspense>}
           {perfil.rol === 'vendedor' && <Suspense fallback={null}><ColaVentasPendientes /></Suspense>}
           <Outlet />

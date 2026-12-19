@@ -3,7 +3,6 @@ import { thCls } from '../../../lib/ui'
 import type { FilaCuadre } from '../types'
 import { etiquetaVendedorHistorial } from '../vendedores'
 import type { RecursosDespacho } from './despachos.types'
-import { celdaAnchaCls, celdaCls, celdaNumeroCls, etiquetaMovilCls, filaCls, tablaCls, tbodyCls, theadCls } from './tablaResponsiva'
 
 // Los valores de comparación solo se muestran cuando la base los entrega (comparacion_disponible); jamás se
 // derivan en el navegador. `carga_actual` es la carga de hoy, no una foto de un día pasado.
@@ -21,6 +20,19 @@ function Comparacion({ fila }: { fila: FilaCuadre }) {
   </>
 }
 
+// Nueve columnas no caben como tabla bajo 1024 px: hasta lg cada fila es una tarjeta (2 columnas en móvil,
+// 4 desde sm) con el producto arriba. Mismo árbol DOM que la tabla, como en tablaResponsiva.
+const tablaCls = 'block w-full lg:table'
+const theadCls = 'sr-only lg:not-sr-only lg:table-header-group'
+const tbodyCls = 'grid gap-2 p-3 lg:table-row-group lg:divide-y lg:divide-slate-100 lg:p-0'
+const filaCls = 'grid grid-cols-2 gap-x-3 gap-y-2 rounded-xl border border-slate-200 bg-white px-4 py-3 sm:grid-cols-4 lg:table-row lg:rounded-none lg:border-0 lg:p-0'
+const celdaCls = 'block min-w-0 text-sm text-slate-900 lg:table-cell lg:px-4 lg:py-3'
+const mitadCls = `${celdaCls} sm:col-span-2`
+const anchaCls = `${celdaCls} col-span-2`
+const productoCls = `${celdaCls} order-first col-span-2 sm:col-span-4 lg:order-none`
+const numeroCls = `${celdaCls} tabular-nums lg:text-right`
+const etiquetaMovilCls = 'block text-xs font-medium text-slate-600 lg:hidden'
+
 export default function TablaCuadre({ filas, recursos }: { filas: FilaCuadre[]; recursos: RecursosDespacho }) {
   const vendedor = (id: string) => {
     const v = recursos.vendedoresHistorial.find(x => x.id === id)
@@ -28,7 +40,7 @@ export default function TablaCuadre({ filas, recursos }: { filas: FilaCuadre[]; 
   }
   const producto = (id: string) => recursos.productos.find(p => p.id === id)?.nombre ?? 'Producto no disponible'
   return (
-    <div className="sm:overflow-x-auto">
+    <div className="lg:overflow-x-auto">
       <table role="table" className={tablaCls} aria-label="Cuadre diario por vendedor y producto">
         <thead role="rowgroup" className={theadCls}>
           <tr role="row" className="border-b border-slate-100 bg-slate-50">
@@ -46,15 +58,15 @@ export default function TablaCuadre({ filas, recursos }: { filas: FilaCuadre[]; 
         <tbody role="rowgroup" className={tbodyCls}>
           {filas.map(f => (
             <tr role="row" key={`${f.fecha}:${f.vendedor_id}:${f.producto_id}`} className={filaCls}>
-              <td role="cell" className={celdaCls}><span className={etiquetaMovilCls}>Fecha</span>{fmtFecha(f.fecha)}</td>
-              <td role="cell" className={celdaCls}><span className={etiquetaMovilCls}>Vendedor</span>{vendedor(f.vendedor_id)}</td>
-              <td role="cell" className={celdaAnchaCls}><span className={etiquetaMovilCls}>Producto</span><span className="font-semibold sm:font-normal">{producto(f.producto_id)}</span></td>
-              <td role="cell" className={celdaNumeroCls}><span className={etiquetaMovilCls}>Despachado</span>{formatMiles(f.despachado)}</td>
-              <td role="cell" className={celdaNumeroCls}><span className={etiquetaMovilCls}>Vendido</span>{formatMiles(f.vendido)}</td>
-              <td role="cell" className={celdaNumeroCls}><span className={etiquetaMovilCls}>Devuelto</span>{formatMiles(f.devuelto)}</td>
-              <td role="cell" className={celdaNumeroCls}><span className={etiquetaMovilCls}>Mermas</span>{formatMiles(f.mermas)}</td>
-              <td role="cell" className={celdaNumeroCls}><span className={etiquetaMovilCls}>Saldo de movimientos del día</span><b>{formatMiles(f.esperado_en_carga)}</b></td>
-              <td role="cell" className={celdaAnchaCls}><span className={etiquetaMovilCls}>Comparación de carga</span><Comparacion fila={f} /></td>
+              <td role="cell" className={mitadCls}><span className={etiquetaMovilCls}>Fecha</span>{fmtFecha(f.fecha)}</td>
+              <td role="cell" className={mitadCls}><span className={etiquetaMovilCls}>Vendedor</span>{vendedor(f.vendedor_id)}</td>
+              <td role="cell" className={productoCls}><span className="sr-only lg:hidden">Producto </span><span className="text-base font-semibold lg:text-sm lg:font-normal">{producto(f.producto_id)}</span></td>
+              <td role="cell" className={numeroCls}><span className={etiquetaMovilCls}>Despachado</span>{formatMiles(f.despachado)}</td>
+              <td role="cell" className={numeroCls}><span className={etiquetaMovilCls}>Vendido</span>{formatMiles(f.vendido)}</td>
+              <td role="cell" className={numeroCls}><span className={etiquetaMovilCls}>Devuelto</span>{formatMiles(f.devuelto)}</td>
+              <td role="cell" className={numeroCls}><span className={etiquetaMovilCls}>Mermas</span>{formatMiles(f.mermas)}</td>
+              <td role="cell" className={`${anchaCls} tabular-nums lg:text-right`}><span className={etiquetaMovilCls}>Saldo de movimientos del día</span><b>{formatMiles(f.esperado_en_carga)}</b></td>
+              <td role="cell" className={anchaCls}><span className={etiquetaMovilCls}>Comparación de carga</span><Comparacion fila={f} /></td>
             </tr>
           ))}
         </tbody>
