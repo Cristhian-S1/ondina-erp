@@ -7,7 +7,7 @@ import { formatMiles } from '../../../lib/format'
 import CampoFormulario from '../../../components/CampoFormulario'
 import InputNumerico from '../../../components/InputNumerico'
 
-export default function FilaProductoVenta({ control, index, productos, seleccionados, carga, onQuitar, puedeQuitar }: {
+export default function FilaProductoVenta({ control, index, productos, seleccionados, carga, onQuitar, puedeQuitar, precioEditable = true }: {
   control: Control<RegistrarVentaFormInput, unknown, RegistrarVentaForm>
   index: number
   productos: ProductoVenta[]
@@ -15,6 +15,8 @@ export default function FilaProductoVenta({ control, index, productos, seleccion
   carga: Map<string, number>
   onQuitar: () => void
   puedeQuitar: boolean
+  // #150: el vendedor vende a precio de lista; la base lo aplica igual aunque se envíe otro.
+  precioEditable?: boolean
 }) {
   const producto = useController({ control, name: `detalles.${index}.productoId` })
   const cantidad = useController({ control, name: `detalles.${index}.cantidad` })
@@ -69,7 +71,9 @@ export default function FilaProductoVenta({ control, index, productos, seleccion
     </td>
     <td role="cell" className={`grow basis-full min-[400px]:basis-[calc(40%-0.375rem)] sm:basis-[calc(50%-0.375rem)] ${etiquetaPareja} ${etiquetaEnTabla} ${celda}`}>
       <CampoFormulario etiqueta={<>Precio unitario{' '}<span className="sr-only">de {nombre}</span></>} error={precio.fieldState.error?.message}>
-        {atributos => <InputNumerico {...atributos} {...precio.field} value={Number(precio.field.value) || 0} onChange={valor => precio.field.onChange(valor ?? 0)} conFlechas={false} />}
+        {atributos => precioEditable
+          ? <InputNumerico {...atributos} {...precio.field} value={Number(precio.field.value) || 0} onChange={valor => precio.field.onChange(valor ?? 0)} conFlechas={false} />
+          : <input {...atributos} type="text" readOnly value={`$ ${formatMiles(Number(precio.field.value) || 0)}`} className="block min-h-11 w-full rounded-lg border border-slate-200 bg-slate-100 px-3 text-slate-900" />}
       </CampoFormulario>
     </td>
     <td role="cell" className={`flex min-w-0 grow basis-0 flex-col self-center text-sm font-semibold text-slate-900 @4xl:table-cell ${celda}`}><span className="text-xs font-medium text-slate-600 @4xl:hidden">Subtotal</span><span>$ {formatMiles(subtotal)}</span></td>
