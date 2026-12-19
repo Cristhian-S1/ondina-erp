@@ -1,9 +1,9 @@
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { obtenerProductos, obtenerTiposEmpaque } from '../../../lib/catalog'
 import {
   HISTORIAL_PAGINA, actualizarUsuario, cambiarEstadoUsuario, crearUsuario, listarUsuarios, restablecerPassword,
   configurarDiasInactividad, guardarProducto, nuevaReglaComision, obtenerHistorialCliente, obtenerReglasComision,
-  obtenerReporte, obtenerRutaVendedor, obtenerSeguimientoClientes, obtenerVendedores,
+  obtenerPaginaAuditoria, obtenerReporte, obtenerRutaVendedor, obtenerSeguimientoClientes, obtenerVendedores,
   type FiltrosReporte, type ProductoInput, type UsuarioInput,
 } from '../api'
 import type { TipoProducto } from '../../../types'
@@ -86,5 +86,13 @@ export function useRutaVendedor(vendedorId: string, fecha: string) {
     queryKey: ['administracion', 'ruta', vendedorId, fecha],
     queryFn: () => obtenerRutaVendedor(vendedorId, fecha),
     enabled: !!vendedorId && !!fecha,
+  })
+}
+
+export function useAuditoria(pagina: number, tabla: string) {
+  return useQuery({
+    queryKey: ['auditoria', tabla, pagina],
+    queryFn: () => obtenerPaginaAuditoria({ pagina, tabla: tabla || undefined }),
+    placeholderData: keepPreviousData,
   })
 }
