@@ -16,7 +16,7 @@ export function useCrearCliente(sucursalSeleccionada?: string) {
       if (esAdmin) {
         const vendedores = await obtenerVendedoresSucursal(sucursalId)
         if (!vendedores.some((vendedor) => vendedor.id === input.vendedor_id)) {
-          throw new Error('Selecciona un vendedor activo de la sucursal elegida')
+          throw new Error('Selecciona un vendedor activo')
         }
       }
       const payload: CrearClientePayload = {

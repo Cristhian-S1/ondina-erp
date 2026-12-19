@@ -24,9 +24,9 @@ describe('HU-16 · Ubicaciones', () => {
       { id: 2, latitud: -18.5, longitud: -70.31, precision_m: null, registrado_en: '2026-12-17T13:15:00Z' },
     ])
     renderWithProviders(<Ubicaciones />, { perfil: admin as never })
-    expect(screen.getByText('Elige sucursal y vendedor para ver su ruta.')).toBeInTheDocument()
-    fireEvent.change(await screen.findByLabelText('Sucursal'), { target: { value: 's1' } })
-    fireEvent.change(await screen.findByLabelText('Vendedor'), { target: { value: 'v1' } })
+    expect(screen.getByText('Elige un vendedor para ver su ruta.')).toBeInTheDocument()
+    await screen.findByRole('option', { name: 'Ana Pérez' })
+    fireEvent.change(screen.getByLabelText('Vendedor'), { target: { value: 'v1' } })
     expect(await screen.findByText('mapa con 2 puntos')).toBeInTheDocument()
     expect(screen.getByText('± 12 m')).toBeInTheDocument()
     expect(api.obtenerRutaVendedor).toHaveBeenCalledWith('v1', expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/))
@@ -35,8 +35,8 @@ describe('HU-16 · Ubicaciones', () => {
   it('explica cuando no hay puntos', async () => {
     vi.mocked(api.obtenerRutaVendedor).mockResolvedValue([])
     renderWithProviders(<Ubicaciones />, { perfil: admin as never })
-    fireEvent.change(await screen.findByLabelText('Sucursal'), { target: { value: 's1' } })
-    fireEvent.change(await screen.findByLabelText('Vendedor'), { target: { value: 'v1' } })
+    await screen.findByRole('option', { name: 'Ana Pérez' })
+    fireEvent.change(screen.getByLabelText('Vendedor'), { target: { value: 'v1' } })
     expect(await screen.findByText(/Sin puntos ese día/)).toBeInTheDocument()
   })
 })

@@ -58,7 +58,7 @@ function ClientesCartera() {
           <h1 className="text-2xl font-bold text-slate-900">Clientes</h1>
           <p className="mt-1 text-sm text-slate-600">
             {esAdmin
-              ? 'Cartera de clientes por vendedor: elige sucursal y vendedor.'
+              ? 'Cartera de clientes por vendedor: elige un vendedor.'
               : 'Cartera de clientes de tu ruta.'}
           </p>
         </div>
@@ -79,7 +79,7 @@ function ClientesCartera() {
             </select>
           </label>
           {vendedores.isLoading && <p role="status" className="text-sm text-slate-600">Cargando vendedores...</p>}
-          {vendedores.error ? <EstadoVista variante="error" mensaje="No fue posible cargar los vendedores." onReintentar={() => void vendedores.refetch()} /> : sucursalId && vendedores.isSuccess && vendedores.data.length === 0 && <p className="text-sm text-slate-600">No hay vendedores activos en esta sucursal.</p>}
+          {vendedores.error ? <EstadoVista variante="error" mensaje="No fue posible cargar los vendedores." onReintentar={() => void vendedores.refetch()} /> : sucursalId && vendedores.isSuccess && vendedores.data.length === 0 && <p className="text-sm text-slate-600">No hay vendedores activos.</p>}
         </div>
       </div>}
 
@@ -91,7 +91,7 @@ function ClientesCartera() {
       )}
 
       {faltaSeleccion ? (
-        <EstadoVista variante="vacio" mensaje="Selecciona una sucursal y un vendedor para consultar su cartera." />
+        <EstadoVista variante="vacio" mensaje="Selecciona un vendedor para consultar su cartera." />
       ) : error ? (
         <EstadoVista
           variante="error"

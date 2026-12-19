@@ -486,11 +486,13 @@ it('FX R1-02 · conserva lista, modal y borrador durante un refetch fallido', as
   expect(within(screen.getByRole('dialog')).getByRole('button', { name: 'Reintentar' })).toBeInTheDocument()
 })
 
-it('FX R1-05/06 · bloquea sucursal durante RPC y conserva clave al reintentar', async () => {
+it('FX R1-05/06 · con varias sucursales bloquea el selector durante RPC y conserva clave al reintentar', async () => {
   let resolver!: (value: { error: string | null }) => void
   vi.mocked(catalog.obtenerProductos).mockResolvedValue([hielo])
   vi.mocked(api.obtenerStockBodega).mockResolvedValue([stockHielo])
   vi.mocked(api.crearDespacho).mockReturnValueOnce(new Promise(r => { resolver = r })).mockResolvedValue({ error: null })
+  // El selector solo existe si hay más de una sucursal activa.
+  vi.mocked(catalog.obtenerSucursales).mockResolvedValue([sucursal, { ...sucursal, id: 'suc-2', nombre: 'Sur' }])
   renderWithProviders(<Despachos />, { perfil: makePerfil({ rol: 'administrador' }) })
   fireEvent.click(await screen.findByRole('button', { name: 'Nuevo despacho' }))
   fireEvent.change(screen.getByLabelText('Vendedor'), { target: { value: vendedor.id } })
@@ -521,7 +523,7 @@ it('FX R1-02 · fallo del catálogo de sucursales no desmonta un ámbito ya carg
   vi.setSystemTime(new Date(Date.now() + 31000))
   await act(async () => { focusManager.setFocused(false); focusManager.setFocused(true) })
   await waitFor(() => expect(catalog.obtenerSucursales).toHaveBeenCalledTimes(2))
-  await waitFor(() => expect(document.querySelector('[role="alert"]')).toHaveTextContent('No fue posible actualizar las sucursales'))
+  await waitFor(() => expect(document.querySelector('[role="alert"]')).toHaveTextContent('No fue posible actualizar los datos de la bodega'))
   expect(screen.getByLabelText('Cantidad')).toHaveValue('4')
 })
 

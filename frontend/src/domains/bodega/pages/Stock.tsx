@@ -146,12 +146,12 @@ export default function Stock() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-slate-900">Stock</h1>
-        <p className="mt-1 text-sm text-slate-600">Consulta existencias por sucursal.</p>
+        <p className="mt-1 text-sm text-slate-600">Consulta existencias de productos y envases.</p>
       </div>
 
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="w-full max-w-sm">
-          {esAdmin ? (
+          {sucursales.length <= 1 ? null : esAdmin ? (
             <label className={labelCls}>
               Sucursal
               <select
@@ -198,7 +198,7 @@ export default function Stock() {
       ) : tab === 'productos' ? (
         <SeccionStock titulo="Productos en bodega">
           {filasProductos.length === 0 ? (
-            <div role="status"><EstadoVista variante="vacio" mensaje="Sin registros de stock de productos para esta sucursal." /></div>
+            <div role="status"><EstadoVista variante="vacio" mensaje="Sin registros de stock de productos." /></div>
           ) : (
             <div className="sm:overflow-x-auto">
               <table role="table" className={tablaCls}>
@@ -225,7 +225,7 @@ export default function Stock() {
       ) : (
         <SeccionStock titulo="Envases">
           {filasEnvases.length === 0 ? (
-            <div role="status"><EstadoVista variante="vacio" mensaje="Sin registros de envases para esta sucursal." /></div>
+            <div role="status"><EstadoVista variante="vacio" mensaje="Sin registros de envases." /></div>
           ) : (
             <div className="sm:overflow-x-auto">
               <table role="table" className={tablaCls}>

@@ -389,6 +389,7 @@ it('FX R1-06 · devolución bloquea el ámbito mientras la RPC está en vuelo', 
   vi.mocked(api.obtenerDespachos).mockResolvedValue([makeDespachoHoy()])
   vi.mocked(api.obtenerDetallesDespacho).mockResolvedValue([detalle])
   vi.mocked(api.registrarDevolucion).mockReturnValueOnce(new Promise(r => { resolver = r }))
+  vi.mocked(catalog.obtenerSucursales).mockResolvedValue([sucursal, { ...sucursal, id: 'suc-2', nombre: 'Sur' }])
   renderWithProviders(<Devoluciones />, { perfil: makePerfil({ rol: 'administrador' }) })
   fireEvent.click(await screen.findByRole('button', { name: /Ana López/ }))
   fireEvent.change(screen.getByLabelText('Cantidad a devolver de Bidón POL'), { target: { value: '2' } })

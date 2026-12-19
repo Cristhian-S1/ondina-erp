@@ -26,7 +26,7 @@ function nombreActor(id: string, perfil: Perfil, recursos: RecursosDespacho): st
 export default function ListaMermas({ filas, recursos, perfil, puedeAnular, ocupado, onAnular }: Props) {
   return (
     <div className="sm:overflow-x-auto">
-      <table role="table" className={tablaCls} aria-label="Mermas de la sucursal">
+      <table role="table" className={tablaCls} aria-label="Mermas registradas">
         <thead role="rowgroup" className={theadCls}>
           <tr role="row" className="border-b border-slate-100 bg-slate-50">
             <th role="columnheader" scope="col" className={thCls}>Fecha</th>

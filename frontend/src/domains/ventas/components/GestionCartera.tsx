@@ -36,7 +36,7 @@ export default function GestionCartera({ modo, sucursalId, vendedorId, vendedorN
           <p className="text-sm text-slate-600">Todos sus clientes activos se reparten en orden entre los vendedores que elijas.</p>
           <fieldset className="space-y-2">
             <legend className={labelCls}>Vendedores de destino</legend>
-            {otros.length === 0 && <p className="text-sm text-slate-600">No hay otros vendedores activos en la sucursal.</p>}
+            {otros.length === 0 && <p className="text-sm text-slate-600">No hay otros vendedores activos.</p>}
             {otros.map((v) => (
               <label key={v.id} className="flex min-h-11 items-center gap-2 text-sm">
                 <input type="checkbox" checked={destinos.includes(v.id)}

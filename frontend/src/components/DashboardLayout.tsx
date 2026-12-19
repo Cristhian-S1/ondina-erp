@@ -61,27 +61,6 @@ export default function DashboardLayout() {
   const { pathname } = useLocation()
   const modalAbierto = mobileOpen && !desktop
 
-  // El nombre se guarda junto al ámbito (perfil + sucursal) al que pertenece: si
-  // el perfil cambia y la lectura nueva falla, no se muestra la sucursal anterior.
-  const [sucursalLeida, setSucursalLeida] = useState<{ clave: string; nombre: string } | null>(null)
-  const sucursalId = perfil?.sucursal_id ?? null
-  const claveSucursal = sucursalId ? `${perfil?.id ?? ''}:${sucursalId}` : null
-  const sucursalNombre = sucursalLeida && sucursalLeida.clave === claveSucursal ? sucursalLeida.nombre : null
-
-  // Nombre de sucursal para el drawer móvil. Import dinámico: el layout no debe
-  // instanciar el cliente Supabase al cargarse; un fallo deja el texto genérico.
-  useEffect(() => {
-    if (!modalAbierto || !sucursalId) return
-    let activo = true
-    import('../lib/dashboard')
-      .then((m) => m.obtenerSucursalDashboard(sucursalId))
-      .then((data) => {
-        if (activo && claveSucursal) setSucursalLeida(data?.nombre ? { clave: claveSucursal, nombre: data.nombre } : null)
-      })
-      .catch(() => {})
-    return () => { activo = false }
-  }, [modalAbierto, sucursalId, claveSucursal])
-
   useEffect(() => {
     if (!modalAbierto) return
     const opener = menuButton.current
@@ -179,9 +158,6 @@ export default function DashboardLayout() {
             <div className="min-w-0 text-sm text-white">
               <p className="truncate font-semibold">{perfil.nombres} {perfil.apellidos}</p>
               <p className="text-xs text-slate-300">{rolEtiqueta[perfil.rol]}</p>
-              <p className="truncate text-xs text-slate-300">
-                {perfil.sucursal_id ? (sucursalNombre ?? 'Sucursal asignada') : perfil.rol === 'administrador' || perfil.rol === 'dueno' ? 'Todas las sucursales' : 'Sin sucursal asignada'}
-              </p>
             </div>
             <button
               type="button"

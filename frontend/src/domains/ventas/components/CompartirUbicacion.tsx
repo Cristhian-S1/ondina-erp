@@ -52,7 +52,7 @@ export default function CompartirUbicacion() {
             : estado.tipo === 'activo' && estado.fueraHorario ? 'Fuera del horario de jornada: no se guarda.'
             : estado.tipo === 'activo' && estado.ultimo ? `Último punto guardado: ${fmtFechaHora(estado.ultimo)}`
             : activo ? 'Buscando ubicación...'
-            : 'Solo se comparte con la app abierta, en horario de jornada, y la ve la administración de tu sucursal.'}
+            : 'Solo se comparte con la app abierta, en horario de jornada, y solo la ve la administración.'}
         </p>
       </div>
       <button type="button" aria-pressed={activo}
