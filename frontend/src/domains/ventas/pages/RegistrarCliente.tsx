@@ -177,7 +177,7 @@ export default function RegistrarCliente({ open, onClose, sucursalId: sucursalEx
         noValidate
       >
         {!editando && esAdmin && sucursalExterna === undefined && <SucursalSelector value={sucursalId} onChange={(id) => { setSucursalLocal(id); setValue('vendedor_id', '') }} disabled={crear.isPending} />}
-        {!editando && esAdmin && !sucursalId && <p className="text-sm text-slate-600">Selecciona una sucursal y un vendedor para registrar el cliente.</p>}
+        {!editando && esAdmin && !sucursalId && <p className="text-sm text-slate-600">Selecciona un vendedor para registrar el cliente.</p>}
         {!editando && esAdmin && <>
           <CampoFormulario etiqueta="Vendedor responsable" error={errors.vendedor_id?.message}>
             {atributos => <select {...atributos} disabled={!sucursalId || vendedores.isLoading || !!vendedores.error || crear.isPending} {...register('vendedor_id')}>
@@ -186,7 +186,7 @@ export default function RegistrarCliente({ open, onClose, sucursalId: sucursalEx
             </select>}
           </CampoFormulario>
           {vendedores.isLoading && <EstadoVista variante="cargando" mensaje="Cargando vendedores..." />}
-          {sucursalId && vendedores.isSuccess && vendedores.data.length === 0 && <EstadoVista variante="vacio" mensaje="No hay vendedores activos en esta sucursal." />}
+          {sucursalId && vendedores.isSuccess && vendedores.data.length === 0 && <EstadoVista variante="vacio" mensaje="No hay vendedores activos." />}
           {vendedores.error && <EstadoVista variante="error" mensaje="No fue posible cargar los vendedores. Inténtalo de nuevo." onReintentar={() => void vendedores.refetch()} />}
         </>}
         <CampoFormulario etiqueta="Nombre" error={errors.nombre?.message}>

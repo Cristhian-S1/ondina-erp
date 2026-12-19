@@ -181,6 +181,7 @@ describe('FE-05 / FE-06 · lectura de stock', () => {
 it('FE-06 · descarta la respuesta pendiente al quitar la sucursal y libera Actualizar', async () => {
   let resolver!: (data: StockBodega[]) => void
   vi.mocked(api.obtenerStockBodega).mockReturnValue(new Promise((res) => { resolver = res }))
+  vi.mocked(catalog.obtenerSucursales).mockResolvedValue([sucursal, { ...sucursal, id: 'suc-2', nombre: 'Sur' }])
   renderWithProviders(<Stock />, { perfil: makePerfil({ rol: 'administrador' }) })
   fireEvent.change(await screen.findByLabelText('Sucursal'), { target: { value: '' } })
   await act(async () => { resolver(stockProductos) })

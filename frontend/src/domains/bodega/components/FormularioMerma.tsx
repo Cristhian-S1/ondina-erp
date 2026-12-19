@@ -143,7 +143,7 @@ export default function FormularioMerma({ sucursalId, recursos, despachosDelDia,
         )}
         {origen === 'despacho' && errorDespachos && <p role="alert" className={`${errorTextCls} sm:col-span-2`}>No fue posible cargar los despachos del día.</p>}
         {origen === 'despacho' && !errorDespachos && despachosDelDia.length === 0 && (
-          <p className="text-sm text-slate-600 sm:col-span-2">No hay despachos activos hoy para esta sucursal.</p>
+          <p className="text-sm text-slate-600 sm:col-span-2">No hay despachos activos hoy.</p>
         )}
         {itemEsProducto ? (
           <CampoFormulario etiqueta="Producto" error={errores.producto_id ?? errores.tipo_empaque_id}>

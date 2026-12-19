@@ -42,7 +42,7 @@ export default function Ubicaciones() {
         </label>
       </div>
 
-      {!vendedorId ? <EstadoVista variante="vacio" mensaje="Elige sucursal y vendedor para ver su ruta." />
+      {!vendedorId ? <EstadoVista variante="vacio" mensaje="Elige un vendedor para ver su ruta." />
         : ruta.isPending ? <EstadoVista variante="cargando" mensaje="Cargando ruta..." />
         : ruta.error ? <EstadoVista variante="error" mensaje={ruta.error.message} onReintentar={() => void ruta.refetch()} />
         : ruta.data.length === 0 ? <EstadoVista variante="vacio" mensaje="Sin puntos ese día: el vendedor no compartió su ubicación o fue fuera de jornada." />

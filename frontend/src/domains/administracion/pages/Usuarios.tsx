@@ -1,10 +1,8 @@
 import { useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
 import { useAuth } from '../../../context/auth-context'
 import Dialog from '../../../components/Dialog'
 import EstadoVista from '../../../components/EstadoVista'
 import SucursalSelector from '../../../components/SucursalSelector'
-import { obtenerSucursales } from '../../../lib/catalog'
 import { btnPrimary, btnSecondary, cardCls, errorBlockCls, inputCls, labelCls } from '../../../lib/ui'
 import type { Role } from '../../../types'
 import type { Usuario } from '../api'
@@ -62,8 +60,7 @@ function FormularioUsuario({ usuario, gestion, esGlobal, sucursalPropia, onClose
         </label>
         {esGlobal && form.rol !== 'dueno' && <SucursalSelector value={form.sucursal} onChange={(id) => setForm({ ...form, sucursal: id })} />}
       </div>
-      {form.rol === 'dueno' && <p className="text-xs text-slate-600">El dueño ve reportes y clientes de todas las sucursales, sin poder modificar nada.</p>}
-      {esGlobal && form.rol === 'administrador' && !form.sucursal && <p className="text-xs text-slate-600">Sin sucursal = administración general (ve y gestiona todas las sucursales).</p>}
+      {form.rol === 'dueno' && <p className="text-xs text-slate-600">El dueño ve reportes y clientes, sin poder modificar nada.</p>}
       {!inicial && (
         <div className="grid gap-4 sm:grid-cols-2">
           <label className={labelCls}>Correo de acceso<input className={inputCls} type="email" autoComplete="off" value={form.email} onChange={set('email')} /></label>
@@ -109,9 +106,7 @@ function FormularioPassword({ usuario, gestion, onClose }: { usuario: Usuario; g
 export default function Usuarios() {
   const { perfil } = useAuth()
   const esGlobal = !perfil?.sucursal_id
-  const [filtroSucursal, setFiltroSucursal] = useState('')
-  const gestion = useUsuarios(esGlobal ? filtroSucursal || undefined : undefined)
-  const sucursales = useQuery({ queryKey: ['sucursales'], queryFn: obtenerSucursales })
+  const gestion = useUsuarios()
   const [busqueda, setBusqueda] = useState('')
   const [editando, setEditando] = useState<Usuario | 'nuevo' | null>(null)
   const [clave, setClave] = useState<Usuario | null>(null)
@@ -120,7 +115,6 @@ export default function Usuarios() {
 
   const texto = busqueda.trim().toLowerCase()
   const lista = (gestion.lista.data ?? []).filter((u) => !texto || `${u.nombres} ${u.apellidos} ${u.email}`.toLowerCase().includes(texto))
-  const nombreSucursal = (id: string | null) => id ? sucursales.data?.find((s) => s.id === id)?.nombre ?? 'Sucursal' : 'Todas (general)'
 
   function confirmarEstado() {
     if (!estado) return
@@ -135,7 +129,7 @@ export default function Usuarios() {
         <div>
           <h1 className="text-2xl font-bold text-slate-900">Usuarios</h1>
           <p className="mt-1 text-sm text-slate-600">
-            {esGlobal ? 'Cuentas de todas las sucursales.' : 'Vendedores, bodega y producción de tu sucursal.'} Las cuentas no se borran: se desactivan y conservan su historial.
+            {esGlobal ? 'Cuentas de vendedores, bodega, producción y administración.' : 'Cuentas de vendedores, bodega y producción.'} Las cuentas no se borran: se desactivan y conservan su historial.
           </p>
         </div>
         <button type="button" className={btnPrimary} onClick={() => setEditando('nuevo')}>Nuevo usuario</button>
@@ -144,7 +138,6 @@ export default function Usuarios() {
       {aviso && <p role="status" className={errorBlockCls}>{aviso}</p>}
 
       <div className={`${cardCls} grid gap-4 p-4 sm:grid-cols-2`}>
-        {esGlobal && <SucursalSelector value={filtroSucursal} onChange={setFiltroSucursal} />}
         <label className={labelCls}>Buscar<input className={inputCls} value={busqueda} placeholder="Nombre o correo" onChange={(e) => setBusqueda(e.target.value)} /></label>
       </div>
 
@@ -156,7 +149,7 @@ export default function Usuarios() {
             <div>
               <p className="font-medium text-slate-900">{u.nombres} {u.apellidos}{u.id === perfil?.id ? ' (tú)' : ''}</p>
               <p className="break-all text-sm text-slate-600">{u.email}</p>
-              <p className="text-sm text-slate-600">{etiquetaRol(u.rol)} · {nombreSucursal(u.sucursal_id)}{u.activo ? '' : ' · Inactivo'}</p>
+              <p className="text-sm text-slate-600">{etiquetaRol(u.rol)}{u.activo ? '' : ' · Inactivo'}</p>
             </div>
             <div className="flex flex-wrap gap-2">
               <button type="button" className={btnSecondary} onClick={() => setEditando(u)} aria-label={`Editar ${u.nombres} ${u.apellidos}`}>Editar</button>

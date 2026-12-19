@@ -59,7 +59,7 @@ function MermasSucursal({ sucursalId, setOcupado }: { sucursalId: string; setOcu
         onRegistrada={async () => { await invalidar() }} />
       <section className={`${cardCls} min-w-0`}>
         <div className="flex flex-wrap items-end justify-between gap-3 border-b border-slate-100 px-5 py-4">
-          <h2 className="text-base font-semibold text-slate-900">Mermas de la sucursal</h2>
+          <h2 className="text-base font-semibold text-slate-900">Mermas registradas</h2>
           <div className="flex flex-wrap items-end gap-3">
             <label className={labelCls}>Origen
               <select className={inputCls} value={origenFiltro} onChange={e => setOrigenFiltro(e.target.value as OrigenMerma | '')}>
@@ -84,7 +84,7 @@ function MermasSucursal({ sucursalId, setOcupado }: { sucursalId: string; setOcu
         ) : <>
           {lista.isError && <div role="alert" className="m-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-800">No fue posible actualizar. Se conservan los últimos datos disponibles. <button type="button" className={btnSecondary} onClick={() => void lista.refetch()}>Reintentar</button></div>}
           {lista.data.filas.length === 0 ? (
-            <div role="status"><EstadoVista variante="vacio" mensaje={origenFiltro || estadoFiltro ? 'No hay mermas con los filtros seleccionados.' : 'Aún no hay mermas registradas para esta sucursal.'} /></div>
+            <div role="status"><EstadoVista variante="vacio" mensaje={origenFiltro || estadoFiltro ? 'No hay mermas con los filtros seleccionados.' : 'Aún no hay mermas registradas.'} /></div>
           ) : (
             <ListaMermas filas={lista.data.filas} recursos={recursos.data} perfil={perfil} puedeAnular={esAdmin}
               ocupado={ocupadoLocal} onAnular={merma => { cerrar(); setMermaAnular(merma) }} />

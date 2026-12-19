@@ -59,7 +59,6 @@ export default function SeguimientoClientes() {
         <p className="mt-1 text-sm text-slate-600">Compras por cliente e inactivos para contactar. Toca un cliente para ver su historial.</p>
       </div>
       {esGlobal && <SucursalSelector value={sucursalId} onChange={setSucursalId} />}
-      {esGlobal && !sucursalId && <p className="text-sm text-slate-600">Sin sucursal elegida se muestran todas.</p>}
 
       {clientes.isPending ? <EstadoVista variante="cargando" mensaje="Cargando clientes..." />
         : clientes.error ? <EstadoVista variante="error" mensaje={clientes.error.message} onReintentar={() => void clientes.refetch()} />
