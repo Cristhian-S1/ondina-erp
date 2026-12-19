@@ -624,9 +624,9 @@ it('M2 · cada producto del despacho es una tarjeta con encabezado, controles y 
   expect(tarjetas).toHaveLength(2)
   expect(within(dialogo).getByText('2 líneas')).toBeInTheDocument()
   fireEvent.change(within(tarjetas[0]).getByLabelText('Producto'), { target: { value: producto.id } })
-  expect(within(tarjetas[0]).getByText('Línea 1')).toBeInTheDocument()
+  expect(within(tarjetas[0]).queryByText('Línea 1')).not.toBeInTheDocument()
   expect(within(tarjetas[0]).getAllByText('Bidón POL').length).toBeGreaterThan(0)
-  expect(within(tarjetas[1]).getByText('Línea 2')).toBeInTheDocument()
+  expect(within(tarjetas[1]).queryByText('Línea 2')).not.toBeInTheDocument()
   expect(within(tarjetas[1]).getByText('Sin producto seleccionado')).toBeInTheDocument()
   for (const tarjeta of tarjetas) {
     expect(tarjeta).toHaveClass('border', 'rounded-xl')
