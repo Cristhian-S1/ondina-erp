@@ -152,7 +152,7 @@ export default function Usuarios() {
         : gestion.lista.error ? <EstadoVista variante="error" mensaje={gestion.lista.error.message} onReintentar={() => void gestion.lista.refetch()} />
         : lista.length === 0 ? <EstadoVista variante="vacio" mensaje="No hay usuarios que coincidan." />
         : <ul className="grid gap-3 lg:grid-cols-2">{lista.map((u) => (
-          <li key={u.id} className={`${cardCls} space-y-3 p-4 ${u.activo ? '' : 'opacity-70'}`}>
+          <li key={u.id} className={`${cardCls} space-y-3 p-4 ${u.activo ? '' : 'border-dashed bg-slate-50!'}`}>
             <div>
               <p className="font-medium text-slate-900">{u.nombres} {u.apellidos}{u.id === perfil?.id ? ' (tú)' : ''}</p>
               <p className="break-all text-sm text-slate-600">{u.email}</p>
