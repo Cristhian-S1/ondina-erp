@@ -218,7 +218,7 @@ export default function ModalNuevoDespacho({ open, sucursalId, recursos, errorLe
 
       {vendedorId && (
         <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
+          <p className="text-sm font-medium text-slate-600">
             Carga actual del vendedor
           </p>
           {cargaVendedorSeleccionado.length === 0 ? (

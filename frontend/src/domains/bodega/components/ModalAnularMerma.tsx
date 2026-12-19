@@ -74,7 +74,7 @@ export default function ModalAnularMerma({ merma, recursos, setOcupado, onClose,
       description="La merma queda registrada como anulada y su efecto sobre el stock se compensa en la base de datos.">
       {merma && <>
         <p className="text-sm text-slate-700">
-          {nombreItemMerma(merma, recursos)} · {formatMiles(merma.cantidad)} u. · {fmtFechaHora(merma.creado_en)}
+          {nombreItemMerma(merma, recursos)}, {formatMiles(merma.cantidad)} u., {fmtFechaHora(merma.creado_en)}
         </p>
         <p className="text-xs text-slate-600">Motivo original: {merma.motivo}</p>
         {error && <p role="alert" className={errorBlockCls}>{error}</p>}

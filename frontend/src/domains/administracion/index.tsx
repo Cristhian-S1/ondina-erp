@@ -18,14 +18,14 @@ const pages = {
 }
 
 const administracionModule: DomainModule = {
-  name: 'administracion',
+  name: 'administracion', titulo: 'Administración',
   nav: [
-    { path: '/reportes', label: 'Reportes', icon: BarChartIcon, roles: lecturaRoles },
-    { path: '/seguimiento-clientes', label: 'Clientes y alertas', icon: BellIcon, roles: lecturaRoles },
-    { path: '/ubicaciones', label: 'Geolocalización', icon: MapPinIcon, roles: allowedRoles },
-    { path: '/usuarios', label: 'Usuarios', icon: UsersIcon, roles: allowedRoles },
-    { path: '/administracion', label: 'Administración', icon: SettingsIcon, roles: allowedRoles },
-    { path: '/auditoria', label: 'Auditoría', icon: ShieldIcon, roles: allowedRoles },
+    { path: '/reportes', label: 'Reportes', descripcion: 'Ventas netas por período', icon: BarChartIcon, roles: lecturaRoles },
+    { path: '/seguimiento-clientes', label: 'Clientes y alertas', descripcion: 'Compras por cliente e inactivos', icon: BellIcon, roles: lecturaRoles },
+    { path: '/ubicaciones', label: 'Geolocalización', descripcion: 'Ruta del día de cada vendedor', icon: MapPinIcon, roles: allowedRoles },
+    { path: '/usuarios', label: 'Usuarios', descripcion: 'Cuentas, roles y contraseñas', icon: UsersIcon, roles: allowedRoles },
+    { path: '/administracion', label: 'Administración', descripcion: 'Catálogo y reglas de comisión', icon: SettingsIcon, roles: allowedRoles },
+    { path: '/auditoria', label: 'Auditoría', descripcion: 'Historial de cambios', proximamente: true, icon: ShieldIcon, roles: allowedRoles },
   ],
   routes: [
     { path: '/reportes', roles: lecturaRoles, element: <Suspense fallback={<EstadoVista variante="cargando" mensaje="Cargando página..." />}><pages.Reportes /></Suspense> },

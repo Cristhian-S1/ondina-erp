@@ -91,7 +91,7 @@ export default function HistorialDespachos({ pagina, productos, tiposEmpaque, de
                       <p className={`${d.vendedorDisponible ? 'truncate' : 'break-words'} text-sm font-semibold text-slate-900`}>
                         {d.vendedorNombre}
                       </p>
-                      <p className="text-xs text-slate-600">{fmtFechaHora(d.creado_en)} · Despacho #{d.id.slice(0, 8)}</p>
+                      <p className="text-xs text-slate-600">{fmtFechaHora(d.creado_en)}, despacho #{d.id.slice(0, 8)}</p>
                     </div>
                   </div>
                   <div className="flex min-w-0 flex-wrap items-center gap-2 sm:shrink-0">

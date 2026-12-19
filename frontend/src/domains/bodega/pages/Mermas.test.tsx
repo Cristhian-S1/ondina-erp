@@ -201,7 +201,7 @@ describe('HU-29 · Mermas · registro', () => {
     expect(within(form).getByText(/devolución en estado malo/)).toBeInTheDocument()
     expect(within(form).getByLabelText('Producto')).toBeDisabled()
     elegir('Despacho', 'd-1', form)
-    expect(within(form).getByRole('option', { name: /Vera Vendedora · \d\d:\d\d · #d-1/ })).toBeInTheDocument()
+    expect(within(form).getByRole('option', { name: /Vera Vendedora, \d\d:\d\d, #d-1/ })).toBeInTheDocument()
     const opciones = within(form).getAllByRole('option').map(o => o.textContent)
     expect(opciones).toContain('Hielo 5 kg')
     expect(opciones).not.toContain('Bidón POL')

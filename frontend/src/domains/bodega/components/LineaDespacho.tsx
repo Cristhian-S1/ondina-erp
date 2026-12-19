@@ -33,7 +33,7 @@ interface LineaDespachoProps {
 // Tarjeta por línea de producto del despacho (mismo lenguaje que FilaProductoVenta): insignia con
 // número, nombre como título, producto, disponibilidad y cantidad alineadas, y Quitar de 44 px.
 export default function LineaDespacho({
-  indice, lineaId, productoId, cantidad, productos, productosEnOtrasLineas, disponible, cargaVendedor,
+  lineaId, productoId, cantidad, productos, productosEnOtrasLineas, disponible, cargaVendedor,
   errorProducto, errorCantidad, atributosProducto, atributosCantidad, onProducto, onCantidad, onQuitar,
 }: LineaDespachoProps) {
   const elegido = productos.find((p) => p.id === productoId)
@@ -41,7 +41,6 @@ export default function LineaDespacho({
   return (
     <li data-testid="linea-despacho" className="@container min-w-0 list-none rounded-xl border border-slate-300 bg-white p-3 shadow-sm">
       <div className="flex items-center gap-2 border-b border-slate-200 pb-3">
-        <span className="shrink-0 rounded-full bg-brand-50 px-2.5 py-1 text-xs font-semibold text-brand-800">Línea {indice + 1}</span>
         <span className="min-w-0 flex-1 truncate text-base font-semibold text-slate-900">
           {elegido ? elegido.nombre : 'Sin producto seleccionado'}
         </span>

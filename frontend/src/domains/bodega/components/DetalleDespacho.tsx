@@ -24,7 +24,7 @@ export default function DetalleDespacho({ d, detalles, envases, devs, llegada, p
   return (
     <div id={`despacho-${d.id}`} className="space-y-3 border-t border-slate-100 px-4 py-3">
       <div>
-        <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
+        <p className="text-sm font-medium text-slate-600">
           Productos despachados
         </p>
         {detalles.length === 0 ? (
@@ -41,7 +41,7 @@ export default function DetalleDespacho({ d, detalles, envases, devs, llegada, p
                     'Producto'}
                   {det.es_ajuste && (
                     <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900">
-                      Ajuste · {fmtFechaHora(det.creado_en)}
+                      Ajuste del {fmtFechaHora(det.creado_en)}
                     </span>
                   )}
                 </span>
@@ -60,7 +60,7 @@ export default function DetalleDespacho({ d, detalles, envases, devs, llegada, p
 
       {envases.length > 0 && (
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
+          <p className="text-sm font-medium text-slate-600">
             Envases despachados
           </p>
           <ul className="mt-2 overflow-hidden rounded-lg border border-slate-200 bg-white">
@@ -85,12 +85,12 @@ export default function DetalleDespacho({ d, detalles, envases, devs, llegada, p
       {(devs.productos.length > 0 || devs.envases.length > 0) && (
         <div>
           <div className="flex items-center justify-between">
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
+            <p className="text-sm font-medium text-slate-600">
               Devoluciones
             </p>
             {llegada && (
               <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700">
-                Llegada · {fmtFecha(llegada)}
+                Llegada el {fmtFecha(llegada)}
               </span>
             )}
           </div>

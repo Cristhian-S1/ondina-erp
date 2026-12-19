@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { screen, waitFor, fireEvent } from '@testing-library/react'
 import { makePerfil, renderWithProviders } from '@/test/render'
 import Carga from './Carga'
-import Ventas from './Ventas'
+import ResumenCarga from '../components/ResumenCarga'
 
 vi.mock('@/lib/supabase', () => ({ supabase: {} }))
 vi.mock('@/domains/ventas/api', async (importOriginal) => {
@@ -72,7 +72,7 @@ describe('M2 · Carga compacta', () => {
 })
 
 describe('FE-05 / FE-12 · carga disponible', () => {
-  it.each([Carga, Ventas])('muestra carga agotada si todas las filas tienen cantidad cero (%s)', async (Pagina) => {
+  it.each([Carga, ResumenCarga])('muestra carga agotada si todas las filas tienen cantidad cero (%s)', async (Pagina) => {
     vi.mocked(api.obtenerCargaVendedor).mockResolvedValue([
       { producto_id: 'p1', vendedor_id: 'user-1', cantidad: 0, modificado_en: '2026-01-01T00:00:00Z', producto: null },
     ])
@@ -81,7 +81,7 @@ describe('FE-05 / FE-12 · carga disponible', () => {
     expect(screen.queryByText(/Aún no se te ha asignado/)).not.toBeInTheDocument()
   })
 
-  it.each([Carga, Ventas])('muestra error en vez de carga vacía cuando falla la lectura (%s)', async (Pagina) => {
+  it.each([Carga, ResumenCarga])('muestra error en vez de carga vacía cuando falla la lectura (%s)', async (Pagina) => {
     vi.mocked(api.obtenerCargaVendedor).mockRejectedValue(new Error('Fallo de consulta'))
     renderWithProviders(<Pagina />)
     expect(await screen.findByRole('alert')).toHaveTextContent('No fue posible cargar tu carga')
@@ -101,32 +101,23 @@ describe('FE-05 / FE-12 · carga disponible', () => {
 describe('UX-15 · copy por rol', () => {
   const admin = { perfil: makePerfil({ rol: 'administrador' }) }
 
-  it.each([Carga, Ventas])('vendedor ve "tu ruta"/carga propia (%s)', async (Pagina) => {
+  it.each([Carga])('vendedor ve "tu ruta"/carga propia (%s)', async (Pagina) => {
     vi.mocked(api.obtenerCargaVendedor).mockResolvedValue([])
     renderWithProviders(<Pagina />)
     expect(await screen.findByText('Aún no se te ha asignado carga hoy.')).toBeInTheDocument()
     expect(screen.getByText(/tu ruta/)).toBeInTheDocument()
   })
 
-  it.each([Carga, Ventas])('administrador no ve "tu ruta" y recibe un vacío explicativo (%s)', async (Pagina) => {
+  it.each([Carga])('administrador no ve "tu ruta" y recibe un vacío explicativo (%s)', async (Pagina) => {
     vi.mocked(api.obtenerCargaVendedor).mockResolvedValue([])
     renderWithProviders(<Pagina />, admin)
     expect(await screen.findByText(/Tu usuario no tiene carga asignada/)).toBeInTheDocument()
     expect(screen.queryByText(/tu ruta/i)).not.toBeInTheDocument()
   })
 
-  it('Ventas no usa jerga técnica ni repite CTAs de las tarjetas', async () => {
-    vi.mocked(api.obtenerCargaVendedor).mockResolvedValue([])
-    renderWithProviders(<Ventas />)
-    await screen.findByText(/Aún no se te ha asignado/)
-    expect(screen.queryByText(/atómica/i)).not.toBeInTheDocument()
-    expect(screen.getAllByRole('link', { name: /Registrar venta/ })).toHaveLength(1)
-    expect(screen.queryByRole('link', { name: 'Ver clientes' })).not.toBeInTheDocument()
-  })
-
-  it('Ventas: error con Reintentar que vuelve a leer', async () => {
+  it('el resumen de carga del inicio muestra error con Reintentar que vuelve a leer', async () => {
     vi.mocked(api.obtenerCargaVendedor).mockRejectedValueOnce(new Error('x')).mockResolvedValueOnce([])
-    renderWithProviders(<Ventas />)
+    renderWithProviders(<ResumenCarga />)
     expect(await screen.findByRole('alert')).toHaveTextContent('No fue posible cargar tu carga.')
     fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }))
     expect(await screen.findByText(/Aún no se te ha asignado/)).toBeInTheDocument()

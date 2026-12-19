@@ -56,7 +56,8 @@ export default function FichaCliente({ cliente, sucursalId, vendedorId, onClose,
         {cliente.latitud != null && cliente.longitud != null
           ? <a className="text-sm font-medium text-brand-700 underline" target="_blank" rel="noreferrer"
               href={`https://www.openstreetmap.org/?mlat=${cliente.latitud}&mlon=${cliente.longitud}#map=18/${cliente.latitud}/${cliente.longitud}`}>Ver ubicación en el mapa</a>
-          : <p className="text-sm text-slate-600">Sin ubicación registrada.</p>}
+          : cliente.direccion && <a className="text-sm font-medium text-brand-700 underline" target="_blank" rel="noreferrer"
+              href={`https://www.openstreetmap.org/search?query=${encodeURIComponent(cliente.direccion)}`}>Buscar la dirección en el mapa</a>}
         <button type="button" className={btnSecondary} onClick={() => onEditar(cliente)}>Editar ficha</button>
 
         <section className="space-y-3">

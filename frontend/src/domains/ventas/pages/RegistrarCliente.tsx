@@ -66,8 +66,6 @@ export default function RegistrarCliente({ open, onClose, sucursalId: sucursalEx
   const vendedores = useVendedoresSucursal(sucursalId)
   const crear = useCrearCliente(sucursalId)
   const actualizar = useActualizarCliente()
-  const [ubicacionError, setUbicacionError] = useState('')
-  const [buscandoUbicacion, setBuscandoUbicacion] = useState(false)
   const { toast, mostrar, cerrar } = useToast()
   const { reset: resetCreacion } = crear
   const registrado = (crear.isSuccess && !crear.data?.error) || actualizar.isSuccess
@@ -104,39 +102,18 @@ export default function RegistrarCliente({ open, onClose, sucursalId: sucursalEx
   }, [open, reset, resetCreacion, perfil, esAdmin, vendedorId, cliente])
 
   const vendedorElegido = useWatch({ control, name: 'vendedor_id' })
-  const latitud = useWatch({ control, name: 'latitud' })
-  const longitud = useWatch({ control, name: 'longitud' })
   const seleccionValida = editando || !esAdmin || (!!sucursalId && !!vendedores.data?.some((v) => v.id === vendedorElegido))
-  // El vendedor registra en terreno: la ubicación es obligatoria para él al crear.
-  const faltaUbicacion = !editando && !esAdmin && latitud == null
 
   if (!open) return null
 
   function cerrarDialogo() {
     const vendedorCreado = creadoPara.current
     creadoPara.current = null
-    setUbicacionError('')
     onClose()
     if (vendedorCreado !== null) onCreated?.(vendedorCreado)
   }
 
-  function usarUbicacion() {
-    if (!navigator.geolocation) { setUbicacionError('Este equipo no permite obtener la ubicación.'); return }
-    setBuscandoUbicacion(true)
-    setUbicacionError('')
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        setBuscandoUbicacion(false)
-        setValue('latitud', Number(pos.coords.latitude.toFixed(6)))
-        setValue('longitud', Number(pos.coords.longitude.toFixed(6)))
-      },
-      () => { setBuscandoUbicacion(false); setUbicacionError('No se pudo obtener la ubicación. Revisa el permiso de ubicación e inténtalo de nuevo.') },
-      { enableHighAccuracy: true, timeout: 15000 },
-    )
-  }
-
   function onSubmit(values: CrearClienteInput) {
-    if (faltaUbicacion) { setUbicacionError('Registra la ubicación del local con "Usar mi ubicación".'); return }
     if (!seleccionValida || envio.current) return
     envio.current = true
     if (cliente) {
@@ -228,22 +205,6 @@ export default function RegistrarCliente({ open, onClose, sucursalId: sucursalEx
           </div>
           {errors.dias_visita?.message && <p role="alert" className="mt-1 text-sm text-red-700">{errors.dias_visita.message}</p>}
         </fieldset>
-        <div className="space-y-2">
-          <p className="text-sm font-medium text-slate-700">Ubicación en el mapa</p>
-          <div className="flex flex-wrap items-center gap-3">
-            <button type="button" className={btnSecondary} onClick={usarUbicacion} disabled={buscandoUbicacion}>
-              {buscandoUbicacion ? 'Buscando ubicación...' : latitud != null ? 'Actualizar con mi ubicación' : 'Usar mi ubicación'}
-            </button>
-            {latitud != null && longitud != null && (
-              <a className="text-sm font-medium text-brand-700 underline" target="_blank" rel="noreferrer"
-                href={`https://www.openstreetmap.org/?mlat=${latitud}&mlon=${longitud}#map=18/${latitud}/${longitud}`}>
-                Ver en el mapa ({latitud}, {longitud})
-              </a>
-            )}
-          </div>
-          {ubicacionError && <p role="alert" className="text-sm text-red-700">{ubicacionError}</p>}
-          {faltaUbicacion && !ubicacionError && <p className="text-sm text-slate-600">Registra la ubicación estando en el local del cliente.</p>}
-        </div>
         <CampoFormulario etiqueta="Tipo de cliente" error={errors.tipo?.message}>
           {atributos => <select {...atributos} {...register('tipo')}>{TIPOS.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}</select>}
         </CampoFormulario>

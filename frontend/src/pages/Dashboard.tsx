@@ -1,12 +1,43 @@
+import { lazy, Suspense } from 'react'
+import { Link } from 'react-router-dom'
 import { useAuth } from '../context/auth-context'
+import { domains } from '../domains'
+import { btnPrimary } from '../lib/ui'
 import type { Role } from '../types'
+import type { NavItem } from '../types/module'
 
-const rolEstilos: Record<Role, { etiqueta: string; clase: string }> = {
-  vendedor: { etiqueta: 'Vendedor', clase: 'bg-sky-100 text-sky-700' },
-  bodega: { etiqueta: 'Bodega', clase: 'bg-amber-100 text-amber-800' },
-  produccion: { etiqueta: 'Producción', clase: 'bg-violet-100 text-violet-700' },
-  administrador: { etiqueta: 'Administrador', clase: 'bg-emerald-100 text-emerald-700' },
-  dueno: { etiqueta: 'Dueño (solo lectura)', clase: 'bg-slate-200 text-slate-800' },
+const ResumenCarga = lazy(() => import('../domains/ventas/components/ResumenCarga'))
+
+const rolEtiqueta: Record<Role, string> = {
+  vendedor: 'Vendedor',
+  bodega: 'Bodega',
+  produccion: 'Producción',
+  administrador: 'Administrador',
+  dueno: 'Dueño (solo lectura)',
+}
+
+// La tarea diaria de cada rol va primero, como botón; el resto queda en la lista.
+const PRINCIPAL: Partial<Record<Role, string>> = {
+  vendedor: '/ventas/registrar',
+  bodega: '/despachos',
+  produccion: '/produccion/registrar',
+}
+
+function Acceso({ item }: { item: NavItem }) {
+  return (
+    <li>
+      <Link
+        to={item.path}
+        className="flex min-h-16 items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 transition-colors hover:border-brand-300 hover:bg-brand-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+      >
+        <item.icon className="h-5 w-5 shrink-0 text-brand-700" />
+        <span className="min-w-0">
+          <span className="block text-sm font-semibold text-slate-900">{item.label}</span>
+          {item.descripcion && <span className="block text-xs text-slate-600">{item.descripcion}</span>}
+        </span>
+      </Link>
+    </li>
+  )
 }
 
 export default function Dashboard() {
@@ -14,51 +45,54 @@ export default function Dashboard() {
 
   if (!perfil) return null
 
-  const rol = rolEstilos[perfil.rol]
+  const grupos = domains
+    .map((module) => ({ titulo: module.titulo, items: module.nav.filter((item) => item.roles.includes(perfil.rol) && !item.proximamente) }))
+    .filter((grupo) => grupo.items.length > 0)
+  const principal = grupos.flatMap((grupo) => grupo.items).find((item) => item.path === PRINCIPAL[perfil.rol])
+  const PrincipalIcon = principal?.icon
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">
-          Hola, {perfil.nombres}
-        </h1>
+        <h1 className="text-2xl font-semibold text-slate-900">Inicio</h1>
+        <p className="mt-1 text-sm text-slate-600">{rolEtiqueta[perfil.rol]}</p>
       </div>
 
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
-          <h2 className="text-lg font-semibold text-slate-900">
-            {perfil.nombres} {perfil.apellidos}
-          </h2>
-          <span className={`rounded-full px-3 py-1 text-xs font-semibold ${rol.clase}`}>
-            {rol.etiqueta}
-          </span>
-        </div>
+      {principal && PrincipalIcon && (
+        <Link to={principal.path} className={`${btnPrimary} min-h-14 w-full text-base sm:w-auto sm:px-6`}>
+          <PrincipalIcon className="h-5 w-5" />
+          {principal.label}
+        </Link>
+      )}
 
-        <dl className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+      {perfil.rol === 'vendedor' && <Suspense fallback={null}><ResumenCarga /></Suspense>}
+
+      {grupos.map((grupo) => (
+        <section key={grupo.titulo} aria-label={grupos.length > 1 ? grupo.titulo : 'Accesos'}>
+          {grupos.length > 1 && <h2 className="mb-3 text-base font-semibold text-slate-900">{grupo.titulo}</h2>}
+          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {grupo.items.filter((item) => item !== principal).map((item) => <Acceso key={item.path} item={item} />)}
+          </ul>
+        </section>
+      ))}
+
+      <section aria-labelledby="tu-cuenta" className="rounded-xl border border-slate-200 bg-white px-4 py-4 sm:px-5">
+        <h2 id="tu-cuenta" className="text-base font-semibold text-slate-900">Tu cuenta</h2>
+        <dl className="mt-3 grid grid-cols-1 gap-3 text-sm sm:grid-cols-3">
           <div>
-            <dt className="text-xs font-medium uppercase tracking-wide text-slate-600">RUT</dt>
-            <dd className="mt-1 text-sm font-medium text-slate-900">
-              {perfil.rut ?? 'Sin RUT'}
-            </dd>
+            <dt className="text-slate-600">Nombre</dt>
+            <dd className="font-medium text-slate-900">{perfil.nombres} {perfil.apellidos}</dd>
           </div>
           <div>
-            <dt className="text-xs font-medium uppercase tracking-wide text-slate-600">
-              Teléfono
-            </dt>
-            <dd className="mt-1 text-sm font-medium text-slate-900">
-              {perfil.telefono ?? 'Sin teléfono'}
-            </dd>
+            <dt className="text-slate-600">RUT</dt>
+            <dd className="font-medium text-slate-900">{perfil.rut ?? 'Sin RUT'}</dd>
           </div>
           <div>
-            <dt className="text-xs font-medium uppercase tracking-wide text-slate-600">
-              Estado
-            </dt>
-            <dd className="mt-1 text-sm font-medium text-slate-900">
-              {perfil.activo ? 'Activo' : 'Inactivo'}
-            </dd>
+            <dt className="text-slate-600">Teléfono</dt>
+            <dd className="font-medium text-slate-900">{perfil.telefono ?? 'Sin teléfono'}</dd>
           </div>
         </dl>
-      </div>
+      </section>
     </div>
   )
 }

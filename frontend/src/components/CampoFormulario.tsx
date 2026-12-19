@@ -16,7 +16,7 @@ export default function CampoFormulario({ id: idExterno, etiqueta, error, descri
   id?: string
   descripcionId?: string
   alerta?: boolean
-  etiqueta: string
+  etiqueta: ReactNode
   error?: string
   children: (atributos: AtributosCampo) => ReactNode
 }) {
