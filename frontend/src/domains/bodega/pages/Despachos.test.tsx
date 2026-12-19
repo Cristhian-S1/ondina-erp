@@ -626,9 +626,9 @@ it('M2 · cada producto del despacho es una tarjeta con encabezado, controles y 
   expect(tarjetas).toHaveLength(2)
   expect(within(dialogo).getByText('2 líneas')).toBeInTheDocument()
   fireEvent.change(within(tarjetas[0]).getByLabelText('Producto'), { target: { value: producto.id } })
-  expect(within(tarjetas[0]).getByText('Línea 1')).toBeInTheDocument()
+  expect(within(tarjetas[0]).queryByText('Línea 1')).not.toBeInTheDocument()
   expect(within(tarjetas[0]).getAllByText('Bidón POL').length).toBeGreaterThan(0)
-  expect(within(tarjetas[1]).getByText('Línea 2')).toBeInTheDocument()
+  expect(within(tarjetas[1]).queryByText('Línea 2')).not.toBeInTheDocument()
   expect(within(tarjetas[1]).getByText('Sin producto seleccionado')).toBeInTheDocument()
   for (const tarjeta of tarjetas) {
     expect(tarjeta).toHaveClass('border', 'rounded-xl')
@@ -766,7 +766,7 @@ it('R1-14 · la página carga con las etiquetas previas si la RPC histórica no 
   vi.mocked(api.obtenerDespachos).mockResolvedValue([
     makeDespachoHoy(), { ...makeDespachoHoy(), id: 'd-2', vendedor_id: 'user-off-123456' }])
   renderWithProviders(<Despachos />)
-  expect(await screen.findByRole('button', { name: /Vendedor no disponible/ })).toHaveTextContent('Vendedor no disponible · ref. user-off')
+  expect(await screen.findByRole('button', { name: /Vendedor no disponible/ })).toHaveTextContent('Vendedor no disponible, ref. user-off')
   expect(screen.getAllByText('Ana López').length).toBeGreaterThan(0)
   expect(screen.queryByRole('alert')).not.toBeInTheDocument()
 })
@@ -916,6 +916,6 @@ describe('HU-26 · Agregar productos dentro de la ventana', () => {
     expect(lineas).toHaveLength(3)
     expect(lineas[0]).not.toHaveTextContent('Ajuste')
     expect(lineas[1]).toHaveTextContent('Hielo en Bolsa 1kg')
-    expect(lineas[1]).toHaveTextContent(/Ajuste · 13-10-2026/)
+    expect(lineas[1]).toHaveTextContent(/Ajuste del 13-10-2026/)
   })
 })

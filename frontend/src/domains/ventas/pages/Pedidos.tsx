@@ -52,12 +52,12 @@ export default function Pedidos() {
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
             <p className="font-medium text-slate-900">{p.cliente?.nombre ?? 'Cliente'}</p>
-            <p className="text-sm text-slate-600">{p.cliente?.direccion}{p.cliente?.telefono ? ` · ${p.cliente.telefono}` : ''}</p>
+            <p className="text-sm text-slate-600">{p.cliente?.direccion}{p.cliente?.telefono ? `, ${p.cliente.telefono}` : ''}</p>
           </div>
           <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${estado.cls}`}>{estado.texto}</span>
         </div>
         <p className="text-sm text-slate-800">{p.detalle}</p>
-        <p className="text-xs text-slate-500">{etiquetaCanal(p.canal)} · {fmtFechaHora(p.creado_en)}{esAdmin && p.vendedor ? ` · ${p.vendedor.nombres} ${p.vendedor.apellidos}` : ''}{p.motivo_cierre ? ` · ${p.motivo_cierre}` : ''}</p>
+        <p className="text-xs text-slate-500">{etiquetaCanal(p.canal)}, {fmtFechaHora(p.creado_en)}{esAdmin && p.vendedor ? `, ${p.vendedor.nombres} ${p.vendedor.apellidos}` : ''}{p.motivo_cierre ? `, ${p.motivo_cierre}` : ''}</p>
         {p.estado === 'pendiente' && (
           <div className="flex flex-wrap gap-2">
             <button type="button" className={btnPrimary} disabled={cerrar.isPending} onClick={() => cerrar.mutate({ id: p.id, entregado: true })}>Marcar entregado</button>

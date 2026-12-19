@@ -101,7 +101,7 @@ function DespachosSucursal({ sucursalId, setOcupado }: { sucursalId: string; set
           <section className={`${cardCls} min-w-0`}>
             <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
               <h2 className="text-base font-semibold text-slate-900">Últimos despachos</h2>
-              <span className="text-xs text-slate-600">{historial.data?.total ?? 0} registros</span>
+              <span className="text-xs text-slate-600">{historial.data?.total ?? 0} {historial.data?.total === 1 ? 'registro' : 'registros'}</span>
             </div>
             <FiltrosHistorialDespachos esAdmin={perfil?.rol === 'administrador'} diaFiltro={diaFiltro}
               fechaSeleccionada={fechaSeleccionada} vendedorFiltro={vendedorFiltro} vendedores={vendedoresHistorial}

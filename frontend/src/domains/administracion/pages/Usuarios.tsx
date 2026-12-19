@@ -145,11 +145,11 @@ export default function Usuarios() {
         : gestion.lista.error ? <EstadoVista variante="error" mensaje={gestion.lista.error.message} onReintentar={() => void gestion.lista.refetch()} />
         : lista.length === 0 ? <EstadoVista variante="vacio" mensaje="No hay usuarios que coincidan." />
         : <ul className="grid gap-3 lg:grid-cols-2">{lista.map((u) => (
-          <li key={u.id} className={`${cardCls} space-y-3 p-4 ${u.activo ? '' : 'opacity-70'}`}>
+          <li key={u.id} className={`${cardCls} space-y-3 p-4 ${u.activo ? '' : 'border-dashed bg-slate-50!'}`}>
             <div>
               <p className="font-medium text-slate-900">{u.nombres} {u.apellidos}{u.id === perfil?.id ? ' (tú)' : ''}</p>
               <p className="break-all text-sm text-slate-600">{u.email}</p>
-              <p className="text-sm text-slate-600">{etiquetaRol(u.rol)}{u.activo ? '' : ' · Inactivo'}</p>
+              <p className="text-sm text-slate-600">{etiquetaRol(u.rol)}{u.activo ? '' : ', inactivo'}</p>
             </div>
             <div className="flex flex-wrap gap-2">
               <button type="button" className={btnSecondary} onClick={() => setEditando(u)} aria-label={`Editar ${u.nombres} ${u.apellidos}`}>Editar</button>
@@ -166,7 +166,7 @@ export default function Usuarios() {
           esGlobal={esGlobal} sucursalPropia={perfil?.sucursal_id ?? null} onClose={() => setEditando(null)} />}
       </Dialog>
 
-      <Dialog open={!!clave} onClose={() => setClave(null)} title="Cambiar contraseña" description={clave ? `${clave.nombres} ${clave.apellidos} · ${clave.email}` : ''}>
+      <Dialog open={!!clave} onClose={() => setClave(null)} title="Cambiar contraseña" description={clave ? `${clave.nombres} ${clave.apellidos}, ${clave.email}` : ''}>
         {clave && <FormularioPassword key={clave.id} usuario={clave} gestion={gestion} onClose={() => setClave(null)} />}
       </Dialog>
 

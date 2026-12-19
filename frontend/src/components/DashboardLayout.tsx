@@ -29,7 +29,6 @@ const rolEtiqueta: Record<Role, string> = {
 }
 
 // Secciones de administración aún sin funcionalidad (UX-03): visibles, pero marcadas.
-const PROXIMAMENTE = new Set(['/ubicaciones', '/auditoria'])
 
 const FOCUSABLE = 'a[href], button:not([disabled])'
 
@@ -102,7 +101,12 @@ export default function DashboardLayout() {
 
   if (!perfil) return <Navigate to="/login" replace />
 
-  const visibleNav = ALL_NAV.filter((item) => item.roles.includes(perfil.rol))
+  const rol = perfil.rol
+  const grupos = domains
+    .map((module) => ({ titulo: module.titulo, items: module.nav.filter((item) => item.roles.includes(rol)) }))
+    .filter((grupo) => grupo.items.length > 0)
+  // Los encabezados solo ayudan cuando el rol ve más de un dominio (administración, dueño).
+  const conTitulos = grupos.length > 1
 
   function toggleSidebar() {
     if (window.matchMedia('(min-width: 1024px)').matches) {
@@ -112,13 +116,14 @@ export default function DashboardLayout() {
     }
   }
 
-  const iniciales = `${perfil.nombres[0] ?? ''}${perfil.apellidos[0] ?? ''}`
-
   return (
     <div className="flex min-h-svh">
       {mobileOpen && (
-        <div
-          className="fixed inset-0 z-30 bg-slate-950/60 lg:hidden"
+        <button
+          type="button"
+          tabIndex={-1}
+          aria-hidden="true"
+          className="fixed inset-0 z-30 cursor-default bg-slate-950/60 lg:hidden"
           onClick={() => setMobileOpen(false)}
         />
       )}
@@ -131,7 +136,7 @@ export default function DashboardLayout() {
         role={modalAbierto ? 'dialog' : undefined}
         aria-modal={modalAbierto ? true : undefined}
         aria-label={modalAbierto ? 'Menú principal' : undefined}
-        className={`fixed inset-y-0 left-0 z-40 flex w-64 print:hidden flex-col bg-brand-900 transition-all duration-300 ${
+        className={`fixed inset-y-0 left-0 z-40 flex w-64 print:hidden flex-col bg-brand-900 transition-transform duration-200 ease-out motion-reduce:transition-none ${
           mobileOpen ? 'translate-x-0' : '-translate-x-full'
         } ${collapsed ? 'lg:w-16' : 'lg:w-64'} lg:translate-x-0`}
       >
@@ -170,30 +175,37 @@ export default function DashboardLayout() {
           </div>
         </div>
 
-        <nav className="flex-1 space-y-1 overflow-y-auto p-3">
-          {visibleNav.map((item) => (
-            <NavLink
-              key={item.path}
-              to={item.path}
-              end={item.path === '/' || ALL_NAV.some((other) => other.path !== item.path && other.path.startsWith(item.path + '/'))}
-              title={collapsed ? item.label : undefined}
-              onClick={() => setMobileOpen(false)}
-              className={({ isActive }) =>
-                `flex min-h-11 min-w-11 items-center gap-3 rounded-lg py-2.5 text-sm transition-colors ${
-                  isActive
-                    ? 'bg-brand-700 text-white shadow-[inset_4px_0_0_#fff]'
-                    : 'text-slate-300 hover:bg-brand-800 hover:text-white'
-                } ${collapsed ? 'lg:justify-center lg:px-0' : 'px-4'}`
-              }
-            >
-              <item.icon className="h-5 w-5 shrink-0" />
-              <span className={`truncate ${collapsed ? 'lg:hidden' : ''}`}>{item.label}</span>
-              {PROXIMAMENTE.has(item.path) && (
-                <span className={`ml-auto shrink-0 rounded-full bg-brand-800 px-2 py-0.5 text-[11px] font-medium text-slate-200 ${collapsed ? 'lg:hidden' : ''}`}>
-                  Próximamente
-                </span>
+        <nav className="menu-scroll flex-1 space-y-4 overflow-y-auto p-3 lg:space-y-3">
+          {[{ titulo: '', items: [HOME] }, ...grupos].map((grupo) => (
+            <div key={grupo.titulo || 'inicio'} role={grupo.titulo ? 'group' : undefined} aria-label={grupo.titulo || undefined} className="space-y-1 lg:space-y-0.5">
+              {conTitulos && grupo.titulo && (
+                <p aria-hidden="true" className={`px-4 pb-1 text-xs font-medium text-slate-300 ${collapsed ? 'lg:hidden' : ''}`}>{grupo.titulo}</p>
               )}
-            </NavLink>
+              {grupo.items.map((item) => (
+                <NavLink
+                  key={item.path}
+                  to={item.path}
+                  end={item.path === '/' || ALL_NAV.some((other) => other.path !== item.path && other.path.startsWith(item.path + '/'))}
+                  title={collapsed ? item.label : undefined}
+                  onClick={() => setMobileOpen(false)}
+                  className={({ isActive }) =>
+                    `flex min-h-11 min-w-11 items-center gap-3 rounded-lg py-2.5 text-sm lg:min-h-10 lg:py-2 transition-colors ${
+                      isActive
+                        ? 'bg-brand-700 text-white shadow-[inset_4px_0_0_#fff]'
+                        : 'text-slate-300 hover:bg-brand-800 hover:text-white'
+                    } ${collapsed ? 'lg:justify-center lg:px-0' : 'px-4'}`
+                  }
+                >
+                  <item.icon className="h-5 w-5 shrink-0" />
+                  <span className={`truncate ${collapsed ? 'lg:hidden' : ''}`}>{item.label}</span>
+                  {item.proximamente && (
+                    <span className={`ml-auto shrink-0 rounded-full bg-brand-800 px-2 py-0.5 text-[11px] font-medium text-slate-200 ${collapsed ? 'lg:hidden' : ''}`}>
+                      Próximamente
+                    </span>
+                  )}
+                </NavLink>
+              ))}
+            </div>
           ))}
         </nav>
 
@@ -234,7 +246,7 @@ export default function DashboardLayout() {
 
       <div
         inert={modalAbierto}
-        className={`flex min-h-svh w-full flex-col transition-[padding] duration-300 ${
+        className={`flex min-h-svh w-full flex-col ${
           collapsed ? 'lg:pl-16' : 'lg:pl-64'
         } print:pl-0`}
       >
@@ -251,13 +263,11 @@ export default function DashboardLayout() {
             <MenuIcon className="h-6 w-6" />
           </button>
 
-          <div className="flex-1" />
+          {/* En móvil el menú está oculto: la cabecera dice en qué pantalla estás. */}
+          <p className="min-w-0 flex-1 truncate text-base font-semibold text-slate-900 lg:invisible">{titulo}</p>
 
-          <div className="hidden items-center gap-3 border-l border-slate-200 pl-3 sm:flex">
-            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-100 text-sm font-bold text-brand-800">
-              {iniciales}
-            </div>
-            <div className="hidden text-right md:block">
+          <div className="hidden items-center border-l border-slate-200 pl-3 sm:flex">
+            <div className="text-right">
               <p className="text-sm font-semibold leading-tight text-slate-900">
                 {perfil.nombres} {perfil.apellidos}
               </p>
@@ -266,7 +276,8 @@ export default function DashboardLayout() {
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6">
+        {/* Tope de 1280 px: en pantallas de 1920 los formularios y tablas no se estiran a 1700 px. */}
+        <main className="mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6">
           {perfil.rol === 'vendedor' && <Suspense fallback={null}><CompartirUbicacion /></Suspense>}
           {perfil.rol === 'vendedor' && <Suspense fallback={null}><ColaVentasPendientes /></Suspense>}
           <Outlet />

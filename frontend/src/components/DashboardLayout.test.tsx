@@ -10,10 +10,10 @@ import { obtenerSucursalDashboard } from '@/lib/dashboard'
 vi.mock('@/domains/ventas/components/CompartirUbicacion', () => ({ default: () => null }))
 vi.mock('@/domains/ventas/components/ColaVentasPendientes', () => ({ default: () => null }))
 
-vi.mock('@/domains', () => ({ domains: [{ nav: [
-  { path: '/stock', label: 'Stock', roles: ['bodega', 'administrador'], icon: () => null },
-  { path: '/reportes', label: 'Reportes', roles: ['administrador'], icon: () => null },
-] }] }))
+vi.mock('@/domains', () => ({ domains: [
+  { titulo: 'Bodega', nav: [{ path: '/stock', label: 'Stock', roles: ['bodega', 'administrador'], icon: () => null }] },
+  { titulo: 'Administración', nav: [{ path: '/reportes', label: 'Reportes', roles: ['administrador'], icon: () => null }] },
+] }))
 vi.mock('@/lib/dashboard', () => ({ obtenerSucursalDashboard: vi.fn().mockResolvedValue({ id: 'suc-1', nombre: 'Sucursal Norte' }) }))
 beforeEach(() => {
   Object.defineProperty(window, 'matchMedia', { configurable: true, value: vi.fn(() => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() })) })
@@ -144,6 +144,20 @@ describe('Dashboard navigation', () => {
     expect(screen.getByRole('link', { name: /Stock/ })).not.toHaveTextContent('Próximamente')
   })
 
+  it('agrupa el menú por área solo cuando el rol ve más de una', () => {
+    const admin = setup('/', 'administrador')
+    for (const area of ['Bodega', 'Administración']) {
+      expect(screen.getByRole('group', { name: area, hidden: true })).toBeInTheDocument()
+      expect(screen.getByText(area, { selector: 'nav p' })).toBeInTheDocument()
+    }
+    admin.unmount()
+    setup('/', 'bodega')
+    expect(screen.queryByText('Bodega', { selector: 'nav p' })).not.toBeInTheDocument()
+  })
+  it('muestra el título de la pantalla en la cabecera', () => {
+    setup('/stock', 'bodega')
+    expect(screen.getByText('Stock', { selector: 'header p' })).toBeInTheDocument()
+  })
   it('actualiza document.title según la ruta', () => {
     setup('/stock', 'bodega')
     expect(document.title).toBe('Stock · Ondina')

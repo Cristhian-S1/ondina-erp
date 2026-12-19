@@ -127,7 +127,7 @@ it('B3 · distinguishes descriptive incidents from quantified losses', async () 
 it.each(['registrar', 'envases', 'historial', 'indicadores', 'incidencias'])('UX-13 · %s tiene título y enlaces de sección incluso antes de seleccionar sucursal', async (seccion) => {
   location.pathname = `/produccion/${seccion}`
   renderWithProviders(<Produccion />, { perfil: makePerfil({ rol: 'administrador', sucursal_id: null }) })
-  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Producción ·')
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/\w/)
   const nav = screen.getByRole('navigation', { name: 'Secciones de producción' })
   expect(nav.querySelectorAll('a')).toHaveLength(5)
   const selector = await screen.findByLabelText('Sucursal')

@@ -16,3 +16,9 @@
 body {
   @apply bg-slate-100 text-slate-800 antialiased;
 }
+
+/* Menú lateral oscuro: la barra nativa gris clara de Windows desentona; se usa una delgada en el tono del menú. */
+.menu-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-brand-700) transparent;
+}

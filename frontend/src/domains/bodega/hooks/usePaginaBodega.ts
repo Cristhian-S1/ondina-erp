@@ -59,7 +59,7 @@ export function usePaginaBodega(sucursalId: string, filtros: FiltrosDespachos, v
     return { ...datos, despachos: datos.despachos.map(d => {
       const referenciaVendedor = d.vendedor_id?.slice(0, 8)
       return { ...d,
-        vendedorNombre: nombres.get(d.vendedor_id) ?? `Vendedor no disponible${referenciaVendedor ? ` · ref. ${referenciaVendedor}` : ''}`,
+        vendedorNombre: nombres.get(d.vendedor_id) ?? `Vendedor no disponible${referenciaVendedor ? `, ref. ${referenciaVendedor}` : ''}`,
         vendedorDisponible: nombres.has(d.vendedor_id),
         totalUnidades: datos.despachoDetalles.filter(x => x.despacho_id === d.id).reduce((sum, x) => sum + x.cantidad, 0),
       }
