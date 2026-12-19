@@ -13,8 +13,8 @@ In the Vendedor module, the "Gasto" action lets the seller photograph the expens
 - HU-07 (#69, OND-w76.12): the attachment criterion that is still missing.
 - The new WhatsApp requirement, which has no GitHub or Beads issue yet. It is created in [E1](e01-preparation-and-decisions.md).
 
-**Roles:**
-- Backend/Supabase: bucket, Storage policies, path validation, pgTAP.
+**Areas:**
+- Database: bucket, Storage policies, path validation, pgTAP.
 - Frontend: `frontend/src/domains/ventas/pages/Gastos.tsx`, `ventas/api.ts`, `ventas/schemas.ts`.
 - CI/CD: `frontend/vercel.json` headers.
 - Security/review (mandatory) and Testing.

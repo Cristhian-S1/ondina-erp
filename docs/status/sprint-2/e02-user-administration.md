@@ -11,7 +11,7 @@ Administrators create users, assign role and sucursal, and deactivate users from
 - HU-10 (#58, OND-w76.1), P1. All Beads blockers are closed.
 - Shares Auth configuration with #44 (OND-d40, [E10](e10-platform-carry-over.md)).
 
-**Roles:** Backend/Supabase (Edge Function, RPC, audit, pgTAP), Frontend (`frontend/src/domains/administracion/**`: new `api.ts`, `types.ts`, `schemas.ts`, pages), Security/review (mandatory). **Depends on:** E1 decisions on ambiguities 1–3 below.
+**Areas:** Database (Edge Function, RPC, audit, pgTAP), Frontend (`frontend/src/domains/administracion/**`: new `api.ts`, `types.ts`, `schemas.ts`, pages), Security/review (mandatory). **Depends on:** E1 decisions on ambiguities 1–3 below.
 
 ## Repository evidence
 
