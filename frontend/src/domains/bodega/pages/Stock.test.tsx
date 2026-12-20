@@ -127,12 +127,12 @@ describe('M2 · Stock móvil y N-01', () => {
     expect(screen.getByText('Uso interno')).toBeInTheDocument()
   })
 
-  it('cada fila es una tarjeta compacta en teléfono con la tabla como vista de escritorio (mismo DOM)', async () => {
+  it('cada fila es un renglón compacto en teléfono con la tabla como vista de escritorio (mismo DOM)', async () => {
     vi.mocked(api.obtenerStockBodega).mockResolvedValue(stockProductos)
     renderWithProviders(<Stock />)
     const celda = await screen.findByRole('cell', { name: 'Bidón POL' })
     const fila = celda.closest('tr')!
-    expect(fila).toHaveClass('grid', 'rounded-xl', 'sm:table-row')
+    expect(fila).toHaveClass('grid', 'sm:table-row')
     expect(screen.getAllByText('Bidón POL')).toHaveLength(1)
     expect(screen.getByRole('table')).toHaveClass('block', 'sm:table')
   })
@@ -193,11 +193,11 @@ it('FE-06 · descarta la respuesta pendiente al quitar la sucursal y libera Actu
 })
 
 
-it('B1 · oculta la exportación pendiente y presenta Actualizar como secundario', async () => {
+it('B1 · oculta la exportación pendiente y presenta Actualizar como terciario', async () => {
   renderWithProviders(<Stock />)
   await screen.findByText(/Sin registros de stock de productos/)
   expect(screen.queryByRole('button', { name: 'Exportar Excel' })).not.toBeInTheDocument()
-  expect(screen.getByRole('button', { name: 'Actualizar' })).toHaveClass('bg-white')
+  expect(screen.getByRole('button', { name: 'Actualizar' })).not.toHaveClass('bg-brand-600')
 })
 
 it('B1 · anuncia estados y ofrece Reintentar para un fallo de stock', async () => {

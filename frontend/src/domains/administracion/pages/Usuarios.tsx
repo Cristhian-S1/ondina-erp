@@ -3,7 +3,7 @@ import { useAuth } from '../../../context/auth-context'
 import Dialog from '../../../components/Dialog'
 import EstadoVista from '../../../components/EstadoVista'
 import SucursalSelector from '../../../components/SucursalSelector'
-import { btnPrimary, btnSecondary, cardCls, errorBlockCls, inputCls, labelCls } from '../../../lib/ui'
+import { btnPrimary, btnQuitarLinea, btnSecondary, btnTertiary, cardCls, errorBlockCls, inputCls, labelCls } from '../../../lib/ui'
 import type { Role } from '../../../types'
 import type { Usuario } from '../api'
 import { useUsuarios } from '../hooks/useAdministracion'
@@ -144,18 +144,19 @@ export default function Usuarios() {
       {gestion.lista.isPending ? <EstadoVista variante="cargando" mensaje="Cargando usuarios..." />
         : gestion.lista.error ? <EstadoVista variante="error" mensaje={gestion.lista.error.message} onReintentar={() => void gestion.lista.refetch()} />
         : lista.length === 0 ? <EstadoVista variante="vacio" mensaje="No hay usuarios que coincidan." />
-        : <ul className="grid gap-3 lg:grid-cols-2">{lista.map((u) => (
-          <li key={u.id} className={`${cardCls} space-y-3 p-4 ${u.activo ? '' : 'border-dashed bg-slate-50!'}`}>
-            <div>
-              <p className="font-medium text-slate-900">{u.nombres} {u.apellidos}{u.id === perfil?.id ? ' (tú)' : ''}</p>
-              <p className="break-all text-sm text-slate-600">{u.email}</p>
-              <p className="text-sm text-slate-600">{etiquetaRol(u.rol)}{u.activo ? '' : ', inactivo'}</p>
+        // Una sola tarjeta con renglones: con 20+ cuentas, tres botones con borde por persona tapaban los nombres.
+        : <ul className={`${cardCls} divide-y divide-linea`}>{lista.map((u) => (
+          <li key={u.id} className={`flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-3 ${u.activo ? '' : 'bg-fondo'}`}>
+            <div className="min-w-0">
+              <p className="font-medium text-slate-900">{u.nombres} {u.apellidos}{u.id === perfil?.id ? ' (tú)' : ''}
+                {!u.activo && <span className="ml-2 rounded-full bg-slate-200 px-2 py-0.5 text-xs font-medium text-slate-700">Inactivo</span>}</p>
+              <p className="text-sm text-slate-600"><span className="break-all">{u.email}</span> · {etiquetaRol(u.rol)}</p>
             </div>
-            <div className="flex flex-wrap gap-2">
-              <button type="button" className={btnSecondary} onClick={() => setEditando(u)} aria-label={`Editar ${u.nombres} ${u.apellidos}`}>Editar</button>
-              <button type="button" className={btnSecondary} onClick={() => { gestion.password.reset(); setClave(u) }} aria-label={`Cambiar contraseña de ${u.nombres} ${u.apellidos}`}>Contraseña</button>
+            <div className="-mx-3 flex flex-wrap">
+              <button type="button" className={btnTertiary} onClick={() => setEditando(u)} aria-label={`Editar ${u.nombres} ${u.apellidos}`}>Editar</button>
+              <button type="button" className={btnTertiary} onClick={() => { gestion.password.reset(); setClave(u) }} aria-label={`Cambiar contraseña de ${u.nombres} ${u.apellidos}`}>Contraseña</button>
               {u.id !== perfil?.id && (
-                <button type="button" className={btnSecondary} onClick={() => { gestion.estado.reset(); setEstado(u) }}>{u.activo ? 'Desactivar' : 'Reactivar'}</button>
+                <button type="button" className={u.activo ? btnQuitarLinea : btnTertiary} onClick={() => { gestion.estado.reset(); setEstado(u) }}>{u.activo ? 'Desactivar' : 'Reactivar'}</button>
               )}
             </div>
           </li>))}</ul>}

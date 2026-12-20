@@ -115,7 +115,7 @@ function DespachosSucursal({ sucursalId, setOcupado }: { sucursalId: string; set
             <Paginacion pagina={historial.pagina} total={historial.data?.total ?? 0}
               onCambiar={historial.setPagina} cargando={historial.isFetching || enviando} etiqueta="Paginación de despachos" />
           </section>
-          <DevolucionesHistorialDespachos pagina={historial.data} productos={productos} tiposEmpaque={tiposEmpaque} />
+          {!!historial.data?.despachos.length && <DevolucionesHistorialDespachos pagina={historial.data} productos={productos} tiposEmpaque={tiposEmpaque} />}
         </div>
       </>}
       <DialogoAnulacion key={anulando?.id ?? "cerrado"} abierto={!!anulando} titulo="Anular despacho" pendiente={anulacion.pendiente} error={anulacion.error}

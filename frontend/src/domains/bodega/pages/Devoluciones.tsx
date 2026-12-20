@@ -421,7 +421,7 @@ function DevolucionesSucursal({ sucursalId, setOcupado }: { sucursalId: string; 
             onCambiar={historial.setPagina} cargando={historial.isFetching || enviando} etiqueta="Paginación de despachos" />
         </aside>
 
-        <section className={`${cardCls} min-w-0`}>
+        {despachos.length > 0 && <section className={`${cardCls} min-w-0`}>
           {!despachoSeleccionado ? (
             <div role="status"><EstadoVista variante="vacio" mensaje="Selecciona un despacho para registrar su devolución." /></div>
           ) : (
@@ -565,7 +565,7 @@ function DevolucionesSucursal({ sucursalId, setOcupado }: { sucursalId: string; 
               </div>
             </div>
           )}
-        </section>
+        </section>}
       </div>
       <Dialog open={confirmarEnvases} onClose={() => { if (!enviando) setConfirmarEnvases(false) }}
         title="Confirmar devolución de envases"

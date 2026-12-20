@@ -235,7 +235,9 @@ Disponibles: `DropletIcon`, `MenuIcon`, `BellIcon` (sin uso: la campana se retir
 `ShoppingCartIcon`, `DollarIcon`, `TruckIcon`, `BoxIcon`, `AlertIcon`, `TrashIcon`, `PlusIcon`, `ClockIcon`, `ReceiptIcon`,
 `FactoryIcon`, `BarChartIcon`, `MapPinIcon`, `SettingsIcon`, `ShieldIcon`,
 `LogOutIcon`, `RecycleIcon`, `ClipboardListIcon`, `PlusCircleIcon`,
-`RefreshIcon`, `ChevronDownIcon`, `ChevronUpIcon`.
+`RefreshIcon`, `ChevronDownIcon`, `ChevronUpIcon`, `TrophyIcon`, `PercentIcon`, `BidonIcon`,
+`HieloIcon`, `CalendarIcon`, `ArchiveIcon`, `ScaleIcon`, `TrendingUpIcon`, `KeyIcon`,
+`WrenchIcon`, `DownloadIcon`, `PrinterIcon`, `PencilIcon`.
 
 Para nuevas necesidades, agrega un export siguiendo el mismo patrón `Svg`.
 
@@ -334,6 +336,29 @@ Usa siempre `components/EstadoVista.tsx` (no repitas el marcado):
   entre móvil y escritorio.
 - Ejemplos: `FilaProductoVenta.tsx`, `TablaProduccionResponsive.tsx`.
   Convención completa en `docs/engineering/frontend.md`.
+- **Tarjeta sólo para líneas editables.** Una lista de lectura (Stock, Envases
+  vacíos, Cuadre diario, Usuarios, Auditoría, Catálogo) es **una tarjeta con
+  renglones** (`divide-y divide-linea`), nunca tarjetas dentro de una tarjeta.
+- Acciones por renglón: `btnTertiary` (Editar, Contraseña) y `btnQuitarLinea`
+  para la destructiva reversible (Desactivar, Cancelar pedido). Botones con borde
+  repetidos en cada renglón tapan los datos.
+- Cifras clave arriba a la derecha del renglón (`tabular-nums`); los movimientos
+  secundarios en una fila de 4 columnas con etiqueta `text-xs`.
+
+### 7.8b Acciones de vista y filtros
+
+- **Actualizar** es `btnTertiary` con `RefreshIcon` (gira mientras carga, sin
+  giro con `motion-reduce`), junto al título o a la cabecera de la lista.
+- **Limpiar filtros** (terciario) aparece sólo cuando hay un filtro activo.
+- Exportar/imprimir (Reportes) son terciarios con `DownloadIcon`/`PrinterIcon`.
+- Rangos de fechas nativos en 2 columnas desde 390 px; con `InputFecha` (botón
+  de calendario de 44 px) en 2 columnas sólo desde 400 px.
+- En celular, el indicador principal ocupa el ancho y los secundarios van de a
+  dos (Reportes).
+- Una tarjeta que sólo diría «no hay nada» junto a otra que ya lo dice se oculta
+  (Devoluciones de esta página, detalle de devolución sin despachos).
+- `<details>` usa siempre `ChevronDownIcon` que gira al abrir, sin el triángulo
+  nativo (Inicio, Historial de reglas, campos cambiados de Auditoría).
 
 ### 7.9 Fila de estado con interruptor (Ubicación en ruta)
 

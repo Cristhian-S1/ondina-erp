@@ -6,7 +6,8 @@ import SucursalSelector from '../../../components/SucursalSelector'
 import { obtenerProductos } from '../../../lib/catalog'
 import { fmtFecha, formatCantidad, formatMiles } from '../../../lib/format'
 import { inicioPeriodo, useJornadaSantiago } from '../../../lib/jornada'
-import { btnSecondary, cardCls, inputCls, labelCls } from '../../../lib/ui'
+import { btnTertiary, cardCls, inputCls, labelCls } from '../../../lib/ui'
+import { DownloadIcon, PrinterIcon } from '../../../components/icons'
 import type { Agrupacion, TotalesReporte } from '../api'
 import { useReporte, useVendedores } from '../hooks/useAdministracion'
 import { descargarCsv, reporteACsv } from '../exportar'
@@ -42,7 +43,7 @@ function Fila({ titulo, detalle, fila, extra }: { titulo: string; detalle?: stri
 function Seccion({ titulo, vacio, children }: { titulo: string; vacio: boolean; children: React.ReactNode }) {
   return (
     <section className={cardCls} aria-label={titulo}>
-      <h2 className="border-b border-slate-100 px-4 py-3 text-base font-semibold text-slate-900">{titulo}</h2>
+      <h2 className="border-b border-linea px-4 py-3 text-base font-semibold text-slate-900">{titulo}</h2>
       {vacio ? <p className="px-4 py-3 text-sm text-slate-600">Sin ventas en el rango elegido.</p> : <ul className="divide-y divide-slate-100">{children}</ul>}
     </section>
   )
@@ -72,36 +73,36 @@ export default function Reportes() {
         <p className="mt-1 text-sm text-slate-600">Montos netos de descuentos, sin ventas anuladas. El rango que incluye hoy se actualiza cada minuto.</p>
         <p className="mt-1 hidden text-sm text-slate-600 print:block">Del {fmtFecha(desde)} al {fmtFecha(hasta)}</p>
         {r && rangoValido && (
-          <div className="mt-3 flex flex-wrap gap-2 print:hidden">
-            <button type="button" className={btnSecondary}
+          <div className="-ml-3 mt-2 flex flex-wrap gap-1 print:hidden">
+            <button type="button" className={btnTertiary}
               onClick={() => descargarCsv(`reporte-ventas-${desde}-a-${hasta}.csv`, reporteACsv(r, (p) => etiquetaPeriodo(p, agrupacion)))}>
-              Descargar Excel (CSV)
+              <DownloadIcon className="h-4 w-4" />Descargar Excel (CSV)
             </button>
-            <button type="button" className={btnSecondary} onClick={() => window.print()}>Imprimir o guardar PDF</button>
+            <button type="button" className={btnTertiary} onClick={() => window.print()}><PrinterIcon className="h-4 w-4" />Imprimir o guardar PDF</button>
           </div>
         )}
       </div>
 
-      <div className={`${cardCls} grid gap-4 p-4 sm:grid-cols-2 lg:grid-cols-3 print:hidden`}>
+      <div className={`${cardCls} grid grid-cols-2 gap-3 p-4 sm:gap-4 lg:grid-cols-5 print:hidden`}>
         <label className={labelCls}>Desde
           <input type="date" className={inputCls} value={desde} max={hoy} onChange={(e) => setDesde(e.target.value)} />
         </label>
         <label className={labelCls}>Hasta
           <input type="date" className={inputCls} value={hasta} max={hoy} onChange={(e) => setHasta(e.target.value)} />
         </label>
-        <label className={labelCls}>Agrupar
+        <label className={`${labelCls} col-span-2 sm:col-span-1`}>Agrupar
           <select className={inputCls} value={agrupacion} onChange={(e) => setAgrupacion(e.target.value as Agrupacion)}>
             {AGRUPACIONES.map((a) => <option key={a.valor} value={a.valor}>{a.etiqueta}</option>)}
           </select>
         </label>
         {esGlobal && <SucursalSelector value={sucursalElegida} onChange={(id) => { setSucursal(id); setVendedorId('') }} />}
-        <label className={labelCls}>Vendedor
+        <label className={`${labelCls} col-span-2 sm:col-span-1`}>Vendedor
           <select className={inputCls} value={vendedorId} onChange={(e) => setVendedorId(e.target.value)}>
             <option value="">Todos</option>
             {vendedores.data?.map((v) => <option key={v.id} value={v.id}>{v.nombres} {v.apellidos}</option>)}
           </select>
         </label>
-        <label className={labelCls}>Producto
+        <label className={`${labelCls} col-span-2 sm:col-span-1`}>Producto
           <select className={inputCls} value={productoId} onChange={(e) => setProductoId(e.target.value)}>
             <option value="">Todos</option>
             {productos.data?.map((p) => <option key={p.id} value={p.id}>{p.nombre}</option>)}
@@ -114,11 +115,11 @@ export default function Reportes() {
         : reporte.error ? <EstadoVista variante="error" mensaje={reporte.error.message} onReintentar={() => void reporte.refetch()} />
         : r && (
           <>
-            <div className="grid gap-4 sm:grid-cols-3">
-              {[['Ingresos', `$${formatMiles(r.total)}`], ['Ventas', formatCantidad(r.ventas)], ['Unidades', formatCantidad(r.unidades)]].map(([t, v]) => (
-                <div key={t} className={`${cardCls} p-4`}>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
+              {[['Ingresos', `$${formatMiles(r.total)}`], ['Ventas', formatCantidad(r.ventas)], ['Unidades', formatCantidad(r.unidades)]].map(([t, v], i) => (
+                <div key={t} className={`${cardCls} p-4 ${i === 0 ? 'col-span-2 sm:col-span-1' : ''}`}>
                   <p className="text-sm text-slate-600">{t}</p>
-                  <p className="mt-1 text-2xl font-semibold text-slate-900">{v}</p>
+                  <p className="mt-1 text-2xl font-semibold tabular-nums text-slate-900">{v}</p>
                 </div>
               ))}
             </div>

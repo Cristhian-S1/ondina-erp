@@ -1,6 +1,6 @@
 import { useId } from 'react'
 import InputFecha from '../../../components/InputFecha'
-import { btnSecondary, cardCls, inputCls, labelCls } from '../../../lib/ui'
+import { btnTertiary, cardCls, inputCls, labelCls } from '../../../lib/ui'
 import type { Producto } from '../../../types'
 import { filtrosVacios, rangoInvertido } from './filtros'
 import type { ValoresFiltros } from './filtros'
@@ -30,6 +30,6 @@ export default function FiltrosProduccion({ valores, productos, onChange, etique
     <div className="min-w-0"><label htmlFor={desdeId} className={labelCls}>Desde</label><InputFecha id={desdeId} etiquetaCalendario="Abrir calendario de Desde" className={`${inputCls} min-w-0 max-w-full`} value={valores.desde} {...aria} max={valores.hasta || undefined} onChange={event => onChange({ ...valores, desde: event.target.value })} /></div>
     <div className="min-w-0"><label htmlFor={hastaId} className={labelCls}>Hasta</label><InputFecha id={hastaId} etiquetaCalendario="Abrir calendario de Hasta" className={`${inputCls} min-w-0 max-w-full`} value={valores.hasta} {...aria} min={valores.desde || undefined} onChange={event => onChange({ ...valores, hasta: event.target.value })} /></div>
     {invalido && <p id={errorRangoId} role="alert" className="text-sm text-red-700 min-[400px]:col-span-2">Desde debe ser anterior o igual a Hasta.</p>}
-    <div className="flex items-end min-[400px]:col-span-2"><button type="button" className={btnSecondary} onClick={() => onChange(filtrosVacios)}>Limpiar filtros</button></div>
+    {(valores.productoId || valores.desde || valores.hasta) && <div className="-ml-3 -mb-2 min-[400px]:col-span-2"><button type="button" className={btnTertiary} onClick={() => onChange(filtrosVacios)}>Limpiar filtros</button></div>}
   </div>
 }

@@ -1,3 +1,4 @@
+import { ChevronDownIcon } from '../../../components/icons'
 import { useState } from 'react'
 import EstadoVista from '../../../components/EstadoVista'
 import Paginacion from '../../../components/Paginacion'
@@ -33,16 +34,14 @@ function camposCambiados(r: Pick<RegistroAuditoria, 'valores_anteriores' | 'valo
 function Registro({ r }: { r: RegistroAuditoria }) {
   const cambios = r.accion === 'UPDATE' ? camposCambiados(r) : []
   return (
-    <li className={`${cardCls} px-4 py-3`}>
-      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <p className="font-semibold text-slate-900">{ACCIONES[r.accion] ?? r.accion} en {TABLAS[r.tabla] ?? r.tabla}</p>
-        <p className="text-sm text-slate-600">{fmtFechaHora(r.creado_en)}</p>
-      </div>
-      <p className="text-sm text-slate-700">{r.usuario ? `${r.usuario.nombres} ${r.usuario.apellidos}` : 'Sistema'}</p>
+    <li className="px-4 py-3">
+      <p className="font-semibold text-slate-900">{ACCIONES[r.accion] ?? r.accion} en {TABLAS[r.tabla] ?? r.tabla}</p>
+      <p className="text-sm text-slate-600"><span className="text-slate-700">{r.usuario ? `${r.usuario.nombres} ${r.usuario.apellidos}` : 'Sistema'}</span> · <time className="tabular-nums">{fmtFechaHora(r.creado_en)}</time></p>
       {r.motivo && <p className="mt-1 text-sm text-slate-700">Motivo: {r.motivo}</p>}
       {cambios.length > 0 && (
-        <details className="mt-2 text-sm">
-          <summary className="cursor-pointer font-medium text-brand-700">{cambios.length === 1 ? '1 campo cambiado' : `${cambios.length} campos cambiados`}</summary>
+        <details className="group mt-1 text-sm">
+          <summary className="-mx-2 inline-flex min-h-11 cursor-pointer list-none items-center gap-1 rounded-lg px-2 font-semibold text-brand-700 hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 [&::-webkit-details-marker]:hidden">
+            <ChevronDownIcon className="h-4 w-4 transition-transform group-open:rotate-180 motion-reduce:transition-none" />{cambios.length === 1 ? '1 campo cambiado' : `${cambios.length} campos cambiados`}</summary>
           <dl className="mt-2 space-y-1">
             {cambios.map((c) => (
               <div key={c.campo} className="break-words">
@@ -80,7 +79,7 @@ export default function Auditoria() {
         : consulta.isError ? <EstadoVista variante="error" mensaje="No fue posible cargar el historial. Inténtalo de nuevo." onReintentar={() => void consulta.refetch()} />
         : datos && datos.total === 0 ? <EstadoVista variante="vacio" mensaje="No hay cambios registrados." />
         : datos && <>
-          <ul className="space-y-3">{datos.filas.map((r) => <Registro key={r.id} r={r} />)}</ul>
+          <ul className={`${cardCls} divide-y divide-linea`}>{datos.filas.map((r) => <Registro key={r.id} r={r} />)}</ul>
           <Paginacion pagina={pagina} total={datos.total} onCambiar={setPagina} cargando={consulta.isPlaceholderData} etiqueta="Páginas del historial" />
         </>}
     </div>

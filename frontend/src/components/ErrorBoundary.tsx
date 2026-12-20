@@ -18,8 +18,8 @@ export default class ErrorBoundary extends Component<{ children: ReactNode }, Bo
   render() {
     if (this.state.failed) {
       return (
-        <main className="flex min-h-svh items-center justify-center bg-slate-50 p-6">
-          <div role="alert" className="max-w-md space-y-4 rounded-2xl bg-white p-6 shadow-sm">
+        <main className="flex min-h-svh items-center justify-center bg-fondo p-6">
+          <div role="alert" className="max-w-md space-y-4 rounded-2xl border border-linea bg-white p-6 shadow-card">
             <h1 className="text-xl font-semibold text-slate-900">Ocurrió un error inesperado</h1>
             <p className="text-sm text-slate-600">Recarga la aplicación para volver a intentarlo. Si el problema continúa, comparte este código con soporte.</p>
             <p className="text-xs text-slate-600">Código: {this.state.errorId} · Versión: {__APP_VERSION__}</p>

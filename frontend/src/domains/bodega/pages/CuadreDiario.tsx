@@ -3,7 +3,8 @@ import EstadoVista from '../../../components/EstadoVista'
 import InputFecha from '../../../components/InputFecha'
 import { fmtFecha } from '../../../lib/format'
 import { useJornadaSantiago } from '../../../lib/jornada'
-import { btnSecondary, cardCls, errorTextCls, inputCls, inputErrorCls, labelCls } from '../../../lib/ui'
+import { RefreshIcon } from '../../../components/icons'
+import { btnTertiary, cardCls, errorTextCls, inputCls, inputErrorCls, labelCls } from '../../../lib/ui'
 import AmbitoBodega from '../components/AmbitoBodega'
 import TablaCuadre from '../components/TablaCuadre'
 import { useCuadreDiario } from '../hooks/useCuadreDiario'
@@ -78,7 +79,8 @@ function CuadreSucursal({ sucursalId }: { sucursalId: string }) {
         ) : <>
           <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-3">
             <p className="text-sm text-slate-600">{cuadre.data.length} {cuadre.data.length === 1 ? 'fila' : 'filas'}</p>
-            <button type="button" className={btnSecondary} disabled={cuadre.isFetching} onClick={() => void cuadre.refetch()}>
+            <button type="button" className={`${btnTertiary} -mr-3`} disabled={cuadre.isFetching} onClick={() => void cuadre.refetch()}>
+              <RefreshIcon className={`h-4 w-4 ${cuadre.isFetching ? 'animate-spin motion-reduce:animate-none' : ''}`} />
               {cuadre.isFetching ? 'Actualizando...' : 'Actualizar'}
             </button>
           </div>

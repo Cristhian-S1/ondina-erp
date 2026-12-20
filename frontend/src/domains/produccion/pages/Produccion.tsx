@@ -170,7 +170,7 @@ function ProduccionSucursal({ sucursalId, seccion, setOcupado }: { sucursalId: s
   const opcionesProducto = productos.filter(item => item.activo).map(item => <option key={item.id} value={item.id}>{item.nombre}</option>)
   return <div className="min-w-0 space-y-6">
     <Toast toast={toast} onClose={cerrar} />
-    <div className="flex justify-end"><button type="button" className={btnTertiary} onClick={() => void consulta.actualizar()}><RefreshIcon className="h-4 w-4" aria-hidden="true" />Actualizar lista</button></div>
+    <div className="-my-3 flex justify-end"><button type="button" className={btnTertiary} onClick={() => void consulta.actualizar()}><RefreshIcon className="h-4 w-4" aria-hidden="true" />Actualizar lista</button></div>
     {seccion !== 'envases' && <EstadoConsulta consulta={consulta.productos} mensaje="No fue posible cargar los datos de producción. Reintenta el catálogo de productos." cargando="Cargando productos..." />}
 
     {seccion === 'registrar' && <div className={gridCls}>
@@ -225,11 +225,11 @@ function ProduccionSucursal({ sucursalId, seccion, setOcupado }: { sucursalId: s
     </TabsIncidencias>}
 
     {seccion === 'envases' && <section className={`${cardCls} min-w-0`}>
-      <div className="border-b border-slate-100 px-5 py-4"><h2 className="font-semibold">Envases vacíos disponibles</h2><p className="mt-1 text-sm text-slate-600">Empaques retornables. Horas de America/Santiago.</p></div>
+      <div className="border-b border-linea px-5 py-4"><h2 className="font-semibold">Envases vacíos disponibles</h2><p className="mt-1 text-sm text-slate-600">Empaques retornables. Horas de America/Santiago.</p></div>
       <EstadoConsulta consulta={consulta.envases} cargando="Cargando envases...">
-        {!consulta.envases.data?.length ? <EstadoVista variante="vacio" mensaje="No hay envases retornables disponibles." /> : <div className="grid min-w-0 grid-cols-1 gap-4 p-5 sm:grid-cols-2 xl:grid-cols-3">{consulta.envases.data.map(item => <article className="min-w-0 rounded-xl border border-slate-200 p-5 [overflow-wrap:anywhere]" key={item.tipo_empaque_id}>
-          <p className="text-sm font-medium text-slate-600">{item.nombre}</p><p className="mt-2 text-3xl font-semibold text-brand-800">{formatMiles(item.cantidad)}</p><p className="mt-2 text-xs text-slate-600">Retornable, actualizado {fmtFechaHora(item.modificado_en)}</p>
-        </article>)}</div>}
+        {!consulta.envases.data?.length ? <EstadoVista variante="vacio" mensaje="No hay envases retornables disponibles." /> : <ul className="min-w-0 divide-y divide-linea">{consulta.envases.data.map(item => <li className="flex min-w-0 items-center justify-between gap-3 px-5 py-3 [overflow-wrap:anywhere]" key={item.tipo_empaque_id}>
+          <div className="min-w-0"><p className="font-medium text-slate-900">{item.nombre}</p><p className="text-xs text-slate-600">Retornable, actualizado {fmtFechaHora(item.modificado_en)}</p></div><p className="text-2xl font-semibold tabular-nums text-brand-800">{formatMiles(item.cantidad)}</p>
+        </li>)}</ul>}
       </EstadoConsulta>
     </section>}
     {seccion === 'historial' && <HistorialProduccion perfilId={perfil?.id ?? ''} sucursalId={sucursalId} productos={productos} />}
