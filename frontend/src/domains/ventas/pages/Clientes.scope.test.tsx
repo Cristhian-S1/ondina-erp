@@ -29,7 +29,7 @@ describe('Administrator customer scope', () => {
   it('keeps the selected seller in the dialog and restores focus after Escape', async () => {
     renderWithProviders(<Clientes />, { perfil: admin })
     await selectScope()
-    await screen.findByText('Este vendedor aún no tiene clientes en su ruta.')
+    await screen.findByText(/Este vendedor aún no tiene clientes en su ruta\./)
     const opener = screen.getByRole('button', { name: 'Nuevo cliente' })
     opener.focus()
     fireEvent.click(opener)
@@ -49,21 +49,21 @@ describe('Administrator customer scope', () => {
   it('requires sucursal and vendedor before querying, even with an assigned branch', async () => {
     renderWithProviders(<Clientes />, { perfil: makePerfil({ rol: 'administrador' }) })
     expect(screen.getByText(/Selecciona un vendedor para consultar/)).toBeInTheDocument()
-    expect(screen.queryByText('Este vendedor aún no tiene clientes en su ruta.')).not.toBeInTheDocument()
+    expect(screen.queryByText(/Este vendedor aún no tiene clientes en su ruta\./)).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Nuevo cliente' })).toBeDisabled()
     await screen.findByRole('option', { name: 'Norte' })
     expect(screen.getByRole('combobox', { name: 'Sucursal' })).toHaveValue('')
     expect(api.obtenerClientesRuta).not.toHaveBeenCalled()
     expect(api.obtenerVendedoresSucursal).not.toHaveBeenCalled()
     await selectScope()
-    await screen.findByText('Este vendedor aún no tiene clientes en su ruta.')
+    await screen.findByText(/Este vendedor aún no tiene clientes en su ruta\./)
     expect(api.obtenerClientesRuta).toHaveBeenCalledWith(expect.objectContaining({ rol: 'administrador' }), 's1', 'v1')
   })
 
   it('creates for the selected seller and immediately refreshes that portfolio', async () => {
     renderWithProviders(<Clientes />, { perfil: admin })
     await selectScope()
-    await screen.findByText('Este vendedor aún no tiene clientes en su ruta.')
+    await screen.findByText(/Este vendedor aún no tiene clientes en su ruta\./)
     vi.mocked(api.crearCliente).mockImplementation(async () => {
       vi.mocked(api.obtenerClientesRuta).mockResolvedValue([cliente])
       return { error: null }
@@ -88,7 +88,7 @@ describe('Administrator customer scope', () => {
     expect(screen.getByRole('combobox', { name: 'Vendedor responsable' })).toHaveValue('')
     await screen.findByRole('option', { name: 'Pedro Sur' })
     fireEvent.change(screen.getByRole('combobox', { name: 'Vendedor responsable' }), { target: { value: 'v2' } })
-    await screen.findByText('Este vendedor aún no tiene clientes en su ruta.')
+    await screen.findByText(/Este vendedor aún no tiene clientes en su ruta\./)
     await act(async () => { resolve([cliente]) })
     expect(screen.queryByText(cliente.nombre)).not.toBeInTheDocument()
     expect(api.obtenerClientesRuta).toHaveBeenLastCalledWith(admin, 's2', 'v2')
@@ -119,7 +119,7 @@ describe('Administrator customer scope', () => {
   it('keeps vendedores on their own portfolio without selectors', async () => {
     const perfil = makePerfil({ id: 'vendedor-1', sucursal_id: 's1' })
     renderWithProviders(<Clientes />, { perfil })
-    await screen.findByText('No tienes clientes en tu ruta.')
+    await screen.findByText(/No tienes clientes en tu ruta\./)
     expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
     expect(api.obtenerClientesRuta).toHaveBeenCalledWith(perfil, 's1', 'vendedor-1')
   })

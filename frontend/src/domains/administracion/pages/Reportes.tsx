@@ -11,6 +11,8 @@ import { DownloadIcon, PrinterIcon } from '../../../components/icons'
 import type { Agrupacion, TotalesReporte } from '../api'
 import { useReporte, useVendedores } from '../hooks/useAdministracion'
 import { descargarCsv, reporteACsv } from '../exportar'
+import { BarraProporcion, GraficoPeriodo } from '../components/GraficoIngresos'
+import { serieContinua } from '../serie'
 
 const AGRUPACIONES: { valor: Agrupacion; etiqueta: string }[] = [
   { valor: 'dia', etiqueta: 'Diario' },
@@ -25,7 +27,7 @@ function etiquetaPeriodo(periodo: string, agrupacion: Agrupacion) {
   return agrupacion === 'semana' ? `Semana del ${fmtFecha(periodo)}` : fmtFecha(periodo)
 }
 
-function Fila({ titulo, detalle, fila, extra }: { titulo: string; detalle?: string; fila: TotalesReporte; extra?: string }) {
+function Fila({ titulo, detalle, fila, extra, max }: { titulo: string; detalle?: string; fila: TotalesReporte; extra?: string; max?: number }) {
   return (
     <li className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
       <div>
@@ -36,15 +38,16 @@ function Fila({ titulo, detalle, fila, extra }: { titulo: string; detalle?: stri
         <p className="font-semibold text-slate-900">${formatMiles(fila.total)}</p>
         {extra && <p className="text-xs text-slate-600">{extra}</p>}
       </div>
+      {max !== undefined && <BarraProporcion total={fila.total} max={max} />}
     </li>
   )
 }
 
-function Seccion({ titulo, vacio, children }: { titulo: string; vacio: boolean; children: React.ReactNode }) {
+function Seccion({ titulo, vacio, grafico, children }: { titulo: string; vacio: boolean; grafico?: React.ReactNode; children: React.ReactNode }) {
   return (
     <section className={cardCls} aria-label={titulo}>
       <h2 className="border-b border-linea px-4 py-3 text-base font-semibold text-slate-900">{titulo}</h2>
-      {vacio ? <p className="px-4 py-3 text-sm text-slate-600">Sin ventas en el rango elegido.</p> : <ul className="divide-y divide-slate-100">{children}</ul>}
+      {vacio ? <p className="px-4 py-3 text-sm text-slate-600">Sin ventas en el rango elegido.</p> : <>{grafico}<ul className="divide-y divide-slate-100">{children}</ul></>}
     </section>
   )
 }
@@ -123,16 +126,17 @@ export default function Reportes() {
                 </div>
               ))}
             </div>
-            <Seccion titulo="Por periodo" vacio={r.por_periodo.length === 0}>
+            <Seccion titulo="Ingresos por periodo" vacio={r.por_periodo.length === 0}
+              grafico={<GraficoPeriodo puntos={serieContinua(r.por_periodo, agrupacion).map((f) => ({ clave: f.periodo, etiqueta: etiquetaPeriodo(f.periodo, agrupacion), total: f.total, ventas: f.ventas }))} />}>
               {r.por_periodo.map((f) => <Fila key={f.periodo} titulo={etiquetaPeriodo(f.periodo, agrupacion)} fila={f} />)}
             </Seccion>
             <div className="grid gap-6 lg:grid-cols-2">
               <Seccion titulo="Por vendedor" vacio={r.por_vendedor.length === 0}>
-                {r.por_vendedor.map((f) => <Fila key={f.vendedor_id} titulo={f.vendedor ?? 'Vendedor'} fila={f}
+                {r.por_vendedor.map((f) => <Fila key={f.vendedor_id} titulo={f.vendedor ?? 'Vendedor'} fila={f} max={Math.max(...r.por_vendedor.map((v) => v.total))}
                   extra={`Comisión del rango: $${formatMiles(f.comision)}`} />)}
               </Seccion>
               <Seccion titulo="Por producto" vacio={r.por_producto.length === 0}>
-                {r.por_producto.map((f) => <Fila key={f.producto_id} titulo={f.producto} fila={f} />)}
+                {r.por_producto.map((f) => <Fila key={f.producto_id} titulo={f.producto} fila={f} max={Math.max(...r.por_producto.map((v) => v.total))} />)}
               </Seccion>
             </div>
             {productoId && <p className="text-xs text-slate-500">La comisión por vendedor considera todos sus productos del rango, no solo el filtrado.</p>}

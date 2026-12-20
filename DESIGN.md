@@ -355,6 +355,16 @@ Usa siempre `components/EstadoVista.tsx` (no repitas el marcado):
   de calendario de 44 px) en 2 columnas sólo desde 400 px.
 - En celular, el indicador principal ocupa el ancho y los secundarios van de a
   dos (Reportes).
+- **Una acción, un botón por pantalla.** Si la cabecera ya tiene «Nuevo cliente»,
+  el estado vacío no repite otro botón para lo mismo: su mensaje remite al de
+  arriba («Agrégalos con «Nuevo cliente»»).
+- Gráficos (Reportes, `GraficoIngresos.tsx`): SVG/CSS propio, sin librería; una
+  serie en `brand-600` (validada con la skill dataviz), columnas con borde
+  superior redondeado y 2 px de separación, máximo rotulado arriba y periodos
+  extremos abajo, detalle al pasar el cursor. Los periodos sin ventas se dibujan
+  en cero (`serie.ts`) para no comprimir el tiempo. La lista bajo el gráfico es
+  la vista accesible, por eso el gráfico lleva `aria-hidden`. En vendedores y
+  productos, una barra de proporción bajo cada renglón.
 - Una tarjeta que sólo diría «no hay nada» junto a otra que ya lo dice se oculta
   (Devoluciones de esta página, detalle de devolución sin despachos).
 - `<details>` usa siempre `ChevronDownIcon` que gira al abrir, sin el triángulo

@@ -7,7 +7,7 @@ import Paginacion from '../../../components/Paginacion'
 import EstadoVista from '../../../components/EstadoVista'
 import { fmtFecha } from '../../../lib/format'
 import { btnPrimary, btnSecondary, cardCls, inputCls, labelCls, tdCls, thCls } from '../../../lib/ui'
-import { PlusCircleIcon, UsersIcon } from '../../../components/icons'
+import { PlusCircleIcon } from '../../../components/icons'
 import RegistrarCliente from './RegistrarCliente'
 import VisitaSinCompra from '../components/VisitaSinCompra'
 import FichaCliente from '../components/FichaCliente'
@@ -101,24 +101,10 @@ function ClientesCartera() {
       ) : isLoading ? (
         <EstadoVista variante="cargando" mensaje="Cargando clientes..." />
       ) : !data || data.length === 0 ? (
-        <div className={cardCls}>
-          <div className="flex flex-col items-center justify-center px-6 py-12 text-center">
-            <span className="flex items-center justify-center text-slate-500">
-              <UsersIcon className="h-6 w-6" />
-            </span>
-            <p className="mt-3 text-sm text-slate-600">
-              {esAdmin ? 'Este vendedor aún no tiene clientes en su ruta.' : 'No tienes clientes en tu ruta.'}
-            </p>
-            <button
-              type="button"
-              className={`${btnPrimary} mt-4`}
-              onClick={() => setModalOpen(true)}
-            >
-              <PlusCircleIcon className="h-4 w-4" />
-              {esAdmin ? 'Registrar primer cliente del vendedor' : 'Registrar primer cliente'}
-            </button>
-          </div>
-        </div>
+        // Sin botón propio: «Nuevo cliente» ya está arriba y una acción no se repite en la misma pantalla.
+        <EstadoVista variante="vacio" mensaje={esAdmin
+          ? 'Este vendedor aún no tiene clientes en su ruta. Agrégalos con «Nuevo cliente».'
+          : 'No tienes clientes en tu ruta. Agrégalos con «Nuevo cliente».'} />
       ) : (
         <>
           {/* Desktop: tabla */}
