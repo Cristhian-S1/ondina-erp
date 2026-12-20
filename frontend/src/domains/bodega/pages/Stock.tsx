@@ -195,7 +195,7 @@ export default function Stock() {
       <Tabs activa={tab} onChange={setTab} />
 
       {errorCatalogo || errorStock ? (
-        <EstadoVista variante="error" mensaje={errorCatalogo ?? errorStock ?? undefined} onReintentar={() => setVersion((actual) => actual + 1)} />
+        <EstadoVista variante="error" mensaje={errorCatalogo ?? errorStock ?? undefined} />
       ) : refrescando ? (
         <EstadoVista variante="cargando" mensaje="Actualizando stock..." />
       ) : tab === 'productos' ? (

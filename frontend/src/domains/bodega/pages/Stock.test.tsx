@@ -200,11 +200,12 @@ it('B1 · oculta la exportación pendiente y presenta Actualizar como terciario'
   expect(screen.getByRole('button', { name: 'Actualizar' })).not.toHaveClass('bg-brand-600')
 })
 
-it('B1 · anuncia estados y ofrece Reintentar para un fallo de stock', async () => {
+it('B1 · anuncia estados y recupera un fallo de stock solo con Actualizar, sin Reintentar duplicado', async () => {
   vi.mocked(api.obtenerStockBodega).mockRejectedValueOnce(new Error('Fallo')).mockResolvedValue(stockProductos)
   renderWithProviders(<Stock />)
   expect(screen.getByRole('status')).toHaveTextContent(/Cargando/)
   await screen.findByRole('alert')
-  fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }))
+  expect(screen.queryByRole('button', { name: 'Reintentar' })).not.toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: 'Actualizar' }))
   expect(await screen.findByText('30')).toBeInTheDocument()
 })
