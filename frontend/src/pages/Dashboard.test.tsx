@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { makePerfil, renderWithProviders } from '@/test/render'
 import { obtenerSucursalDashboard } from '@/lib/dashboard'
@@ -33,12 +33,18 @@ describe('Dashboard', () => {
     expect(carga).not.toHaveTextContent('Hielo')
     expect(screen.queryByRole('link', { name: /Resumen/ })).not.toBeInTheDocument()
   })
-  it('groups screens by area for roles that see more than one', () => {
+  it('admin home shows the daily task and frequent screens, and folds the rest by area', () => {
     renderWithProviders(<Dashboard />, { perfil: makePerfil({ rol: 'administrador', sucursal_id: null }) })
+    expect(screen.getByRole('link', { name: 'Ventas del día' })).toHaveAttribute('href', '/ventas/dia')
+    const frecuentes = screen.getByRole('region', { name: 'Accesos frecuentes' })
+    expect(within(frecuentes).getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual(['/reportes', '/stock', '/seguimiento-clientes', '/usuarios'])
+    const resto = screen.getByText('Todas las secciones').closest('details')
+    expect(resto).not.toHaveAttribute('open')
     for (const area of ['Ventas', 'Bodega', 'Producción', 'Administración']) {
-      expect(screen.getByRole('heading', { name: area })).toBeInTheDocument()
+      expect(within(resto as HTMLElement).getByRole('heading', { name: area, hidden: true })).toBeInTheDocument()
     }
-    expect(screen.getByRole('link', { name: /Usuarios/ })).toHaveAttribute('href', '/usuarios')
-    expect(screen.getByRole('link', { name: /Auditoría/ })).toHaveAttribute('href', '/auditoria')
+    expect(within(resto as HTMLElement).getByRole('link', { name: /Auditoría/, hidden: true })).toHaveAttribute('href', '/auditoria')
+    // Nada se repite entre lo visible y lo plegado.
+    expect(screen.getAllByRole('link', { name: /Usuarios/, hidden: true })).toHaveLength(1)
   })
 })

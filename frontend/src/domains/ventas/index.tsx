@@ -8,6 +8,7 @@ import {
   DollarIcon,
   DropletIcon,
   PercentIcon,
+  ReceiptIcon,
   ShoppingCartIcon,
   TrophyIcon,
   UsersIcon,
@@ -72,7 +73,7 @@ const ventasModule: DomainModule = {
       path: '/ventas/dia',
       label: 'Ventas del día',
       descripcion: 'Revisar, aprobar y anular lo del día',
-      icon: ClipboardListIcon,
+      icon: ReceiptIcon,
       roles: adminRoles,
     },
     {

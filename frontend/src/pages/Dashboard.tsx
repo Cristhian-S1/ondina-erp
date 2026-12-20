@@ -3,8 +3,14 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../context/auth-context'
 import { domains } from '../domains'
 import { btnPrimary } from '../lib/ui'
+import { ChevronDownIcon } from '../components/icons'
 import type { Role } from '../types'
 import type { NavItem } from '../types/module'
+
+// Accesos que el inicio ya muestra de otra forma (el vendedor ve su carga en ResumenCarga, con «Ver todo»).
+const YA_EN_INICIO: Partial<Record<Role, string[]>> = {
+  vendedor: ['/carga'],
+}
 
 const ResumenCarga = lazy(() => import('../domains/ventas/components/ResumenCarga'))
 
@@ -21,19 +27,26 @@ const PRINCIPAL: Partial<Record<Role, string>> = {
   vendedor: '/ventas/registrar',
   bodega: '/despachos',
   produccion: '/produccion/registrar',
+  administrador: '/ventas/dia',
 }
 
+// Ley de Hick: con muchas pantallas, el inicio muestra solo las de uso diario; el resto queda plegado.
+const FRECUENTES: Partial<Record<Role, string[]>> = {
+  administrador: ['/reportes', '/stock', '/seguimiento-clientes', '/usuarios'],
+}
+
+// Acceso compacto: en celular, dos por fila con ícono y nombre; la descripción aparece desde sm.
 function Acceso({ item }: { item: NavItem }) {
   return (
     <li>
       <Link
         to={item.path}
-        className="flex min-h-16 items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 transition-colors hover:border-brand-300 hover:bg-brand-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+        className="flex h-full min-h-20 flex-col justify-center gap-2 rounded-xl border border-linea bg-white px-4 py-3 shadow-card transition-colors hover:border-brand-400 hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 sm:min-h-16 sm:flex-row sm:items-center sm:justify-start sm:gap-3"
       >
-        <item.icon className="h-5 w-5 shrink-0 text-brand-700" />
+        <item.icon aria-hidden="true" className="h-6 w-6 shrink-0 text-brand-600 sm:h-5 sm:w-5" />
         <span className="min-w-0">
           <span className="block text-sm font-semibold text-slate-900">{item.label}</span>
-          {item.descripcion && <span className="block text-xs text-slate-600">{item.descripcion}</span>}
+          {item.descripcion && <span className="hidden text-sm text-slate-600 sm:block">{item.descripcion}</span>}
         </span>
       </Link>
     </li>
@@ -50,12 +63,25 @@ export default function Dashboard() {
     .filter((grupo) => grupo.items.length > 0)
   const principal = grupos.flatMap((grupo) => grupo.items).find((item) => item.path === PRINCIPAL[perfil.rol])
   const PrincipalIcon = principal?.icon
+  const todos = grupos.flatMap((grupo) => grupo.items)
+  const frecuentes = (FRECUENTES[perfil.rol] ?? []).map((path) => todos.find((item) => item.path === path)).filter((item): item is NavItem => !!item)
+  const mostrado = (item: NavItem) => item === principal || frecuentes.includes(item) || !!YA_EN_INICIO[perfil.rol]?.includes(item.path)
+  const secciones = grupos.map((grupo) => ({ ...grupo, items: grupo.items.filter((item) => !mostrado(item)) }))
+    .filter((grupo) => grupo.items.length > 0)
+    .map((grupo, _, lista) => (
+      <section key={grupo.titulo} aria-label={lista.length > 1 ? grupo.titulo : 'Accesos'}>
+        {lista.length > 1 && <h2 className="mb-3 text-base font-semibold text-slate-900">{grupo.titulo}</h2>}
+        <ul className="grid grid-cols-2 gap-3 xl:grid-cols-3">
+          {grupo.items.map((item) => <Acceso key={item.path} item={item} />)}
+        </ul>
+      </section>
+    ))
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-semibold text-slate-900">Inicio</h1>
-        <p className="mt-1 text-sm text-slate-600">{rolEtiqueta[perfil.rol]}</p>
+        <p className="mt-1 text-sm text-slate-600">{perfil.nombres} {perfil.apellidos}, {rolEtiqueta[perfil.rol].toLowerCase()}</p>
       </div>
 
       {principal && PrincipalIcon && (
@@ -67,32 +93,23 @@ export default function Dashboard() {
 
       {perfil.rol === 'vendedor' && <Suspense fallback={null}><ResumenCarga /></Suspense>}
 
-      {grupos.map((grupo) => (
-        <section key={grupo.titulo} aria-label={grupos.length > 1 ? grupo.titulo : 'Accesos'}>
-          {grupos.length > 1 && <h2 className="mb-3 text-base font-semibold text-slate-900">{grupo.titulo}</h2>}
-          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-            {grupo.items.filter((item) => item !== principal).map((item) => <Acceso key={item.path} item={item} />)}
+      {frecuentes.length > 0 && (
+        <section aria-label="Accesos frecuentes">
+          <ul className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+            {frecuentes.map((item) => <Acceso key={item.path} item={item} />)}
           </ul>
         </section>
-      ))}
+      )}
 
-      <section aria-labelledby="tu-cuenta" className="rounded-xl border border-slate-200 bg-white px-4 py-4 sm:px-5">
-        <h2 id="tu-cuenta" className="text-base font-semibold text-slate-900">Tu cuenta</h2>
-        <dl className="mt-3 grid grid-cols-1 gap-3 text-sm sm:grid-cols-3">
-          <div>
-            <dt className="text-slate-600">Nombre</dt>
-            <dd className="font-medium text-slate-900">{perfil.nombres} {perfil.apellidos}</dd>
-          </div>
-          <div>
-            <dt className="text-slate-600">RUT</dt>
-            <dd className="font-medium text-slate-900">{perfil.rut ?? 'Sin RUT'}</dd>
-          </div>
-          <div>
-            <dt className="text-slate-600">Teléfono</dt>
-            <dd className="font-medium text-slate-900">{perfil.telefono ?? 'Sin teléfono'}</dd>
-          </div>
-        </dl>
-      </section>
+      {frecuentes.length > 0 ? (
+        <details className="group rounded-2xl border border-linea bg-white shadow-card">
+          <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 rounded-2xl px-5 py-3 text-base font-semibold text-slate-900 hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 [&::-webkit-details-marker]:hidden">
+            Todas las secciones
+            <ChevronDownIcon aria-hidden="true" className="h-5 w-5 shrink-0 text-brand-700 transition-transform group-open:rotate-180 motion-reduce:transition-none" />
+          </summary>
+          <div className="space-y-5 border-t border-slate-200 px-4 py-4 sm:px-5">{secciones}</div>
+        </details>
+      ) : secciones}
     </div>
   )
 }

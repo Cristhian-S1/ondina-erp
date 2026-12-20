@@ -23,7 +23,7 @@ export default function Ubicaciones() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">Geolocalización</h1>
+        <h1 className="text-2xl font-semibold text-slate-900">Geolocalización</h1>
         <p className="mt-1 text-sm text-slate-600">
           Ruta del día de cada vendedor, según los puntos que comparte con la app abierta y en horario de jornada.
           Úsala para coordinar entregas y pedidos, la seguridad del vendedor y confirmar visitas. Se conserva 30 días.

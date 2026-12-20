@@ -17,6 +17,7 @@
     "qa:monkey": "node scripts/qa/recorrer.mjs --monkey"
   },
   "dependencies": {
+    "@fontsource-variable/figtree": "^5.3.1",
     "@hookform/resolvers": "^5.9.1",
     "@supabase/supabase-js": "^2.120.0",
     "@tailwindcss/vite": "^4.3.5",

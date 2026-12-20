@@ -280,7 +280,10 @@ export default function DashboardLayout() {
         <main className="mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6">
           {perfil.rol === 'vendedor' && <Suspense fallback={null}><CompartirUbicacion /></Suspense>}
           {perfil.rol === 'vendedor' && <Suspense fallback={null}><ColaVentasPendientes /></Suspense>}
-          <Outlet />
+          {/* key por ruta: cada pantalla entra con un fundido corto en vez de aparecer de golpe. */}
+          <div key={pathname} className="animate-fundido motion-reduce:animate-none">
+            <Outlet />
+          </div>
         </main>
         <footer className="px-4 pb-3 text-right text-xs text-slate-600 sm:px-6" title={`Versión de la aplicación: ${__APP_VERSION__}`}>
           Versión {__APP_VERSION__}

@@ -38,7 +38,7 @@ export default function MiComision() {
   if (query.isLoading || query.isError) {
     return (
       <div className="space-y-6">
-        <h1 className="text-2xl font-bold text-slate-900">Mi comisión</h1>
+        <h1 className="text-2xl font-semibold text-slate-900">Mi comisión</h1>
         {query.isError ? (
           <EstadoVista
             variante="error"
@@ -87,7 +87,7 @@ export default function MiComision() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">Mi comisión</h1>
+        <h1 className="text-2xl font-semibold text-slate-900">Mi comisión</h1>
         <p className="mt-1 text-sm text-slate-600">
           Comisión acumulada según tus ventas registradas.
         </p>
@@ -99,19 +99,19 @@ export default function MiComision() {
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
         <div className={`${cardCls} col-span-2 p-4 sm:col-span-1`}>
           <p className="text-sm text-slate-600">Comisión acumulada</p>
-          <p className="mt-1 text-2xl font-bold text-slate-900">
+          <p className="mt-1 text-2xl font-semibold text-slate-900">
             {formatearMoneda(totalComision)}
           </p>
         </div>
 
         <div className={`${cardCls} p-4`}>
           <p className="text-sm text-slate-600">Ventas consideradas</p>
-          <p className="mt-1 text-2xl font-bold text-slate-900">{formatMiles(totalVentas)}</p>
+          <p className="mt-1 text-2xl font-semibold text-slate-900">{formatMiles(totalVentas)}</p>
         </div>
 
         <div className={`${cardCls} p-4`}>
           <p className="text-sm text-slate-600">Total vendido</p>
-          <p className="mt-1 text-2xl font-bold text-slate-900">
+          <p className="mt-1 text-2xl font-semibold text-slate-900">
             {formatearMoneda(totalVendido)}
           </p>
         </div>

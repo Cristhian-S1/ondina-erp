@@ -152,7 +152,7 @@ describe('F1 · máximo dinámico de productos activos', () => {
     vi.mocked(api.obtenerProductosVenta).mockResolvedValue(catalogo)
     renderWithProviders(<RegistrarVenta />, { perfil: PERFIL })
     await screen.findAllByRole('option', { name: /Producto 7/ })
-    const agregar = screen.getByRole('button', { name: 'Agregar producto' })
+    const agregar = screen.getByRole('button', { name: 'Agregar otro producto' })
     for (let i = 3; i < total; i++) {
       expect(agregar).toBeEnabled()
       fireEvent.click(agregar)
@@ -160,7 +160,7 @@ describe('F1 · máximo dinámico de productos activos', () => {
     expect(screen.getAllByRole('combobox', { name: /^Producto \d+$/ })).toHaveLength(total)
     expect(agregar).toBeDisabled()
     expect(agregar).toHaveAccessibleDescription(`Máximo ${total} productos por venta: ya agregaste todos los productos activos del catálogo.`)
-    fireEvent.click(screen.getAllByRole('button', { name: 'Quitar' })[total - 1])
+    fireEvent.click(screen.getAllByRole('button', { name: /^Quitar/ })[total - 1])
     expect(agregar).toBeEnabled()
   })
 
@@ -170,7 +170,7 @@ describe('F1 · máximo dinámico de productos activos', () => {
     renderWithProviders(<RegistrarVenta />, { perfil: PERFIL })
     await screen.findAllByRole('option', { name: /Bidón POL/ })
     await waitFor(() => expect(screen.getAllByRole('combobox', { name: /^Producto \d+$/ })).toHaveLength(1))
-    expect(screen.getByRole('button', { name: 'Agregar producto' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Agregar otro producto' })).toBeDisabled()
   })
 
   it('restaura borradores de diez productos sin el tope antiguo de seis', async () => {
@@ -425,7 +425,7 @@ it('FX2 R4-05 · administrador no puede editar los campos del formulario', async
   await screen.findByText(/El administrador consulta la gestión de ventas/)
   expect(screen.getByLabelText('Cliente de tu cartera')).toBeDisabled()
   expect(screen.getByLabelText('Observaciones')).toBeDisabled()
-  expect(screen.getByRole('button', { name: 'Agregar producto' })).toBeDisabled()
+  expect(screen.getByRole('button', { name: 'Agregar otro producto' })).toBeDisabled()
 })
 
 describe('M1 · tarjeta individual por línea de producto', () => {
@@ -439,7 +439,7 @@ describe('M1 · tarjeta individual por línea de producto', () => {
       expect(tarjeta).not.toHaveTextContent(`Línea ${index + 1}`)
       expect(tarjeta.querySelectorAll('button').length).toBeGreaterThanOrEqual(1)
     })
-    expect(screen.getAllByRole('button', { name: 'Quitar' })).toHaveLength(3)
+    expect(screen.getAllByRole('button', { name: /^Quitar/ })).toHaveLength(3)
     expect(screen.getAllByRole('combobox', { name: /^Producto \d+$/ })).toHaveLength(3)
     expect(screen.getAllByLabelText(/^Cantidad de /)).toHaveLength(3)
     expect(screen.getAllByLabelText(/^Precio unitario de /)).toHaveLength(3)
@@ -457,10 +457,12 @@ describe('M1 · tarjeta individual por línea de producto', () => {
     const tarjetas = screen.getAllByTestId('linea-producto-venta')
     tarjetas.forEach(tarjeta => {
       expect(tarjeta).toHaveClass('flex', '@4xl:table-row')
-      // Disponible como metadato junto al nombre; Cantidad y Precio comparten fila desde 400 px (bajo eso se apilan: 9.999.999 no cabe junto a las flechas).
+      // Disponible como metadato bajo el nombre; Cantidad y Precio comparten fila desde 400 px (bajo eso se apilan: 9.999.999 no cabe junto a las flechas).
       const celdas = within(tarjeta).getAllByRole('cell', { hidden: true })
       expect(celdas[0]).toHaveClass('order-[-2]')
-      expect(within(tarjeta).getByText('Disponible').closest('td')).toHaveClass('order-[-1]')
+      expect(celdas[0]).toHaveTextContent(/Disponible: /)
+      // Quitar va arriba a la derecha, separado de los campos.
+      expect(within(tarjeta).getByRole('button', { name: /^Quitar/ }).closest('td')).toHaveClass('order-[-1]')
       expect(within(tarjeta).getByLabelText(/^Cantidad de /).closest('td')).toHaveClass('min-[400px]:basis-[calc(60%-0.375rem)]')
       expect(within(tarjeta).getByLabelText(/^Precio unitario de /).closest('td')).toHaveClass('min-[400px]:basis-[calc(40%-0.375rem)]')
     })

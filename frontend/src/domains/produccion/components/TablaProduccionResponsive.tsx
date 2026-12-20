@@ -27,7 +27,7 @@ export default function TablaProduccionResponsive({ columnas, filas, resumenNume
         <tr role="row" className="bg-slate-50">{columnas.map(columna => <th role="columnheader" key={columna.titulo} scope="col" className={`${thCls} ${columna.numerica ? 'text-right' : ''}`}>{columna.titulo}</th>)}</tr>
       </thead>
       <tbody role="rowgroup" className="block space-y-3 bg-slate-50 p-3 sm:table-row-group sm:space-y-0 sm:divide-y sm:divide-slate-100 sm:bg-transparent sm:p-0">
-        {filas.map(fila => <tr role="row" key={fila.id} data-testid="tarjeta-registro" className={`${compacta || resumenNumerico ? 'grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-1' : 'flex flex-col gap-3'} min-w-0 rounded-xl border border-slate-300 bg-white p-4 shadow-sm sm:table-row sm:rounded-none sm:border-0 sm:p-0 sm:shadow-none`}>
+        {filas.map(fila => <tr role="row" key={fila.id} data-testid="tarjeta-registro" className={`${compacta || resumenNumerico ? 'grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-1' : 'flex flex-col gap-3'} min-w-0 rounded-xl border border-linea bg-white p-4 shadow-card sm:table-row sm:rounded-none sm:border-0 sm:p-0 sm:shadow-none`}>
           {fila.celdas.map((celda, index) => {
             const columna = columnas[index]
             const ordenMetrica = columnas.slice(0, index).filter(item => !item.destacada).length

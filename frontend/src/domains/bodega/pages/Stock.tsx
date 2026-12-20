@@ -3,7 +3,8 @@ import { useQuery } from '@tanstack/react-query'
 import { useAuth } from '../../../context/auth-context'
 import { obtenerStockBodega, obtenerStockEnvases } from '../api'
 import { obtenerProductos, obtenerSucursales, obtenerTiposEmpaque } from '../../../lib/catalog'
-import { btnSecondary, cardCls, inputCls, labelCls, thCls } from '../../../lib/ui'
+import { btnTertiary, cardCls, inputCls, labelCls, thCls } from '../../../lib/ui'
+import { RefreshIcon } from '../../../components/icons'
 import EstadoVista from '../../../components/EstadoVista'
 import { formatMiles } from '../../../lib/format'
 import type { Producto, Sucursal, TipoEmpaque } from '../../../types'
@@ -23,6 +24,7 @@ function Tabs({ activa, onChange }: { activa: Tab; onChange: (tab: Tab) => void 
           key={opcion.id}
           type="button"
           onClick={() => onChange(opcion.id)}
+          aria-pressed={activa === opcion.id}
           className={`min-h-11 rounded-md px-4 py-1.5 text-sm font-semibold transition ${
             activa === opcion.id
               ? 'bg-brand-600 text-white shadow-sm'
@@ -47,16 +49,17 @@ function etiquetaCatalogo(valor?: string | null) {
 // Desde 640 px vuelve la tabla. Mismo árbol DOM, sólo CSS.
 const tablaCls = 'block w-full sm:table'
 const theadCls = 'sr-only sm:not-sr-only sm:table-header-group'
-const tbodyCls = 'block space-y-2 p-3 sm:table-row-group sm:space-y-0 sm:divide-y sm:divide-slate-100 sm:p-0'
-const filaCls = 'grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 rounded-xl border border-slate-200 bg-white px-4 py-3 sm:table-row sm:rounded-none sm:border-0 sm:px-0 sm:py-0'
+// Filas separadas por una línea, sin tarjetas dentro de la tarjeta.
+const tbodyCls = 'block divide-y divide-linea sm:table-row-group sm:divide-slate-100'
+const filaCls = 'grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 px-5 py-3 sm:table-row sm:px-0 sm:py-0'
 const celdaNombreCls = 'col-start-1 row-start-1 block min-w-0 break-words text-base font-semibold text-slate-900 sm:table-cell sm:px-4 sm:py-3 sm:text-sm sm:font-normal'
 const celdaTipoCls = 'col-start-1 row-start-2 block text-xs text-slate-600 sm:table-cell sm:px-4 sm:py-3 sm:text-sm sm:text-slate-900'
-const celdaUnidadesCls = 'col-start-2 row-span-2 row-start-1 block text-right text-xl font-bold text-slate-900 sm:table-cell sm:px-4 sm:py-3 sm:text-sm sm:font-semibold'
+const celdaUnidadesCls = 'col-start-2 row-span-2 row-start-1 block text-right text-xl font-semibold text-slate-900 sm:table-cell sm:px-4 sm:py-3 sm:text-sm sm:font-semibold'
 
 function SeccionStock({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
     <section className={cardCls}>
-      <div className="border-b border-slate-100 px-5 py-4">
+      <div className="border-b border-linea px-5 py-4">
         <h2 className="text-base font-semibold text-slate-900">{titulo}</h2>
       </div>
       {children}
@@ -144,14 +147,25 @@ export default function Stock() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">Stock</h1>
-        <p className="mt-1 text-sm text-slate-600">Consulta existencias de productos y envases.</p>
+      <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
+        <div>
+          <h1 className="text-2xl font-semibold text-slate-900">Stock</h1>
+          <p className="mt-1 text-sm text-slate-600">Consulta existencias de productos y envases.</p>
+        </div>
+        <button
+          type="button"
+          className={`${btnTertiary} -mr-3`}
+          disabled={refrescando}
+          onClick={() => setVersion((actual) => actual + 1)}
+        >
+          <RefreshIcon className={`h-4 w-4 ${refrescando ? 'animate-spin motion-reduce:animate-none' : ''}`} />
+          {refrescando ? 'Actualizando...' : 'Actualizar'}
+        </button>
       </div>
 
-      <div className="flex flex-wrap items-end justify-between gap-3">
+      {sucursales.length > 1 && (
         <div className="w-full max-w-sm">
-          {sucursales.length <= 1 ? null : esAdmin ? (
+          {esAdmin ? (
             <label className={labelCls}>
               Sucursal
               <select
@@ -170,29 +184,18 @@ export default function Stock() {
           ) : (
             <div>
               <p className={labelCls}>Sucursal</p>
-              <p className="mt-1 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-medium text-slate-900">
+              <p className="mt-1 rounded-lg border border-linea bg-fondo px-3 py-2 text-sm font-medium text-slate-900">
                 {sucursalActual?.nombre ?? 'Sin sucursal asignada'}
               </p>
             </div>
           )}
         </div>
-
-        <div className="flex flex-wrap items-center gap-3">
-          <button
-            type="button"
-            className={btnSecondary}
-            disabled={refrescando}
-            onClick={() => setVersion((actual) => actual + 1)}
-          >
-            {refrescando ? 'Actualizando...' : 'Actualizar'}
-          </button>
-        </div>
-      </div>
+      )}
 
       <Tabs activa={tab} onChange={setTab} />
 
       {errorCatalogo || errorStock ? (
-        <EstadoVista variante="error" mensaje={errorCatalogo ?? errorStock ?? undefined} onReintentar={() => setVersion((actual) => actual + 1)} />
+        <EstadoVista variante="error" mensaje={errorCatalogo ?? errorStock ?? undefined} />
       ) : refrescando ? (
         <EstadoVista variante="cargando" mensaje="Actualizando stock..." />
       ) : tab === 'productos' ? (

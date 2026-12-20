@@ -3,14 +3,14 @@
     "date": "2026-10-14",
     "commit": "c2bcd87",
     "entryJsGzipBytes": 91391,
-    "entryCssGzipBytes": 9252,
+    "entryCssGzipBytes": 10201,
     "largestJsChunkRawBytes": 294354,
     "initialDate": "2026-10-14",
     "initialCommit": "c2bcd87",
     "initialJsGzipBytes": 149349,
-    "initialCssGzipBytes": 9252,
+    "initialCssGzipBytes": 10201,
     "cssDate": "2026-12-19",
-    "cssCommit": "e0acc9e"
+    "cssCommit": "frontend-better (paleta, Figtree, animaciones e íconos)"
   },
   "headroomPercent": 10
 }

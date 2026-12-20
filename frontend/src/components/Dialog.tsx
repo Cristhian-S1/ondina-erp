@@ -36,7 +36,7 @@ export default function Dialog({ open, onClose, title, description, children }: 
       aria-labelledby={titleId}
       aria-describedby={description ? descriptionId : undefined}
       onCancel={(event) => { event.preventDefault(); onClose() }}
-      className="m-auto max-h-[calc(100svh-2rem)] w-[calc(100%-2rem)] max-w-lg space-y-4 overflow-y-auto rounded-2xl border-0 bg-white p-6 shadow-xl backdrop:bg-slate-950/60 [&_button]:min-h-11 [&_button]:min-w-11"
+      className="m-auto animate-entrada motion-reduce:animate-none max-h-[calc(100svh-2rem)] w-[calc(100%-2rem)] max-w-lg space-y-4 overflow-y-auto rounded-2xl border-0 bg-white p-6 shadow-xl backdrop:bg-slate-950/60 [&_button]:min-h-11 [&_button]:min-w-11"
     >
       <div className="flex items-center justify-between gap-3">
         <h2 id={titleId} className="text-lg font-semibold text-slate-900">{title}</h2>

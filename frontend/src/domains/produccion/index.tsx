@@ -3,7 +3,7 @@ import { lazy, Suspense } from 'react'
 import type { Role } from '../../types'
 import type { DomainModule } from '../../types/module'
 import { Navigate } from 'react-router-dom'
-import { AlertIcon, BarChartIcon, BoxIcon, FactoryIcon, ShieldIcon } from '../../components/icons'
+import { ArchiveIcon, ClockIcon, FactoryIcon, TrendingUpIcon, WrenchIcon } from '../../components/icons'
 
 const allowedRoles: Role[] = ['produccion', 'administrador']
 
@@ -15,10 +15,10 @@ const produccionModule: DomainModule = {
   name: 'produccion', titulo: 'Producción',
   nav: [
     { path: '/produccion/registrar', label: 'Registrar producción', descripcion: 'Unidades producidas', icon: FactoryIcon, roles: allowedRoles },
-    { path: '/produccion/envases', label: 'Envases vacíos', descripcion: 'Envases vacíos disponibles', icon: BoxIcon, roles: allowedRoles },
-    { path: '/produccion/historial', label: 'Historial', descripcion: 'Registros anteriores', icon: ShieldIcon, roles: allowedRoles },
-    { path: '/produccion/indicadores', label: 'Indicadores', descripcion: 'Producción por período', icon: BarChartIcon, roles: allowedRoles },
-    { path: '/produccion/incidencias', label: 'Incidencias', descripcion: 'Fallas y mermas de producción', icon: AlertIcon, roles: allowedRoles },
+    { path: '/produccion/envases', label: 'Envases vacíos', descripcion: 'Envases vacíos disponibles', icon: ArchiveIcon, roles: allowedRoles },
+    { path: '/produccion/historial', label: 'Historial', descripcion: 'Registros anteriores', icon: ClockIcon, roles: allowedRoles },
+    { path: '/produccion/indicadores', label: 'Indicadores', descripcion: 'Producción por período', icon: TrendingUpIcon, roles: allowedRoles },
+    { path: '/produccion/incidencias', label: 'Incidencias', descripcion: 'Fallas y mermas de producción', icon: WrenchIcon, roles: allowedRoles },
   ],
   routes: [
     { path: '/produccion', roles: allowedRoles, element: <Navigate to="/produccion/registrar" replace /> },

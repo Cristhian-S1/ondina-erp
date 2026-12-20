@@ -12,30 +12,36 @@ sin archivo `tailwind.config.js`. Los design tokens viven en
 
 ## 1. Paleta de colores
 
-### 1.1 Marca (azul) — `brand`
+### 1.1 Marca (azul agua) — `brand`
 
-Token central del producto. Se usa en sidebar, botones primarios, enlaces activos
-y bordes de foco.
+Tomada del logo de Ondina (frontend-better, 2026-12-19). Reemplaza la escala D2,
+que se veía apagada junto al logo. Contrastes WCAG medidos:
 
-> **Valores definitivos (D2, 2026-10-14).** Aprobados por el responsable y
-> aplicados en `index.css`: escala `brand` 50–500 monótona y `brand-600`
-> oscurecido a `#2c7bb1` (blanco sobre `brand-600` mide 4,59:1, AA). Los
-> contrastes calculados están en
-> `docs/archive/audits/2026-10-14/frontend-movil/D1-propuesta.md` y
-> `D2-contrastes.txt`.
+| Token            | Hex       | Uso típico                                        | Contraste |
+| ---------------- | --------- | -------------------------------------------------- | --------- |
+| `brand-50`       | `#eef7fd` | fondo de acciones terciarias en hover, ubicación activa | — |
+| `brand-100`      | `#d8eefb` | `active:` de botones claros, insignias             | — |
+| `brand-200`      | `#b3ddf6` | borde de la fila de ubicación activa               | — |
+| `brand-300`      | `#7fc4ee` | borde punteado de «Agregar otro …»                 | — |
+| `brand-400`      | `#43a6e0` | borde en hover de tarjetas-enlace                  | — |
+| `brand-500`      | `#1a8bd0` | decorativo                                          | — |
+| `brand-600`      | `#0b72b8` | **botón primario**, íconos de acceso, foco, interruptor activo | blanco 5,11:1; sobre `fondo` 4,57:1 |
+| `brand-700`      | `#0a5e99` | hover del primario, **nav activa**, texto de enlaces y botones claros | blanco 6,83:1 |
+| `brand-800`      | `#0c4c7a` | `active:` del primario, texto sobre `brand-50`     | sobre `brand-50` 8,31:1 |
+| `brand-900`      | `#0c3d61` | **fondo del sidebar**                              | blanco 11,32:1; `slate-300` 7,62:1 |
+| `brand-950`      | `#072a45` | reservado                                          | — |
 
-| Token            | Hex       | Uso típico                                        |
-| ---------------- | --------- | -------------------------------------------------- |
-| `brand-50`       | `#f0f8fe` | fondos tenues, badges                              |
-| `brand-100`      | `#e0f1ff` | avatar, acentos suaves                             |
-| `brand-200`      | `#c4e4ff` | bordes de botones secundarios (`border-brand-200`) |
-| `brand-300`      | `#9ed1fa` | bordes decorativos                                 |
-| `brand-400`      | `#77b9ec` | iconos en hover                                    |
-| `brand-500`      | `#56a0d7` | _no muy usado_                                     |
-| `brand-600`      | `#2c7bb1` | **botón primario** (4,59:1 con blanco), foco              |
-| `brand-700`      | `#2b72a3` | hover de primario, **nav activa** (5,20:1)         |
-| `brand-800`      | `#245f8a` | bordes del sidebar                                 |
-| `brand-900`      | `#1c4e70` | **fondo del sidebar**                              |
+### 1.1b Superficies
+
+| Token          | Valor | Uso |
+| -------------- | ----- | --- |
+| `fondo`        | `#edf3f9` | fondo de página (`body`), campos de solo lectura |
+| `linea`        | `#d3dde8` | borde de tarjetas, líneas de lista y accesos |
+| `shadow-card`  | sombra azulada de 2 capas | tarjetas (`cardCls`), tarjetas-línea y accesos del inicio |
+
+La tarjeta blanca casi no contrasta con el fondo (1,12:1): la separan el borde
+`linea` y `shadow-card`, nunca solo el color. Las superficies quedan neutras; el
+azul se reserva para acciones, selección y lo que importa (regla de `unslop`).
 
 ### 1.2 Neutros — `slate`
 
@@ -43,7 +49,7 @@ Base para textos, fondos, bordes y tablas.
 
 | Token     | Uso                                                  |
 | --------- | ---------------------------------------------------- |
-| `slate-100` | fondo de página (`body`), badges, encabezados de tabla |
+| `slate-100` | badges, encabezados de tabla (el fondo de página es `fondo`) |
 | `slate-200` | bordes de tarjetas y dividers (`border-slate-200`)  |
 | `slate-300` | bordes de inputs (`border-slate-300`), bordes dashed |
 | `slate-400` | **no usar para texto** (2,63:1 sobre blanco); sólo iconos/decorativos |
@@ -75,12 +81,16 @@ Cada rol tiene un badge con fondo + texto:
 
 ## 2. Tipografía
 
-- Familia: la **fuente del sistema** (Tailwind por defecto, sin `@theme` de
-  `--font-*`). No se carga Google Font.
-- Pesas usadas: `font-medium` (labels), `font-semibold` (botones, títulos de
-  sección y h1 del inicio), `font-bold` (h1 de las demás páginas).
+- Familia: **Figtree** variable (OFL-1.1), autoalojada con
+  `@fontsource-variable/figtree` (importada en `main.tsx`, definida en
+  `--font-sans` de `index.css`). Sin Google Fonts ni peticiones externas. Se eligió
+  por legible, cálida y con buen peso en pantallas de celular: la fuente del
+  sistema se veía apagada.
+- Pesas: `font-normal` (cuerpo), `font-medium` (labels), `font-semibold` (botones,
+  títulos de sección y **todos los h1**). Sin `font-bold`: la jerarquía sale del
+  tamaño y el color. Única excepción: el nombre «Ondina» del sidebar.
 - Tamaños: `text-xs` (badges, metadatos), `text-sm` (cuerpo general, inputs,
-  botones), `text-base` (títulos de sección), `text-lg` (títulos de modal),
+  botones), `text-base` (títulos de sección y de tarjeta), `text-lg` (títulos de modal),
   `text-2xl` (h1 de página).
 - **Sin mayúsculas con espaciado ancho** (`uppercase tracking-wide`), tampoco en
   cabeceras de tabla: etiquetas y cabeceras van en tipo oración,
@@ -94,7 +104,7 @@ Cada rol tiene un badge con fondo + texto:
 ### Body
 
 ```css
-body { @apply bg-slate-100 text-slate-800 antialiased; }
+body { @apply bg-fondo text-slate-900 antialiased; }
 ```
 
 ---
@@ -107,9 +117,9 @@ body { @apply bg-slate-100 text-slate-800 antialiased; }
 - Padding de tarjetas/secciones: `px-5 py-4` en cabeceras, `px-5 py-8` en
   estados vacíos, `p-6` en tarjetas de Dashboard, `p-8` en Login.
 - Padding de página: `main` usa `p-4 sm:p-6`.
-- Sombra: `shadow-sm` (tarjetas), `shadow-lg` (Login), `shadow-xl` (modal),
+- Sombra: `shadow-card` (tarjetas y accesos), `shadow-sm` (botones), `shadow-lg` (Login), `shadow-xl` (modal),
   `shadow` (hover de social links).
-- Borde por defecto: `border border-slate-200`.
+- Borde de superficies: `border border-linea`; divisores internos `border-slate-200`.
 
 ---
 
@@ -150,19 +160,29 @@ body { @apply bg-slate-100 text-slate-800 antialiased; }
 - Una pantalla aún no construida lleva `proximamente: true`: el menú la marca
   «Próximamente» y el inicio no la ofrece.
 
-### 4.4 Inicio (`pages/Dashboard.tsx`)
+### 4.3 Inicio (`pages/Dashboard.tsx`)
 
-- Orientado a tareas, sin saludo: h1 «Inicio» y debajo «{Rol} en {sucursal}».
+El inicio de cada rol es lo más directo posible: qué hago ahora y a dónde voy.
+
+- Sin saludo: h1 «Inicio» y debajo «{Nombre Apellido}, {rol}» (reemplaza la antigua
+  tarjeta «Tu cuenta»).
 - La tarea diaria del rol va primero como botón primario grande (`min-h-14`, ancho
   completo en móvil): vendedor «Registrar venta», bodega «Despachos», producción
-  «Registrar producción».
-- Debajo, los accesos del rol como tarjetas-enlace (ícono `text-brand-700` sin
-  fondo, nombre y `descripcion`), agrupados por área cuando hay más de una.
-- Vendedor: bajo el botón principal va «Mi carga de hoy» (`ResumenCarga`). El
-  antiguo «Resumen» de ventas se fusionó aquí; `/ventas` redirige al inicio.
-- Al final, «Tu cuenta» con nombre, RUT y teléfono.
+  «Registrar producción». Administración no tiene una sola tarea: ve sus accesos.
+- Vendedor: bajo el botón principal va «Mi carga de hoy» (`ResumenCarga`, con
+  «Ver todo»). Lo que el inicio ya muestra no se repite como acceso
+  (`YA_EN_INICIO`: el vendedor no ve el acceso «Mi carga»).
+- Accesos: cuadrícula de **2 columnas en celular** (3 desde `xl`), cada uno con
+  ícono `text-brand-600` arriba y nombre; la `descripcion` aparece desde `sm:`.
+  Agrupados por área cuando el rol ve más de una.
+- Cada acceso del menú tiene un ícono **distinto**: dos pantallas con el mismo
+  ícono se confunden en la cuadrícula.
+- **Administración** (Ley de Hick): botón principal «Ventas del día», cuatro
+  accesos frecuentes (`FRECUENTES`: Reportes, Stock, Clientes y alertas, Usuarios)
+  y el resto plegado en «Todas las secciones» (`<details>`, cerrado por defecto),
+  agrupado por área. Ningún acceso aparece dos veces.
 
-### 4.3 Logout
+### 4.4 Logout
 
 Botón al pie del sidebar, `hover:bg-red-500/10 hover:text-red-400`.
 
@@ -177,17 +197,23 @@ reutilizar sin repetir Tailwind. Úsalos siempre que aplique.
 | ---------------- | -------------------------------------------------------------- |
 | `labelCls`       | `block text-sm font-medium text-slate-700`                    |
 | `inputCls`       | inputs/selects: borde slate-300, foco `brand-600` con ring     |
-| `btnPrimary`     | fondo `brand-600`, hover `brand-700`, texto blanco             |
-| `btnSecondary`   | borde `brand-200`, fondo blanco, texto `brand-800`             |
+| `btnPrimary`     | una acción principal por pantalla: fondo `brand-600`, hover `brand-700`, `active:` `brand-800` |
+| `btnSecondary`   | alternativa junto al primario: borde `brand-600`, fondo blanco, texto `brand-700` |
+| `btnTertiary`    | acción menor con aspecto de enlace (Actualizar lista, Ver todo): sin borde, texto `brand-700` |
+| `btnAgregarLinea`| «Agregar otro …» en listas repetibles: ancho completo, borde punteado `brand-300`, **al final de la lista** |
+| `btnQuitarLinea` | «Quitar» una línea: ícono `TrashIcon` + texto `red-700`, sin borde, **arriba a la derecha de la tarjeta**; nombre accesible «Quitar {producto}» |
 | `btnDanger`      | fondo `red-600`, hover `red-700` (acciones irreversibles)      |
-| `btnDangerOutline` | borde y texto `red-700`, fondo blanco, hover `red-50` ("Quitar") |
-| `cardCls`        | `rounded-2xl border border-slate-200 bg-white shadow-sm`       |
+| `btnDangerOutline` | borde y texto `red-700` (Anular, Cancelar pedido): acciones destructivas que no son quitar una línea |
+| `cardCls`        | `rounded-2xl border border-linea bg-white shadow-card`         |
 | `thCls`          | cabecera de tabla: `text-sm font-medium text-slate-600`, tipo oración |
 | `tdCls`          | celda: `text-sm text-slate-900`                                |
 | `errorTextCls`   | texto de error de campo bajo un input (`text-xs text-red-700`) |
 | `errorBlockCls`  | bloque de error de mutación (`bg-red-50 text-red-700`)         |
 | `inputErrorCls`  | borde rojo para inputs inválidos                               |
 | `soloNumeros`    | handler de teclado para restringir a dígitos                   |
+
+Todos los botones comparten el mismo foco visible (`focus-visible:ring-2
+ring-brand-600 ring-offset-2`) y un objetivo táctil mínimo de 44 px.
 
 Las fechas se formatean con `lib/format.ts`; `fmtFecha` de `lib/ui.ts` está
 obsoleto.
@@ -206,10 +232,12 @@ Iconos SVG propios en `frontend/src/components/icons.tsx` (stroke, `viewBox 0 0
 24 24`, `strokeWidth=2`). Heredan de `IconProps = SVGProps<SVGSVGElement>`.
 
 Disponibles: `DropletIcon`, `MenuIcon`, `BellIcon` (sin uso: la campana se retiró), `HomeIcon`, `UsersIcon`,
-`ShoppingCartIcon`, `DollarIcon`, `TruckIcon`, `BoxIcon`, `AlertIcon`,
+`ShoppingCartIcon`, `DollarIcon`, `TruckIcon`, `BoxIcon`, `AlertIcon`, `TrashIcon`, `PlusIcon`, `ClockIcon`, `ReceiptIcon`,
 `FactoryIcon`, `BarChartIcon`, `MapPinIcon`, `SettingsIcon`, `ShieldIcon`,
 `LogOutIcon`, `RecycleIcon`, `ClipboardListIcon`, `PlusCircleIcon`,
-`RefreshIcon`, `ChevronDownIcon`, `ChevronUpIcon`.
+`RefreshIcon`, `ChevronDownIcon`, `ChevronUpIcon`, `TrophyIcon`, `PercentIcon`, `BidonIcon`,
+`HieloIcon`, `CalendarIcon`, `ArchiveIcon`, `ScaleIcon`, `TrendingUpIcon`, `KeyIcon`,
+`WrenchIcon`, `DownloadIcon`, `PrinterIcon`, `PencilIcon`.
 
 Para nuevas necesidades, agrega un export siguiendo el mismo patrón `Svg`.
 
@@ -264,8 +292,14 @@ Para nuevas necesidades, agrega un export siguiendo el mismo patrón `Svg`.
 
 ### 7.5 Formulario repetible (líneas de despacho)
 
-Grid `sm:grid-cols-[minmax(0,1fr)_7rem_auto]`, botón "Quitar" (`btnDangerOutline`) y "+ Agregar".
-Bajo 640 px cada línea es una tarjeta (ver 7.7).
+Regla única para ventas, despachos y ajustes:
+
+- Cada línea es una tarjeta (bajo `@4xl` en ventas): cabecera con el nombre del
+  producto y «Disponible: N» debajo; **Quitar** (`btnQuitarLinea`, con papelera)
+  arriba a la derecha, lejos de los campos; al pie, el subtotal alineado a la derecha.
+- **Agregar otro producto** (`btnAgregarLinea` + `PlusIcon`) va **después de la
+  última línea**, donde aparecerá la nueva, nunca en la cabecera de la sección.
+- Bajo 640 px cada línea es una tarjeta (ver 7.7).
 
 ### 7.6 Estado vacío y carga
 
@@ -276,6 +310,9 @@ Usa siempre `components/EstadoVista.tsx` (no repitas el marcado):
 <EstadoVista variante="vacio" mensaje="Aún no hay clientes." accion={<button .../>} />
 <EstadoVista variante="error" mensaje={mensajeError(error)} onReintentar={() => void refetch()} /> // role="alert"
 ```
+
+- El estado vacío no lleva borde propio: casi siempre vive dentro de una tarjeta y
+  un recuadro dentro de otro se lee como ruido.
 
 - Error inline de mutación: `<p className={errorBlockCls}>{error}</p>`.
 
@@ -299,12 +336,82 @@ Usa siempre `components/EstadoVista.tsx` (no repitas el marcado):
   entre móvil y escritorio.
 - Ejemplos: `FilaProductoVenta.tsx`, `TablaProduccionResponsive.tsx`.
   Convención completa en `docs/engineering/frontend.md`.
+- **Tarjeta sólo para líneas editables.** Una lista de lectura (Stock, Envases
+  vacíos, Cuadre diario, Usuarios, Auditoría, Catálogo) es **una tarjeta con
+  renglones** (`divide-y divide-linea`), nunca tarjetas dentro de una tarjeta.
+- Acciones por renglón: `btnTertiary` (Editar, Contraseña) y `btnQuitarLinea`
+  para la destructiva reversible (Desactivar, Cancelar pedido). Botones con borde
+  repetidos en cada renglón tapan los datos.
+- Cifras clave arriba a la derecha del renglón (`tabular-nums`); los movimientos
+  secundarios en una fila de 4 columnas con etiqueta `text-xs`.
 
-### 7.9 Paginación
+### 7.8b Acciones de vista y filtros
+
+- **Actualizar** es `btnTertiary` con `RefreshIcon` (gira mientras carga, sin
+  giro con `motion-reduce`), junto al título o a la cabecera de la lista.
+- **Limpiar filtros** (terciario) aparece sólo cuando hay un filtro activo.
+- Exportar/imprimir (Reportes) son terciarios con `DownloadIcon`/`PrinterIcon`.
+- Rangos de fechas nativos en 2 columnas desde 390 px; con `InputFecha` (botón
+  de calendario de 44 px) en 2 columnas sólo desde 400 px.
+- En celular, el indicador principal ocupa el ancho y los secundarios van de a
+  dos (Reportes).
+- **Una acción, un botón por pantalla.** Si la cabecera ya tiene «Nuevo cliente»,
+  el estado vacío no repite otro botón para lo mismo: su mensaje remite al de
+  arriba («Agrégalos con «Nuevo cliente»»).
+- Gráficos (Reportes, `GraficoIngresos.tsx`): SVG/CSS propio, sin librería; una
+  serie en `brand-600` (validada con la skill dataviz), columnas con borde
+  superior redondeado y 2 px de separación, máximo rotulado arriba y periodos
+  extremos abajo, detalle al pasar el cursor. Los periodos sin ventas se dibujan
+  en cero (`serie.ts`) para no comprimir el tiempo. La lista bajo el gráfico es
+  la vista accesible, por eso el gráfico lleva `aria-hidden`. En vendedores y
+  productos, una barra de proporción bajo cada renglón.
+- Una tarjeta que sólo diría «no hay nada» junto a otra que ya lo dice se oculta
+  (Devoluciones de esta página, detalle de devolución sin despachos).
+- `<details>` usa siempre `ChevronDownIcon` que gira al abrir, sin el triángulo
+  nativo (Inicio, Historial de reglas, campos cambiados de Auditoría).
+
+### 7.9 Fila de estado con interruptor (Ubicación en ruta)
+
+`CompartirUbicacion` aparece en todas las pantallas del vendedor, así que es una
+sola fila compacta: ícono `MapPinIcon`, título y una línea de detalle, y un
+interruptor (`role="switch"`, `aria-checked`, nombre «Compartir ubicación», área
+táctil 44×56 px). Activa, la fila pasa a `bg-brand-50 border-brand-200`. Un
+interruptor sirve para encender o apagar algo que sigue funcionando; para una
+acción puntual se usa un botón.
+
+### 7.10 Navegación de secciones en celular (Producción)
+
+Bajo 1024 px, una fila deslizable horizontal (`overflow-x-auto`, sin saltos de
+línea) de enlaces `rounded-lg`; activo `bg-brand-600 text-white`, inactivo
+`border-linea bg-white`.
+
+### 7.11 Paginación
 
 La paginación compartida se documenta en `docs/engineering/frontend.md`.
 
 ---
+
+### 7.12 Movimiento y respuesta
+
+Tomado de «10 tips de diseño para mejor UI/UX» (reel revisado por el responsable,
+2026-12-19), filtrado por las reglas de este documento:
+
+- **Pulso al tocar**: todo botón de `lib/ui.ts` se hunde a `scale-[0.97]` durante
+  150 ms (`active:`); deshabilitado no se mueve.
+- **Logro**: «Venta registrada» abre con un check verde que entra con
+  `animate-pulso` (450 ms) una sola vez.
+- **Entrada suave**: cada pantalla entra con `animate-fundido` (160 ms, solo
+  opacidad: un `transform` en el contenedor movería la barra fija de Confirmar
+  venta). Los diálogos usan `animate-entrada` (opacidad + 6 px hacia arriba).
+- **Agrandar lo importante**: en la barra fija de venta el total es `text-xl` y el
+  botón `min-h-12 text-base`.
+- **Respuesta en menos de 400 ms (Doherty)**: al enviar, el botón cambia de
+  inmediato a «Registrando venta...»/«Guardando...» sin esperar al servidor.
+- **Fitts y Hick**: la acción principal va abajo o a todo el ancho en celular, con
+  objetivos de 44 px; el inicio muestra solo la tarea del día y los accesos.
+- **No se aplica**: íconos con difuminado o brillo detrás (choca con la regla de
+  íconos sin baldosa, §9) ni rebote propio al final del scroll (lo hace el sistema).
+- Toda animación lleva su `motion-reduce:` equivalente.
 
 ## 8. Convenciones
 
@@ -351,7 +458,9 @@ La paginación compartida se documenta en `docs/engineering/frontend.md`.
   círculos con iniciales que identifican a una persona.
 - Revisión automática: `npx unslop-anything detect frontend/src` (MIT). Los avisos
   `icon-tile` restantes en `lib/ui.ts` e `InputNumerico.tsx` son botones con
-  borde, no baldosas, y se aceptan.
+  borde, no baldosas, y el de `HistorialDespachos.tsx` es el círculo de iniciales;
+  se aceptan (8 avisos al 2026-12-19). Referencias: `erkamyaman/unslop-anything` y
+  `heydamir/unslop`.
 - Objetivos táctiles de al menos 44 px (`min-h-11`), como en `inputCls` y los botones de `lib/ui.ts`.
 
 ---
