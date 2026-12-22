@@ -32,6 +32,7 @@ const mock = vi.hoisted(() => {
       }),
     },
     insertSpy,
+    selectSpy: query.select,
     rpcSpy,
     setResumen: (data: unknown[] | null) => { readResult = { data, error: null, count: null } },
     setReadResult: (error: boolean) => { readResult = { data: null, error: error ? { message: 'private SQL detail' } : null, count: null } },
@@ -152,6 +153,12 @@ describe('FE-05 · lecturas de ventas', () => {
     ['comisión', () => obtenerMiComision(perfil.id)],
     ['ranking', () => obtenerRankingVendedores('2026-01')],
   ] as const
+
+  // Sin el alias, PostgREST responde `tipos_empaque` y la venta nunca pide los vacíos recibidos (HU-05).
+  it('pide el empaque del producto con el nombre que lee la venta', async () => {
+    await obtenerProductosVenta()
+    expect(mock.selectSpy).toHaveBeenLastCalledWith(expect.stringContaining('tipo_empaque:tipos_empaque('))
+  })
 
   it.each(lecturas)('propaga un mensaje seguro si falla %s', async (_nombre, leer) => {
     mock.setReadResult(true)
