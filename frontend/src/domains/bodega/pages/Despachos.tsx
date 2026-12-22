@@ -86,7 +86,7 @@ function DespachosSucursal({ sucursalId, setOcupado }: { sucursalId: string; set
       ) : <>
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">Despachos</h1>
+            <h1 className="text-2xl font-semibold text-slate-900">Despachos</h1>
             <p className="mt-1 text-sm text-slate-600">
               Registra salidas hacia vendedores y devoluciones de productos o envases.
             </p>
@@ -115,7 +115,7 @@ function DespachosSucursal({ sucursalId, setOcupado }: { sucursalId: string; set
             <Paginacion pagina={historial.pagina} total={historial.data?.total ?? 0}
               onCambiar={historial.setPagina} cargando={historial.isFetching || enviando} etiqueta="Paginación de despachos" />
           </section>
-          <DevolucionesHistorialDespachos pagina={historial.data} productos={productos} tiposEmpaque={tiposEmpaque} />
+          {!!historial.data?.despachos.length && <DevolucionesHistorialDespachos pagina={historial.data} productos={productos} tiposEmpaque={tiposEmpaque} />}
         </div>
       </>}
       <DialogoAnulacion key={anulando?.id ?? "cerrado"} abierto={!!anulando} titulo="Anular despacho" pendiente={anulacion.pendiente} error={anulacion.error}

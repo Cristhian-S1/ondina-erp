@@ -73,7 +73,7 @@ export default function VentasDia() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">Ventas del día</h1>
+        <h1 className="text-2xl font-semibold text-slate-900">Ventas del día</h1>
         <p className="mt-1 text-sm text-slate-600">Revisa ventas y gastos, aprueba los gastos pendientes, aplica descuentos y anula lo que se registró por error. Cada acción queda en la auditoría con su motivo.</p>
       </div>
       <div className="flex flex-wrap items-end gap-4">

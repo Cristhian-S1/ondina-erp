@@ -25,8 +25,8 @@ export default function ResumenFormularioVenta({ control, pendiente, bloqueado, 
       {total === 0 && detalles?.some(item => Number(item.cantidad) > 0) && <p role="note" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">El total de la venta es $0. Revisa los precios y el descuento; se pedirá una confirmación adicional antes de registrarla.</p>}
       <p className="text-xs text-slate-600">Revisa cliente, cantidades y pago antes de confirmar.</p>
       <div className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-3 border-t border-slate-200 bg-white px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-lg sm:static sm:justify-end sm:border-0 sm:p-0 sm:shadow-none">
-        <div className="min-w-0 text-sm sm:hidden"><p>Total a cobrar</p><p className="font-bold">$ {formatMiles(total)}</p></div>
-        <button type="submit" className={btnPrimary} disabled={pendiente || bloqueado} aria-describedby={motivoId}>
+        <div className="min-w-0 sm:hidden"><p className="text-xs text-slate-600">Total a cobrar</p><p className="text-xl font-semibold text-slate-900 tabular-nums">$ {formatMiles(total)}</p></div>
+        <button type="submit" className={`${btnPrimary} min-h-12 px-5 text-base`} disabled={pendiente || bloqueado} aria-describedby={motivoId}>
           <ShoppingCartIcon className="h-4 w-4" />{pendiente ? 'Registrando venta...' : 'Confirmar venta'}
         </button>
       </div>

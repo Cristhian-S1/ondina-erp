@@ -18,7 +18,7 @@ export default function Carga() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Mi carga</h1>
+          <h1 className="text-2xl font-semibold text-slate-900">Mi carga</h1>
           <p className="mt-1 text-sm text-slate-600">
             {esAdmin
               ? 'Productos asignados a tu usuario.'
@@ -69,7 +69,7 @@ export default function Carga() {
               </div>
               <p className="shrink-0 text-right text-xs text-slate-600">
                 Disponibles
-                <span className="block text-2xl font-bold leading-tight text-slate-900">{formatMiles(c.cantidad)}</span>
+                <span className="block text-2xl font-semibold leading-tight text-slate-900">{formatMiles(c.cantidad)}</span>
               </p>
             </article>
           ))}
@@ -93,7 +93,7 @@ export default function Carga() {
               {bidones.data.map((b) => (
                 <li key={b.tipo_empaque_id} data-testid="bidones-vacios" className="flex items-center justify-between gap-3 px-5 py-3">
                   <span className="text-sm font-medium text-slate-900">{b.empaque_nombre}</span>
-                  <span className={`text-lg font-bold ${b.cantidad < 0 ? 'text-red-700' : 'text-slate-900'}`}>{formatMiles(b.cantidad)}</span>
+                  <span className={`text-lg font-semibold ${b.cantidad < 0 ? 'text-red-700' : 'text-slate-900'}`}>{formatMiles(b.cantidad)}</span>
                 </li>
               ))}
             </ul>

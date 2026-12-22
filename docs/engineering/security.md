@@ -121,6 +121,8 @@ checksum file at CI runtime and trust it as the expected digest.
 
 ## External configuration proposal — do not apply automatically
 
+> **Status 2026-12-22 (read-only check):** partly applied. `VERCEL_TOKEN` exists only in the `development` and `production` environments; `VERCEL_PROJECT_ID` and `VERCEL_ORG_ID` remain at repository scope. `production` requires a reviewer. `Secret scan + self-test` and `Dependency review (runtime high)` run on PRs but are still not required checks on `develop` or `main`. The text below is the original 2026-10-14 proposal.
+
 Read-only GitHub API inspection on 2026-10-14 found the three Vercel secret
 **names** at repository scope and no secrets in `development` or `production`.
 The existing deploy jobs already select these environments, so the proposed

@@ -1,20 +1,48 @@
 @import "tailwindcss";
 
 @theme {
-  --color-brand-50: #f0f8fe;
-  --color-brand-100: #e0f1ff;
-  --color-brand-200: #c4e4ff;
-  --color-brand-300: #9ed1fa;
-  --color-brand-400: #77b9ec;
-  --color-brand-500: #56a0d7;
-  --color-brand-600: #2c7bb1;
-  --color-brand-700: #2b72a3;
-  --color-brand-800: #245f8a;
-  --color-brand-900: #1c4e70;
+  /* Escala tomada del logo de Ondina (azul agua). Contrastes en DESIGN.md §1.1. */
+  --color-brand-50: #eef7fd;
+  --color-brand-100: #d8eefb;
+  --color-brand-200: #b3ddf6;
+  --color-brand-300: #7fc4ee;
+  --color-brand-400: #43a6e0;
+  --color-brand-500: #1a8bd0;
+  --color-brand-600: #0b72b8;
+  --color-brand-700: #0a5e99;
+  --color-brand-800: #0c4c7a;
+  --color-brand-900: #0c3d61;
+  --color-brand-950: #072a45;
+
+  /* Superficies: fondo con un leve tinte agua; tarjetas blancas separadas por borde y sombra. */
+  --color-fondo: #edf3f9;
+  --color-linea: #d3dde8;
+  --shadow-card: 0 1px 2px rgb(12 61 97 / 0.06), 0 2px 8px rgb(12 61 97 / 0.05);
+
+  --font-sans: "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
+
+  /* Entrada suave de pantallas y diálogos; el pulso marca un logro (venta registrada). */
+  --animate-entrada: entrada 180ms ease-out;
+  --animate-pulso: pulso 450ms ease-out;
+  /* Pantallas: solo opacidad; un transform en el contenedor desplazaría la barra fija de Confirmar venta. */
+  --animate-fundido: fundido 160ms ease-out;
+  @keyframes entrada {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes fundido {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes pulso {
+    0% { transform: scale(0.85); opacity: 0; }
+    60% { transform: scale(1.06); opacity: 1; }
+    100% { transform: scale(1); }
+  }
 }
 
 body {
-  @apply bg-slate-100 text-slate-800 antialiased;
+  @apply bg-fondo text-slate-900 antialiased;
 }
 
 /* Menú lateral oscuro: la barra nativa gris clara de Windows desentona; se usa una delgada en el tono del menú. */

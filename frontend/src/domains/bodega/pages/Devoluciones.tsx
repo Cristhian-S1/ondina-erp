@@ -305,7 +305,7 @@ function DevolucionesSucursal({ sucursalId, setOcupado }: { sucursalId: string; 
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Devoluciones</h1>
+          <h1 className="text-2xl font-semibold text-slate-900">Devoluciones</h1>
           <p className="mt-1 text-sm text-slate-600">
             Registra lo que el vendedor devuelve al finalizar su ruta, por despacho.
           </p>
@@ -421,7 +421,7 @@ function DevolucionesSucursal({ sucursalId, setOcupado }: { sucursalId: string; 
             onCambiar={historial.setPagina} cargando={historial.isFetching || enviando} etiqueta="Paginación de despachos" />
         </aside>
 
-        <section className={`${cardCls} min-w-0`}>
+        {despachos.length > 0 && <section className={`${cardCls} min-w-0`}>
           {!despachoSeleccionado ? (
             <div role="status"><EstadoVista variante="vacio" mensaje="Selecciona un despacho para registrar su devolución." /></div>
           ) : (
@@ -473,7 +473,7 @@ function DevolucionesSucursal({ sucursalId, setOcupado }: { sucursalId: string; 
                                 </CampoFormulario>
                               </div>
                             ) : (
-                              <span className="whitespace-nowrap text-right text-sm font-bold text-amber-800">
+                              <span className="whitespace-nowrap text-right text-sm font-semibold text-amber-800">
                                 {devuelto > 0 ? `Devuelto ${formatMiles(devuelto)}` : 'Sin devolución'}
                               </span>
                             )}
@@ -531,7 +531,7 @@ function DevolucionesSucursal({ sucursalId, setOcupado }: { sucursalId: string; 
                               </div>
                             </div>
                           ) : (
-                            <p className="text-sm font-bold @lg:text-right">
+                            <p className="text-sm font-semibold @lg:text-right">
                               <span className="text-emerald-800">+{formatMiles(devueltoEnvaseBuenoDe(seleccionado, t.id))} buenos</span>
                               <span className="ml-3 text-amber-800">+{formatMiles(devueltoEnvaseMaloDe(seleccionado, t.id))} malos</span>
                             </p>
@@ -565,7 +565,7 @@ function DevolucionesSucursal({ sucursalId, setOcupado }: { sucursalId: string; 
               </div>
             </div>
           )}
-        </section>
+        </section>}
       </div>
       <Dialog open={confirmarEnvases} onClose={() => { if (!enviando) setConfirmarEnvases(false) }}
         title="Confirmar devolución de envases"

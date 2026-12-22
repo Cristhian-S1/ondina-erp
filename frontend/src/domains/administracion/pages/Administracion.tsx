@@ -3,7 +3,8 @@ import { useAuth } from '../../../context/auth-context'
 import Dialog from '../../../components/Dialog'
 import EstadoVista from '../../../components/EstadoVista'
 import { fmtFechaHora, formatMiles, formatMilesInput, parseMiles } from '../../../lib/format'
-import { btnPrimary, btnSecondary, cardCls, errorBlockCls, inputCls, labelCls } from '../../../lib/ui'
+import { btnPrimary, btnSecondary, btnTertiary, cardCls, errorBlockCls, inputCls, labelCls } from '../../../lib/ui'
+import { ChevronDownIcon, PencilIcon } from '../../../components/icons'
 import type { Producto, TipoProducto } from '../../../types'
 import type { ProductoInput, ReglaComision } from '../api'
 import { useCatalogo, useGuardarProducto, useReglasComision } from '../hooks/useAdministracion'
@@ -107,14 +108,14 @@ function Catalogo({ editable }: { editable: boolean }) {
       {productos.isPending ? <EstadoVista variante="cargando" mensaje="Cargando productos..." />
         : productos.error ? <EstadoVista variante="error" mensaje={productos.error.message} onReintentar={() => void productos.refetch()} />
         : productos.data.length === 0 ? <EstadoVista variante="vacio" mensaje="Aún no hay productos." />
-        : <ul className="grid gap-3 sm:grid-cols-2">{productos.data.map((p) => (
-          <li key={p.id} className={`${cardCls} flex items-start justify-between gap-3 p-4 ${p.activo ? '' : 'opacity-60'}`}>
+        : <ul className={`${cardCls} divide-y divide-linea`}>{productos.data.map((p) => (
+          <li key={p.id} className={`flex items-center justify-between gap-3 px-4 py-3 ${p.activo ? "" : "opacity-60"}`}>
             <div>
               <p className="font-medium text-slate-900">{p.nombre}</p>
               <p className="text-sm text-slate-600">{etiquetaTipo(p.tipo)}, {nombreEmpaque(p.tipo_empaque_id)}, ${formatMiles(p.precio_base)}{p.precio_mayor != null ? `, mayor $${formatMiles(p.precio_mayor)}` : ''}{p.precio_departamento != null ? `, depto. $${formatMiles(p.precio_departamento)}` : ''}</p>
               {!p.activo && <p className="text-xs font-medium text-slate-500">Inactivo</p>}
             </div>
-            {editable && <button type="button" className={btnSecondary} onClick={() => setEditando(p)} aria-label={`Editar ${p.nombre}`}>Editar</button>}
+            {editable && <button type="button" className={`${btnTertiary} -my-2 -mr-2 shrink-0`} onClick={() => setEditando(p)} aria-label={`Editar ${p.nombre}`}><PencilIcon className="h-4 w-4" />Editar</button>}
           </li>))}</ul>}
       <Dialog open={!!editando} onClose={() => setEditando(null)} title={editando === 'nuevo' ? 'Nuevo producto' : 'Editar producto'}
         description="El cambio queda disponible de inmediato en ventas, despacho y producción.">
@@ -167,13 +168,13 @@ function Comisiones({ editable }: { editable: boolean }) {
               ))}
             </div>
             {editable && (
-              <form className={`${cardCls} grid gap-4 p-4 sm:grid-cols-5 sm:items-end`} onSubmit={enviar}>
-                <label className={labelCls}>Tipo
+              <form className={`${cardCls} grid grid-cols-2 items-end gap-3 p-4 sm:grid-cols-5 sm:gap-4`} onSubmit={enviar}>
+                <label className={`${labelCls} col-span-2 sm:col-span-1`}>Tipo
                   <select className={inputCls} value={tipo} onChange={(e) => { setTipo(e.target.value as TipoProducto); setProductoId('') }}>
                     {TIPOS.map((t) => <option key={t.valor} value={t.valor}>{t.etiqueta}</option>)}
                   </select>
                 </label>
-                <label className={labelCls}>Producto
+                <label className={`${labelCls} col-span-2 sm:col-span-1`}>Producto
                   <select className={inputCls} value={productoId} onChange={(e) => setProductoId(e.target.value)}>
                     <option value="">Todos los de este tipo</option>
                     {productosDelTipo.map((p) => <option key={p.id} value={p.id}>{p.nombre}</option>)}
@@ -185,13 +186,16 @@ function Comisiones({ editable }: { editable: boolean }) {
                 <label className={labelCls}>Monto fijo por unidad
                   <input className={inputCls} inputMode="numeric" value={monto} onChange={(e) => setMonto(formatMilesInput(e.target.value))} />
                 </label>
-                <button type="submit" className={btnPrimary} disabled={!valido || nueva.isPending}>{nueva.isPending ? 'Guardando...' : 'Aplicar nueva regla'}</button>
-                {nueva.error && <p role="alert" className={`${errorBlockCls} sm:col-span-5`}>{nueva.error.message}</p>}
+                <button type="submit" className={`${btnPrimary} col-span-2 sm:col-span-1`} disabled={!valido || nueva.isPending}>{nueva.isPending ? 'Guardando...' : 'Aplicar nueva regla'}</button>
+                {nueva.error && <p role="alert" className={`${errorBlockCls} col-span-2 sm:col-span-5`}>{nueva.error.message}</p>}
               </form>
             )}
-            <details className={`${cardCls} p-4`}>
-              <summary className="cursor-pointer text-sm font-medium text-slate-700">Historial de reglas</summary>
-              <ul className="mt-3 divide-y divide-slate-100 text-sm">{reglas.data.map((r) => (
+            <details className={`${cardCls} group`}>
+              <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 rounded-2xl px-4 py-3 text-sm font-semibold text-slate-900 hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 [&::-webkit-details-marker]:hidden">
+                Historial de reglas
+                <ChevronDownIcon className="h-5 w-5 shrink-0 text-brand-700 transition-transform group-open:rotate-180 motion-reduce:transition-none" />
+              </summary>
+              <ul className="divide-y divide-slate-100 border-t border-linea px-4 text-sm">{reglas.data.map((r) => (
                 <li key={r.id} className="flex flex-wrap justify-between gap-2 py-2">
                   <span className="text-slate-900">{r.producto_id ? (nombreProducto(r.producto_id) ?? 'Producto') : etiquetaTipo(r.tipo_producto)}: {describirRegla(r)}</span>
                   <span className="text-slate-600">{fmtFechaHora(r.vigente_desde)} → {r.vigente_hasta ? fmtFechaHora(r.vigente_hasta) : 'vigente'}</span>
@@ -209,10 +213,10 @@ export default function Administracion() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">Administración</h1>
+        <h1 className="text-2xl font-semibold text-slate-900">Administración</h1>
         <p className="mt-1 text-sm text-slate-600">Catálogo de productos y reglas de comisión.</p>
       </div>
-      {!editable && <p role="note" className="rounded-2xl bg-slate-50 px-4 py-3 text-sm text-slate-700">Solo la administración general puede modificar el catálogo y las comisiones. Aquí puedes consultarlos.</p>}
+      {!editable && <p role="note" className="rounded-2xl border border-brand-200 bg-brand-50 px-4 py-3 text-sm text-brand-900">Solo la administración general puede modificar el catálogo y las comisiones. Aquí puedes consultarlos.</p>}
       <Catalogo editable={editable} />
       <Comisiones editable={editable} />
     </div>

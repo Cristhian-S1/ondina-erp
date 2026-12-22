@@ -123,7 +123,7 @@ export default function Gastos() {
     <div className="space-y-6">
       <Toast toast={toast} onClose={cerrar} />
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">Gastos extras</h1>
+        <h1 className="text-2xl font-semibold text-slate-900">Gastos extras</h1>
         <p className="mt-1 text-sm text-slate-600">
           Registra gastos de ruta del día y adjunta la foto de la boleta o vale como respaldo.
         </p>

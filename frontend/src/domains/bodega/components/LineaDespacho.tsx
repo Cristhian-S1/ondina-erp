@@ -1,7 +1,8 @@
 import CampoFormulario from '../../../components/CampoFormulario'
 import InputNumerico from '../../../components/InputNumerico'
 import { formatMiles } from '../../../lib/format'
-import { btnDangerOutline } from '../../../lib/ui'
+import { btnQuitarLinea } from '../../../lib/ui'
+import { TrashIcon } from '../../../components/icons'
 import type { Producto } from '../../../types'
 
 interface AtributosCampo {
@@ -39,14 +40,13 @@ export default function LineaDespacho({
   const elegido = productos.find((p) => p.id === productoId)
   const ayudaId = `disponible-despacho-${lineaId}`
   return (
-    <li data-testid="linea-despacho" className="@container min-w-0 list-none rounded-xl border border-slate-300 bg-white p-3 shadow-sm">
+    <li data-testid="linea-despacho" className="@container min-w-0 list-none rounded-xl border border-linea bg-white p-3 shadow-card">
       <div className="flex items-center gap-2 border-b border-slate-200 pb-3">
         <span className="min-w-0 flex-1 truncate text-base font-semibold text-slate-900">
           {elegido ? elegido.nombre : 'Sin producto seleccionado'}
         </span>
-        <button type="button" onClick={onQuitar}
-          className={`${btnDangerOutline} shrink-0 !px-3`}>
-          Quitar
+        <button type="button" onClick={onQuitar} className={`${btnQuitarLinea} -mr-2 shrink-0`}>
+          <TrashIcon className="h-4 w-4" aria-hidden="true" />Quitar<span className="sr-only"> {elegido ? elegido.nombre : 'producto'}</span>
         </button>
       </div>
       <div className="mt-3 space-y-3">

@@ -26,10 +26,12 @@ function setup(data: Awaited<ReturnType<typeof api.obtenerClientesRuta>>) {
 }
 
 describe('HU-04 · Clientes', () => {
-  it.each(['Nuevo cliente', 'Registrar primer cliente'])('moves focus into the dialog from %s and restores it after Escape', async (name) => {
+  it('moves focus into the dialog from Nuevo cliente, the only add action, and restores it after Escape', async () => {
+    const name = 'Nuevo cliente'
     setup([])
     renderWithProviders(<Clientes />)
-    await screen.findByText('No tienes clientes en tu ruta.')
+    await screen.findByText(/No tienes clientes en tu ruta./)
+    expect(screen.getAllByRole('button', { name: /cliente/i })).toHaveLength(1)
     const opener = screen.getByRole('button', { name })
     opener.focus()
     fireEvent.click(opener)
@@ -110,7 +112,8 @@ describe('HU-04 · Clientes', () => {
     setup([])
     const { unmount } = renderWithProviders(<Clientes />)
     expect(screen.getByText('Cartera de clientes de tu ruta.')).toBeInTheDocument()
-    await screen.findByText('No tienes clientes en tu ruta.')
+    await screen.findByText(/No tienes clientes en tu ruta./)
+    expect(screen.getAllByRole('button', { name: /cliente/i })).toHaveLength(1)
     unmount()
     renderWithProviders(<Clientes />, { perfil: makePerfil({ rol: 'administrador' }) })
     expect(screen.queryByText(/tu ruta/)).not.toBeInTheDocument()

@@ -10,7 +10,8 @@ import { Toast } from '../../../components/Toast'
 import { useToast } from '../../../components/toast-utils'
 import { useDatosProduccion } from '../hooks/useDatosProduccion'
 import type { SeccionProduccion } from '../hooks/useDatosProduccion'
-import { btnPrimary, btnSecondary, cardCls } from '../../../lib/ui'
+import { btnPrimary, btnTertiary, cardCls } from '../../../lib/ui'
+import { RefreshIcon } from '../../../components/icons'
 import { fmtFechaHora, formatMiles } from '../../../lib/format'
 import { registrarIncidencia, registrarMerma, registrarProduccion } from '../api'
 import CampoFormulario from '../../../components/CampoFormulario'
@@ -47,12 +48,13 @@ export default function Produccion() {
 
   return <div className="min-w-0 space-y-6">
     <header className="min-w-0">
-      <h1 className="text-2xl font-bold text-slate-900">{seccion.titulo}</h1>
+      <h1 className="text-2xl font-semibold text-slate-900">{seccion.titulo}</h1>
       <p className="mt-1 text-sm text-slate-600">{seccion.descripcion}</p>
     </header>
     {esAdmin && <SucursalSelector disabled={ocupado} value={sucursalId} onChange={id => setSeleccion({ perfilId: perfil.id, sucursalId: id })} />}
-    <nav aria-label="Secciones de producción" className="flex min-w-0 flex-wrap gap-2 lg:hidden">
-      {secciones.map(item => <NavLink key={item.id} to={`/produccion/${item.id}`} className={({ isActive }) => `inline-flex min-h-11 items-center rounded-xl px-3 py-2 text-sm font-medium ${isActive ? 'bg-brand-800 text-white' : 'bg-white text-slate-700 ring-1 ring-slate-200'}`}>{item.titulo}</NavLink>)}
+    {/* Solo bajo 1024 px (el menú lateral está oculto): una fila deslizable para cambiar de sección sin abrir el menú. */}
+    <nav aria-label="Secciones de producción" className="-mx-4 flex min-w-0 gap-2 overflow-x-auto px-4 pb-1 sm:-mx-6 sm:px-6 lg:hidden">
+      {secciones.map(item => <NavLink key={item.id} to={`/produccion/${item.id}`} className={({ isActive }) => `inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-lg border px-3 py-2 text-sm font-semibold ${isActive ? 'border-brand-600 bg-brand-600 text-white' : 'border-linea bg-white text-slate-700 hover:border-brand-400 hover:text-brand-700'}`}>{item.titulo}</NavLink>)}
     </nav>
     {sucursalId && perfil ? <ProduccionSucursal key={`${perfil.id}:${sucursalId}`} sucursalId={sucursalId} seccion={seccion.id} setOcupado={setOcupado} />
       : <EstadoVista variante="vacio" mensaje={esAdmin ? 'Selecciona una sucursal para trabajar en producción.' : 'Tu usuario aún no está habilitado para producción. Contacta al administrador.'} />}
@@ -168,7 +170,7 @@ function ProduccionSucursal({ sucursalId, seccion, setOcupado }: { sucursalId: s
   const opcionesProducto = productos.filter(item => item.activo).map(item => <option key={item.id} value={item.id}>{item.nombre}</option>)
   return <div className="min-w-0 space-y-6">
     <Toast toast={toast} onClose={cerrar} />
-    <div className="flex justify-end"><button type="button" className={btnSecondary} onClick={() => void consulta.actualizar()}>Actualizar lista</button></div>
+    <div className="-my-3 flex justify-end"><button type="button" className={btnTertiary} onClick={() => void consulta.actualizar()}><RefreshIcon className="h-4 w-4" aria-hidden="true" />Actualizar lista</button></div>
     {seccion !== 'envases' && <EstadoConsulta consulta={consulta.productos} mensaje="No fue posible cargar los datos de producción. Reintenta el catálogo de productos." cargando="Cargando productos..." />}
 
     {seccion === 'registrar' && <div className={gridCls}>
@@ -195,7 +197,7 @@ function ProduccionSucursal({ sucursalId, seccion, setOcupado }: { sucursalId: s
         <section className={`${cardCls} min-w-0`}>
           <h2 className="border-b border-slate-100 px-5 py-4 font-semibold">Incidencias recientes</h2>
           <div className="min-w-0 xl:max-h-[28rem] xl:overflow-y-auto"><EstadoConsulta consulta={consulta.incidencias} cargando="Cargando incidencias...">
-            {!consulta.incidencias.data?.length ? <EstadoVista variante="vacio" mensaje="No hay incidencias registradas." /> : <ul className="space-y-3 bg-slate-50 p-3 sm:space-y-0 sm:divide-y sm:divide-slate-100 sm:bg-transparent sm:p-0">{consulta.incidencias.data.map(item => <li key={item.id} data-testid="tarjeta-registro" className="min-w-0 space-y-2 rounded-xl border border-slate-300 bg-white p-4 shadow-sm [overflow-wrap:anywhere] sm:space-y-1 sm:rounded-none sm:border-0 sm:px-5 sm:py-4 sm:shadow-none">
+            {!consulta.incidencias.data?.length ? <EstadoVista variante="vacio" mensaje="No hay incidencias registradas." /> : <ul className="space-y-3 bg-slate-50 p-3 sm:space-y-0 sm:divide-y sm:divide-slate-100 sm:bg-transparent sm:p-0">{consulta.incidencias.data.map(item => <li key={item.id} data-testid="tarjeta-registro" className="min-w-0 space-y-2 rounded-xl border border-linea bg-white p-4 shadow-card [overflow-wrap:anywhere] sm:space-y-1 sm:rounded-none sm:border-0 sm:px-5 sm:py-4 sm:shadow-none">
               <p className="inline-block rounded-full bg-brand-50 px-2.5 py-1 text-xs font-semibold text-brand-800 sm:bg-transparent sm:p-0 sm:font-normal sm:text-slate-600">{fmtFechaHora(item.creado_en)}</p><p className="whitespace-pre-wrap text-sm text-slate-900">{item.descripcion}</p>
             </li>)}</ul>}
           </EstadoConsulta></div>
@@ -223,11 +225,11 @@ function ProduccionSucursal({ sucursalId, seccion, setOcupado }: { sucursalId: s
     </TabsIncidencias>}
 
     {seccion === 'envases' && <section className={`${cardCls} min-w-0`}>
-      <div className="border-b border-slate-100 px-5 py-4"><h2 className="font-semibold">Envases vacíos disponibles</h2><p className="mt-1 text-sm text-slate-600">Empaques retornables. Horas de America/Santiago.</p></div>
+      <div className="border-b border-linea px-5 py-4"><h2 className="font-semibold">Envases vacíos disponibles</h2><p className="mt-1 text-sm text-slate-600">Empaques retornables. Horas de America/Santiago.</p></div>
       <EstadoConsulta consulta={consulta.envases} cargando="Cargando envases...">
-        {!consulta.envases.data?.length ? <EstadoVista variante="vacio" mensaje="No hay envases retornables disponibles." /> : <div className="grid min-w-0 grid-cols-1 gap-4 p-5 sm:grid-cols-2 xl:grid-cols-3">{consulta.envases.data.map(item => <article className="min-w-0 rounded-xl border border-slate-200 p-5 [overflow-wrap:anywhere]" key={item.tipo_empaque_id}>
-          <p className="text-sm font-medium text-slate-600">{item.nombre}</p><p className="mt-2 text-3xl font-bold text-brand-800">{formatMiles(item.cantidad)}</p><p className="mt-2 text-xs text-slate-600">Retornable, actualizado {fmtFechaHora(item.modificado_en)}</p>
-        </article>)}</div>}
+        {!consulta.envases.data?.length ? <EstadoVista variante="vacio" mensaje="No hay envases retornables disponibles." /> : <ul className="min-w-0 divide-y divide-linea">{consulta.envases.data.map(item => <li className="flex min-w-0 items-center justify-between gap-3 px-5 py-3 [overflow-wrap:anywhere]" key={item.tipo_empaque_id}>
+          <div className="min-w-0"><p className="font-medium text-slate-900">{item.nombre}</p><p className="text-xs text-slate-600">Retornable, actualizado {fmtFechaHora(item.modificado_en)}</p></div><p className="text-2xl font-semibold tabular-nums text-brand-800">{formatMiles(item.cantidad)}</p>
+        </li>)}</ul>}
       </EstadoConsulta>
     </section>}
     {seccion === 'historial' && <HistorialProduccion perfilId={perfil?.id ?? ''} sucursalId={sucursalId} productos={productos} />}

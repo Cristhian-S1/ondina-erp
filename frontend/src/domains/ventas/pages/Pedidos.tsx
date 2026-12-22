@@ -4,7 +4,7 @@ import Dialog from '../../../components/Dialog'
 import EstadoVista from '../../../components/EstadoVista'
 import SucursalSelector from '../../../components/SucursalSelector'
 import { fmtFechaHora } from '../../../lib/format'
-import { btnDangerOutline, btnPrimary, btnSecondary, cardCls, errorBlockCls, inputCls, labelCls } from '../../../lib/ui'
+import { btnDangerOutline, btnPrimary, btnQuitarLinea, btnSecondary, cardCls, errorBlockCls, inputCls, labelCls } from '../../../lib/ui'
 import type { Pedido } from '../api'
 import { useClientesRuta } from '../hooks/useClientesRuta'
 import { usePedidos } from '../hooks/usePedidos'
@@ -61,7 +61,7 @@ export default function Pedidos() {
         {p.estado === 'pendiente' && (
           <div className="flex flex-wrap gap-2">
             <button type="button" className={btnPrimary} disabled={cerrar.isPending} onClick={() => cerrar.mutate({ id: p.id, entregado: true })}>Marcar entregado</button>
-            <button type="button" className={btnDangerOutline} onClick={() => { cerrar.reset(); setMotivo(''); setCancelando(p) }}>Cancelar pedido</button>
+            <button type="button" className={btnQuitarLinea} onClick={() => { cerrar.reset(); setMotivo(''); setCancelando(p) }}>Cancelar pedido</button>
           </div>
         )}
       </li>
@@ -71,7 +71,7 @@ export default function Pedidos() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">Pedidos</h1>
+        <h1 className="text-2xl font-semibold text-slate-900">Pedidos</h1>
         <p className="mt-1 text-sm text-slate-600">Pedidos que los clientes hacen por teléfono o WhatsApp. Quedan asignados a un vendedor hasta que se entregan o se cancelan.</p>
       </div>
       {esAdmin && !perfil?.sucursal_id && <SucursalSelector value={sucursalElegida} onChange={(id) => { setSucursal(id); setVendedorId(''); setForm({ ...form, clienteId: '' }) }} />}

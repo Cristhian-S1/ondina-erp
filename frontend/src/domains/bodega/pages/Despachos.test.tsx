@@ -223,7 +223,7 @@ describe('HU-13 · Nuevo despacho', () => {
     const selectsIniciales = screen.getAllByLabelText(/Producto/)
     fireEvent.change(selectsIniciales[0], { target: { value: producto.id } })
 
-    fireEvent.click(screen.getByRole('button', { name: '+ Agregar producto' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Agregar otro producto' }))
 
     const selects = screen.getAllByLabelText(/Producto/)
     expect(selects).toHaveLength(2)
@@ -314,11 +314,11 @@ it('B1 · conserva el nodo y foco de la segunda línea al quitar la primera', as
   vi.mocked(catalog.obtenerProductos).mockResolvedValue([producto, hielo])
   renderWithProviders(<Despachos />)
   fireEvent.click(await screen.findByRole('button', { name: 'Nuevo despacho' }))
-  fireEvent.click(screen.getByRole('button', { name: '+ Agregar producto' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Agregar otro producto' }))
   const segundaCantidad = screen.getAllByLabelText('Cantidad')[1]
   fireEvent.change(segundaCantidad, { target: { value: '8' } })
   segundaCantidad.focus()
-  fireEvent.click(screen.getAllByRole('button', { name: 'Quitar' })[0])
+  fireEvent.click(screen.getAllByRole('button', { name: /^Quitar/ })[0])
   expect(screen.getByLabelText('Cantidad')).toBe(segundaCantidad)
   expect(segundaCantidad).toHaveFocus()
   expect(segundaCantidad).toHaveValue('8')
@@ -580,13 +580,13 @@ it.each([7, 10])('F2 · limita líneas a %i productos activos y enlaza el motivo
     { ...producto, id: 'inactivo', nombre: 'Inactivo', activo: false },
   ])
   const dialogo = await abrirDespachoF2()
-  const agregar = within(dialogo).getByRole('button', { name: '+ Agregar producto' })
+  const agregar = within(dialogo).getByRole('button', { name: 'Agregar otro producto' })
   for (let i = 1; i < total; i++) fireEvent.click(agregar)
   expect(within(dialogo).getAllByLabelText('Producto')).toHaveLength(total)
   expect(agregar).toBeDisabled()
   expect(agregar).toHaveAccessibleDescription(`Máximo ${total} productos por despacho: ya alcanzaste el número de productos activos del catálogo.`)
   expect(within(dialogo).queryByRole('option', { name: /Inactivo/ })).not.toBeInTheDocument()
-  fireEvent.click(within(dialogo).getAllByRole('button', { name: 'Quitar' })[0])
+  fireEvent.click(within(dialogo).getAllByRole('button', { name: /^Quitar/ })[0])
   expect(agregar).toBeEnabled()
 })
 
@@ -621,7 +621,7 @@ it('F2 · cantidad y bandejas rechazan letras y muestran exceso de stock en tiem
 it('M2 · cada producto del despacho es una tarjeta con encabezado, controles y Quitar de 44 px', async () => {
   vi.mocked(catalog.obtenerProductos).mockResolvedValue([producto, hielo])
   const dialogo = await abrirDespachoF2()
-  fireEvent.click(within(dialogo).getByRole('button', { name: '+ Agregar producto' }))
+  fireEvent.click(within(dialogo).getByRole('button', { name: 'Agregar otro producto' }))
   const tarjetas = within(dialogo).getAllByTestId('linea-despacho')
   expect(tarjetas).toHaveLength(2)
   expect(within(dialogo).getByText('2 líneas')).toBeInTheDocument()
@@ -634,7 +634,7 @@ it('M2 · cada producto del despacho es una tarjeta con encabezado, controles y 
     expect(tarjeta).toHaveClass('border', 'rounded-xl')
     expect(within(tarjeta).getByLabelText('Producto')).toBeInTheDocument()
     expect(within(tarjeta).getByLabelText('Cantidad')).toBeInTheDocument()
-    expect(within(tarjeta).getByRole('button', { name: 'Quitar' })).toHaveClass('min-h-11')
+    expect(within(tarjeta).getByRole('button', { name: /^Quitar/ })).toHaveClass('min-h-11')
   }
   // Un único árbol: sin controles duplicados para otra vista.
   expect(within(dialogo).getAllByLabelText('Cantidad')).toHaveLength(2)
@@ -700,7 +700,7 @@ it('K1 R2-13 · bandejas enlaza label, estado inválido y mensaje bajo el campo'
 it('K1 R2-13 · conserva un error visible cuando se envía después de quitar todas las líneas', async () => {
   const dialogo = await abrirDespachoF2()
   fireEvent.change(within(dialogo).getByLabelText('Vendedor'), { target: { value: vendedor.id } })
-  fireEvent.click(within(dialogo).getByRole('button', { name: 'Quitar' }))
+  fireEvent.click(within(dialogo).getByRole('button', { name: /^Quitar/ }))
   fireEvent.click(within(dialogo).getByRole('button', { name: 'Registrar despacho' }))
   expect(within(dialogo).getByRole('alert')).toHaveTextContent('Selecciona un vendedor y agrega al menos un producto.')
   expect(api.crearDespacho).not.toHaveBeenCalled()
@@ -877,7 +877,7 @@ describe('HU-26 · Agregar productos dentro de la ventana', () => {
   it('no ofrece repetir un producto en otra línea', async () => {
     await abrirAjuste()
     llenar(hielo.id, '1')
-    fireEvent.click(dialogo().getByRole('button', { name: '+ Agregar producto' }))
+    fireEvent.click(dialogo().getByRole('button', { name: 'Agregar otro producto' }))
     const [, segunda] = dialogo().getAllByLabelText('Producto')
     expect(within(segunda).getByRole('option', { name: /Hielo en Bolsa/ })).toBeDisabled()
   })

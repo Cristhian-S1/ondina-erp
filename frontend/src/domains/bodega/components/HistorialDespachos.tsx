@@ -15,7 +15,7 @@ function AvatarNombre({ nombre }: { nombre?: string }) {
     : '?'
 
   return (
-    <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-100 text-sm font-bold text-brand-700">
+    <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-100 text-sm font-semibold text-brand-700">
       {iniciales}
     </span>
   )

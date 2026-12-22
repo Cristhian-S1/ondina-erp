@@ -2,7 +2,7 @@ import { lazy, Suspense } from 'react'
 import type { Role } from '../../types'
 import type { DomainModule } from '../../types/module'
 import EstadoVista from '../../components/EstadoVista'
-import { BarChartIcon, BellIcon, MapPinIcon, SettingsIcon, ShieldIcon, UsersIcon } from '../../components/icons'
+import { BarChartIcon, BellIcon, KeyIcon, MapPinIcon, SettingsIcon, ShieldIcon } from '../../components/icons'
 
 const allowedRoles: Role[] = ['administrador']
 // #146: el dueño solo consulta; las RPC y RLS rechazan cualquier escritura suya.
@@ -23,7 +23,7 @@ const administracionModule: DomainModule = {
     { path: '/reportes', label: 'Reportes', descripcion: 'Ventas netas por período', icon: BarChartIcon, roles: lecturaRoles },
     { path: '/seguimiento-clientes', label: 'Clientes y alertas', descripcion: 'Compras por cliente e inactivos', icon: BellIcon, roles: lecturaRoles },
     { path: '/ubicaciones', label: 'Geolocalización', descripcion: 'Ruta del día de cada vendedor', icon: MapPinIcon, roles: allowedRoles },
-    { path: '/usuarios', label: 'Usuarios', descripcion: 'Cuentas, roles y contraseñas', icon: UsersIcon, roles: allowedRoles },
+    { path: '/usuarios', label: 'Usuarios', descripcion: 'Cuentas, roles y contraseñas', icon: KeyIcon, roles: allowedRoles },
     { path: '/administracion', label: 'Administración', descripcion: 'Catálogo y reglas de comisión', icon: SettingsIcon, roles: allowedRoles },
     { path: '/auditoria', label: 'Auditoría', descripcion: 'Historial de cambios', icon: ShieldIcon, roles: allowedRoles },
   ],

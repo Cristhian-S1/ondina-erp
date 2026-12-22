@@ -1,7 +1,7 @@
 import { lazy, Suspense } from 'react'
 import type { Role } from '../../types'
 import type { DomainModule } from '../../types/module'
-import { AlertIcon, BarChartIcon, BoxIcon, RecycleIcon, TruckIcon } from '../../components/icons'
+import { AlertIcon, BoxIcon, RecycleIcon, ScaleIcon, TruckIcon } from '../../components/icons'
 
 import EstadoVista from '../../components/EstadoVista'
 
@@ -34,7 +34,7 @@ const bodegaModule: DomainModule = {
     },
     { path: '/stock', label: 'Stock', descripcion: 'Existencias de productos y envases', icon: BoxIcon, roles: allowedRoles },
     { path: '/mermas', label: 'Mermas', descripcion: 'Productos o envases perdidos', icon: AlertIcon, roles: allowedRoles },
-    { path: '/cuadre-diario', label: 'Cuadre diario', descripcion: 'Movimientos por vendedor y día', icon: BarChartIcon, roles: allowedRoles },
+    { path: '/cuadre-diario', label: 'Cuadre diario', descripcion: 'Movimientos por vendedor y día', icon: ScaleIcon, roles: allowedRoles },
   ],
   routes: [
     { path: '/despachos', roles: allowedRoles, element: <Suspense fallback={<EstadoVista variante="cargando" mensaje="Cargando página..." />}><pages.Despachos /></Suspense> },
