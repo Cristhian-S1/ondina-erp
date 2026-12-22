@@ -51,6 +51,7 @@ it('a branch admin creates a seller in their own branch and cannot pick the admi
 it('deactivates a user after confirming', async () => {
   renderWithProviders(<Usuarios />, { perfil: SUCURSAL })
   fireEvent.click(await screen.findByRole('button', { name: 'Desactivar' }))
+  expect(screen.getByRole('dialog', { name: /^Desactivar a \S+/ })).toBeInTheDocument()
   fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Desactivar' }))
   await waitFor(() => expect(api.cambiarEstadoUsuario).toHaveBeenCalledWith('v1', false))
 })

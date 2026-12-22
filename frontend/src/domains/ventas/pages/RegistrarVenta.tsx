@@ -117,7 +117,7 @@ function FormularioVenta({ identidad }: { identidad: RefObject<string | undefine
   // #140: discounts are applied by administration, not by sellers.
   const puedeDescontar = perfil?.rol !== 'vendedor'
   const storageKey = perfil ? `${STORAGE_PREFIX}${perfil.id}` : null
-  const [draft] = useState(() => storageKey ? cargarDraft(storageKey) : null)
+  const [draft, setDraft] = useState(() => storageKey ? cargarDraft(storageKey) : null)
   const [confirmada, setConfirmada] = useState<{ id: string; cliente: string } | null>(null)
   const [ventaCero, setVentaCero] = useState<RegistrarVentaForm | null>(null)
   const volverAlCliente = useRef(false)
@@ -174,7 +174,7 @@ function FormularioVenta({ identidad }: { identidad: RefObject<string | undefine
       volverAlCliente.current = false
       setFocus('clienteId')
     }
-  }, [confirmada, setFocus])
+  }, [confirmada, draft, setFocus])
   const idsSeleccionados = useWatch({ control, name: 'detalles', compute: detalles => detalles.map(item => item.productoId).join('|') }).split('|')
   const productoPorId = useMemo(() => new Map((productos.data ?? []).map(item => [item.id, item])), [productos.data])
   // #139: each line's price follows the selected customer's price list.
@@ -247,12 +247,14 @@ function FormularioVenta({ identidad }: { identidad: RefObject<string | undefine
         if (res.id) {
           draftActivo.current = false
           if (storageKey) limpiarDraft(storageKey)
+          setDraft(null)
           setConfirmada({ id: res.id, cliente: clientes.data?.find(item => item.id === values.clienteId)?.nombre ?? 'Cliente' })
           reset(defaults)
           cerrar()
         } else if (res.pendiente) {
           draftActivo.current = false
           if (storageKey) limpiarDraft(storageKey)
+          setDraft(null)
           reset(defaults)
           mostrar('Sin señal: la venta quedó guardada en este teléfono y se enviará sola al volver la conexión.', 'exito')
         } else if (res.error) mostrar(res.error, 'error')
@@ -260,6 +262,13 @@ function FormularioVenta({ identidad }: { identidad: RefObject<string | undefine
       onError: err => mostrar(mensajeErrorSupabase(err), 'error'),
     })
   }
+  function empezarDeNuevo() {
+    if (storageKey) limpiarDraft(storageKey)
+    volverAlCliente.current = true
+    setDraft(null)
+    reset(defaults)
+  }
+  const borradorConDatos = draft && (draft.clienteId || draft.detalles.some(item => item.cantidad > 0))
   if (confirmada) return <ResumenVentaConfirmada {...confirmada} perfilId={perfil?.id ?? ''} onOtra={() => {
     draftActivo.current = true
     volverAlCliente.current = true
@@ -275,6 +284,10 @@ function FormularioVenta({ identidad }: { identidad: RefObject<string | undefine
         <div className="min-w-0"><h1 className="text-2xl font-semibold text-slate-900">Registrar venta</h1><p className="mt-1 text-sm text-slate-600">Elige cliente, productos y forma de pago para confirmar tu venta.</p></div>
         <button type="button" className={`${btnSecondary} shrink-0`} onClick={() => navigate('/')}>Cancelar</button>
       </div>
+      {borradorConDatos && <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-brand-200 bg-brand-50 p-4 text-sm text-brand-800">
+        <p role="status">Recuperamos la venta que dejaste a medias. Revisa el cliente y las cantidades.</p>
+        <button type="button" className={btnSecondary} onClick={empezarDeNuevo}>Empezar de nuevo</button>
+      </div>}
       {motivos.map((motivo, index) => <div key={motivoIds[index]}>
         {errorLectura && !esAdmin ? <div id={motivoIds[index]}><EstadoVista variante="error" mensaje="No fue posible cargar los datos de la venta. Revisa tu conexión e inténtalo de nuevo." onReintentar={() => void reintentarLecturas()} /></div>
           : cargando && !esAdmin ? <div id={motivoIds[index]}><EstadoVista variante="cargando" mensaje={motivo} /></div>

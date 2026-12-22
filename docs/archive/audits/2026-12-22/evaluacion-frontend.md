@@ -43,9 +43,11 @@ Realtime estaba apagado en el entorno local, así que las actualizaciones en viv
 
 ### P1: corregir primero
 
+> Los puntos 1, 2 y 3 se corrigieron el 2026-12-22, después de esta evaluación.
+
 1. **La barra «Confirmar venta» tapa «Cerrar sesión» en celular.** Al abrir el menú en Registrar venta, la barra inferior queda por encima. Ambos usan `z-40` (`ResumenFormularioVenta.tsx:27`, `DashboardLayout.tsx:139`). *Propuesta:* bajar la barra a `z-10`.
-2. **Desactivar un usuario no dice a quién.** El diálogo muestra «Desactivar usuario» sin nombre y su botón es azul, igual que una acción normal (`Usuarios.tsx:174`). *Propuesta:* «Desactivar a Bruno Díaz» y botón de peligro.
-3. **Se pierde una venta a medias sin aviso.** Con cliente y cantidad cargados, tocar otra opción del menú descarta todo. *Propuesta:* pedir confirmación si hay cambios, o guardar un borrador.
+2. **Desactivar un usuario no dice a quién.** El diálogo muestra «Desactivar usuario» sin nombre y su botón es azul, igual que una acción normal (`Usuarios.tsx:174`). *Propuesta:* «Desactivar a Bruno Díaz» y botón rojo con borde, el estilo de `ui.ts` para acciones reversibles.
+3. **El borrador de venta se recupera sin avisar.** Si se sale con una venta a medias, al volver aparece con su cliente y cantidades, pero nada indica que es un borrador ni permite descartarlo: «Cancelar» solo sale. Alguien podría vender al cliente equivocado. *Propuesta:* un aviso con «Empezar de nuevo». (Corrección: la primera versión de este informe decía que la venta se perdía; era un error.)
 4. **La venta en celular es muy larga.** Mide unos 2.600 px con tres productos, porque cada uno repite selector, cantidad, precio y subtotal. *Propuesta:* listar la carga del vendedor con una fila compacta por producto (nombre, disponible, precio y − cantidad +). Vender sería solo sumar unidades, sin elegir productos ni quitar los que quedan en cero. Es la mejora de mayor impacto.
 
 ### P2: mejora clara
@@ -89,7 +91,7 @@ Lo que más aportaría no es una herramienta: observar 15 minutos a un vendedor 
 
 ## Orden sugerido
 
-1. Puntos 1, 2 y 3: cambios pequeños que evitan errores.
+1. Puntos 1, 2 y 3: hechos.
 2. Punto 4: prototipo de venta compacta y prueba con un vendedor antes de reemplazar la actual.
 3. Puntos 5, 6 y 8: administración.
 4. P3 en un solo cambio de pulido, junto con `@axe-core/playwright`.
