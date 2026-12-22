@@ -81,7 +81,6 @@ describe('Sale draft identity and completion', () => {
 
 it('A1-03 · seis teclas de observaciones no renderizan el formulario y agrupan la persistencia', async () => {
   const form = setup('user-1')
-  await waitFor(() => expect(screen.getByRole('combobox', { name: 'Producto 1' })).toHaveValue('p1'))
   vi.useFakeTimers()
   const guardar = vi.spyOn(Storage.prototype, 'setItem')
   form.renders.mockClear()
@@ -106,14 +105,13 @@ it('A1-03 · flush al desmontar conserva la última tecla antes del debounce', a
 
 it('avisa que recuperó una venta a medias y permite empezar de nuevo', async () => {
   const form = setup('user-1')
-  await waitFor(() => expect(screen.getByRole('combobox', { name: 'Producto 1' })).toHaveValue('p1'))
   expect(screen.queryByText(/Recuperamos la venta/)).not.toBeInTheDocument()
-  fireEvent.change(screen.getAllByLabelText(/^Cantidad/)[0], { target: { value: '3' } })
+  fireEvent.click(screen.getByRole('button', { name: /^Agregar uno: Bidón POL/ }))
   form.unmount()
   setup('user-1')
   expect(screen.getByText(/Recuperamos la venta/)).toBeInTheDocument()
   fireEvent.click(screen.getByRole('button', { name: 'Empezar de nuevo' }))
   expect(screen.queryByText(/Recuperamos la venta/)).not.toBeInTheDocument()
-  expect(screen.getAllByLabelText(/^Cantidad/)[0]).not.toHaveValue('3')
+  expect(screen.queryByLabelText('Cantidad de Bidón POL')).not.toBeInTheDocument()
   await waitFor(() => expect(screen.getByLabelText('Cliente de tu cartera')).toHaveFocus())
 })
