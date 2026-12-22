@@ -1,5 +1,5 @@
 ---
-paths: [".beads/**", "scripts/bootstrap-beads.sh", ".mcp.json", "opencode.json", ".opencode/**"]
+paths: [".beads/**", "scripts/bootstrap-beads.sh", ".mcp.json", ".opencode/**"]
 ---
 
 # Agent Tools

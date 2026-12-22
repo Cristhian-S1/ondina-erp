@@ -355,6 +355,8 @@ The upgrade rehearsal resets only the local baseline, seeds representative data,
 
 ## Later authorized production application (not executed here)
 
+> **Status 2026-12-22:** completed after this document was written. A read-only check found all 31 files of `supabase/migrations/` in the production ledger, the eight B2 monetary constraints and `auditoria_accion_check` validated, no invalid rows and RLS enabled on every `public` table. The live schema was not compared object by object. The steps below, and the B3 and B6 gates, are the historical procedure; do not repeat the ledger repair. New migrations follow the gates in [`AGENTS.md`](../AGENTS.md).
+
 1. Schedule a write-maintenance window and serialize database writers. Take a provider-supported **full backup including Auth and application data** with a tested restoration path, plus fresh schema, role settings and migration-ledger exports. Confirm the exact target and commit; a schema-only CLI dump is not a data backup. Keep exports outside Git.
 2. Compare that fresh schema and ledger with this supplied baseline. Stop if production has drifted or the five versions differ. Rehearse the same delta against an isolated restored copy and verify row counts, content/relationship checks, balances, grants, RLS and relevant client queries. B2/integrity acceptance remains a separate release gate.
 3. From a clean checkout of the reviewed commit, deliberately configure the intended remote connection only after explicit release authorization. The commands below use `--linked` for clarity and are **documentation only** in this run. Record the original ledger before repairing it. Repair changes metadata; it does not revert SQL or data.
