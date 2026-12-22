@@ -106,7 +106,7 @@ paso "Listo"
 cat <<EOF
    App:      http://localhost:5173$( [ "$HOST" = 1 ] && printf '  (teléfono: http://%s:5173)' "$IP" )
    Cuentas:  ux-vendedor@ / ux-bodega@ / ux-produccion@ / ux-admin@ / ux-admin-global@  (example.invalid)
-   Clave:    ${DEMO_PASSWORD:-ux-local-2026}
+   Clave:    ${DEMO_PASSWORD:-UxLocal2026x}
    Ctrl+C detiene la app (Supabase sigue corriendo; --detener lo apaga).
 EOF
 if [ "$HOST" = 1 ]; then exec npm run dev -- --host; else exec npm run dev; fi

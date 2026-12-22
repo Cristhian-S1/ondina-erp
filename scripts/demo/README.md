@@ -32,7 +32,7 @@ powershell -ExecutionPolicy Bypass -File .\levantar-windows.ps1 -Destino C:\dev\
 
 ## Demo accounts
 
-All use the password `ux-local-2026` (override with `DEMO_PASSWORD` before seeding). They exist only in the local stack on the reserved `example.invalid` domain.
+All use the password `UxLocal2026x` (override with `DEMO_PASSWORD` before seeding). They exist only in the local stack on the reserved `example.invalid` domain.
 
 | Email | Role |
 | --- | --- |
