@@ -10,7 +10,7 @@ metadata:
 
 ## Ondina scope
 
-Confirm an isolated local or staging environment before writing SQL. Remote schema/history reconciliation is pending; the iteration examples below do not authorize production changes or writes to a default linked remote. Read the [database guide](../../../docs/engineering/database.md).
+Confirm an isolated local or staging environment before writing SQL. Production changes follow the gates in `AGENTS.md`; the iteration examples below do not authorize production changes or writes to a default linked remote. Read the [database guide](../../../docs/engineering/database.md).
 
 ## Core Principles
 

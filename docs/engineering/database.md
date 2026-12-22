@@ -3,7 +3,7 @@
 ## Sources and deployment gate
 
 `bd/` contains historical SQL design/business objects. `supabase/migrations/` is the active production-snapshot baseline plus forward-only deltas; the former 0001..0010 files are archived under `supabase/legacy-migrations/` and must not be executed.
-Read [schema reconciliation](../../supabase/reconciliation.md) for the object inventory, synthetic upgrade rehearsal, known security/integrity limits and later authorized migration-ledger repair procedure. The supplied 2026-10-13 snapshot was verified locally; this is not a current production guarantee or authorization to deploy. Do not run production `supabase db push` until fresh schema/history reconciliation, isolated verification and the separate security/integrity release gates are complete.
+Read [schema reconciliation](../../supabase/reconciliation.md) for the object inventory, synthetic upgrade rehearsal, known security/integrity limits and later authorized migration-ledger repair procedure. On 2026-12-22 the production migration ledger matched all 31 files in `supabase/migrations/`; the live schema was not compared object by object, and this does not authorize a deployment. Run production `supabase db push` only under the gates in [`AGENTS.md`](../../AGENTS.md): explicit user approval, after the same migration passes on ondina-dev, a production backup and a dry run.
 
 ## Required invariants
 
@@ -22,7 +22,7 @@ These are required behavior and retained design decisions, not a claim that the 
 
 Read the `supabase` and `supabase-postgres-best-practices` skills. Confirm the exact local/staging project before writes; a linked remote does not authorize an ad hoc change.
 Rebuild with pinned Supabase CLI 2.111.0 and Docker: `supabase start`, `supabase db reset --local`, `supabase test db --local`; stop this project's containers with `supabase stop --no-backup` when finished. `supabase/tests/rehearse-upgrade.sh` exercises the baseline-to-delta upgrade using synthetic rows and exact data fingerprints. The SQL CI job executes reset and pgTAP against a local database, without production credentials.
-The SQL suite includes B1 reconstruction/stock smoke tests and B2 role, branch, inactive-profile, RPC/default ACL, dispatch deadline and nonfinite-money rollback tests. Run `supabase db lint --local --schema public,private --fail-on error` too. The eight B2 monetary checks remain NOT VALID until a separately authorized remote data review and validation scan; the exact procedure is in the reconciliation guide. Extend the remaining concurrency/stock/cancellation cases as integrity tasks land; local SQL success does not establish production REST or Realtime authorization safety.
+The SQL suite includes B1 reconstruction/stock smoke tests and B2 role, branch, inactive-profile, RPC/default ACL, dispatch deadline and nonfinite-money rollback tests. Run `supabase db lint --local --schema public,private --fail-on error` too. The eight B2 monetary checks are validated in production (checked 2026-12-22, zero invalid rows); the original procedure is in the reconciliation guide. Extend the remaining concurrency/stock/cancellation cases as integrity tasks land; local SQL success does not establish production REST or Realtime authorization safety.
 Discover commands through the installed CLI's `--help`, review generated migrations and preserve applied history. Serialize migration integration and never run two writers against the same database environment.
 See [deployment](deployment.md) for release coordination. For backups, PITR and the manual dump/restore
 procedure (free plan) and the Pro plan requirement, read [backups and recovery](backups.md) (#41). Track unresolved reconstruction, security and integrity findings in Beads/GitHub.
@@ -268,8 +268,8 @@ Items 2–4 of design §3 and the F4/F5 review fixes were approved on 2026-10-25
   (reviewed 1e066dd, integrated as 91c57dc) both report PASS, and the
   [browser verification](../archive/audits/2026-10-25/frontend/hu29/README.md) covers the `/mermas`
   and `/cuadre-diario` flows.
-- Neither the base migration nor the hardening migration is applied remotely; `supabase db push`
-  remains behind the [deployment gate](#sources-and-deployment-gate).
+- The production ledger lists both the base and the hardening migration (checked 2026-12-22); further
+  `supabase db push` runs stay behind the [deployment gate](#sources-and-deployment-gate).
 
 ### Follow-ups
 
