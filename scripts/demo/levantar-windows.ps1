@@ -625,7 +625,7 @@ function Mostrar-Resumen {
   Write-Host ''
   Write-Host '== TODO LISTO ==' -ForegroundColor Green
   Write-Host ''
-  Write-Host 'Cuentas de prueba (contraseña para todas: ux-local-2026, o la de $env:DEMO_PASSWORD si la definiste):' -ForegroundColor Yellow
+  Write-Host 'Cuentas de prueba (contraseña para todas: UxLocal2026x, o la de $env:DEMO_PASSWORD si la definiste):' -ForegroundColor Yellow
   Write-Host '  ux-vendedor@example.invalid      Vendedor (Sucursal A): Registrar venta, Clientes, Carga, Gastos, Mi comisión, Ranking'
   Write-Host '  ux-bodega@example.invalid        Bodega (Sucursal A): Despachos, Devoluciones, Stock'
   Write-Host '  ux-produccion@example.invalid    Producción (Sucursal A): las 5 secciones de Producción'

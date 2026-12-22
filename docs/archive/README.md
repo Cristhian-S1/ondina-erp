@@ -11,6 +11,7 @@ Read an archived report only for a dated finding, rationale or earlier verificat
 | 2026-10-15 | [Final report](audits/2026-10-15/INFORME-FINAL.md), frontend UX closeout under [audits/2026-10-15/frontend-c07-13](audits/2026-10-15/frontend-c07-13/), [handoff: frontend UX closeout](handoffs/2026-10-15-cierre-frontend-ux.md). |
 | 2026-10-16 | [PR integration rounds](audits/2026-10-16/integracion-prs.md). |
 | 2026-10-14 | [X1 backups doc (#41) delivery report](audits/2026-10-14/operacion/X1-doc-41.md). |
+| 2026-12-22 | [Frontend usability and design review](audits/2026-12-22/evaluacion-frontend.md) after the redesign release. |
 
 Handoffs, feedback notes and session exports were local working files when written; their "not versioned" wording refers to that moment. Spanish report bodies retain their original findings and dates. References follow the current layout; literal historical paths refer to that report's earlier snapshot.
 Obsolete manual-input notes, preview/merge walkthroughs and completed implementation plans are recoverable from Git at commit `55d6c0f`; they are not duplicated in the active documentation tree.

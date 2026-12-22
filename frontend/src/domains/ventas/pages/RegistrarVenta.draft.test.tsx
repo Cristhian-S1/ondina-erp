@@ -103,3 +103,17 @@ it('A1-03 · flush al desmontar conserva la última tecla antes del debounce', a
   form.unmount()
   expect(sessionStorage.getItem(key('user-1'))).toContain('Última tecla')
 })
+
+it('avisa que recuperó una venta a medias y permite empezar de nuevo', async () => {
+  const form = setup('user-1')
+  await waitFor(() => expect(screen.getByRole('combobox', { name: 'Producto 1' })).toHaveValue('p1'))
+  expect(screen.queryByText(/Recuperamos la venta/)).not.toBeInTheDocument()
+  fireEvent.change(screen.getAllByLabelText(/^Cantidad/)[0], { target: { value: '3' } })
+  form.unmount()
+  setup('user-1')
+  expect(screen.getByText(/Recuperamos la venta/)).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: 'Empezar de nuevo' }))
+  expect(screen.queryByText(/Recuperamos la venta/)).not.toBeInTheDocument()
+  expect(screen.getAllByLabelText(/^Cantidad/)[0]).not.toHaveValue('3')
+  await waitFor(() => expect(screen.getByLabelText('Cliente de tu cartera')).toHaveFocus())
+})
