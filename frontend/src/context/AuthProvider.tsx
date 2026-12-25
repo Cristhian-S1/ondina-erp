@@ -103,6 +103,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!active) return
       receivedAuthEvent = true
       if (event === 'PASSWORD_RECOVERY' || isRecoverySession(session)) {
+        // Supabase repeats the event when the tab regains focus; clearing the cache again would drop the MFA step.
+        if (recovering.current && recoveryId.current && recoveryId.current === recoverySessionId(session)) return
         prepareSession(null)
         recovering.current = true
         recoveryId.current = recoverySessionId(session)

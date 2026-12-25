@@ -332,6 +332,14 @@ describe('AuthProvider recovery boundaries', () => {
       expect(auth.single).not.toHaveBeenCalled()
     },
   )
+  it('keeps the MFA step when the recovery event repeats on returning to the tab', async () => {
+    const client = setup()
+    await screen.findByText('user-1')
+    act(() => change('PASSWORD_RECOVERY', recoverySession()))
+    client.setQueryData(['mfa', 'restablecer'], true)
+    act(() => change('SIGNED_IN', recoverySession()))
+    expect(client.getQueryData(['mfa', 'restablecer'])).toBe(true)
+  })
   it('recognizes recovery on reload without fetching a profile', async () => {
     localStorage.setItem('ondina:recovery-session', 'recovery-1')
     auth.getSession.mockResolvedValue({ data: { session: recoverySession() }, error: null })

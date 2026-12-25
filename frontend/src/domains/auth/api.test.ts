@@ -1,14 +1,20 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { actualizarPassword, prepararMfa, solicitarRecuperacion, verificarMfa } from './api'
+import { actualizarPassword, faltaSegundoFactor, prepararMfa, solicitarRecuperacion, verificarMfa } from './api'
 import { restablecerSchema, solicitudSchema } from './schemas'
 
 const auth = vi.hoisted(() => ({ resetPasswordForEmail: vi.fn(), updateUser: vi.fn(), signOut: vi.fn() }))
-const mfa = vi.hoisted(() => ({ listFactors: vi.fn(), enroll: vi.fn(), unenroll: vi.fn(), challengeAndVerify: vi.fn() }))
+const mfa = vi.hoisted(() => ({ listFactors: vi.fn(), enroll: vi.fn(), unenroll: vi.fn(), challengeAndVerify: vi.fn(), getAuthenticatorAssuranceLevel: vi.fn() }))
 vi.mock('../../lib/supabase', () => ({ supabase: { auth: { ...auth, mfa } } }))
 const filtradas = vi.hoisted(() => ({ contrasenaFiltrada: vi.fn(), MSG_FILTRADA: 'Esta contraseña aparece en filtraciones de datos conocidas. Elige otra.' }))
 vi.mock('./filtradas', () => filtradas)
 beforeEach(() => vi.resetAllMocks())
 
+it.each([['aal1', 'aal2', true], ['aal2', 'aal2', false], ['aal1', 'aal1', false]])(
+  'asks for the code only when a verified factor is pending: %s of %s', async (currentLevel, nextLevel, falta) => {
+    mfa.getAuthenticatorAssuranceLevel.mockResolvedValue({ data: { currentLevel, nextLevel }, error: null })
+    await expect(faltaSegundoFactor()).resolves.toBe(falta)
+  },
+)
 it('passes the email and exact public redirect to Supabase', async () => {
   auth.resetPasswordForEmail.mockResolvedValue({ error: null })
   await solicitarRecuperacion('persona@example.invalid', 'https://app.example/restablecer')

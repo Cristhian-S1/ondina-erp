@@ -1,7 +1,14 @@
 import { createHmac } from 'node:crypto'
-import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, inject, it, vi } from 'vitest'
 import { createJourneyContext, type JourneyContext } from './support/context'
-import { signIn } from './support/clients'
+import { createAnonClient, signIn } from './support/clients'
+import { setActiveClient } from './support/registry'
+import { actualizarPassword, faltaSegundoFactor, prepararMfa, verificarMfa } from '@/domains/auth/api'
+
+vi.mock('@/lib/supabase', async () => {
+  const { supabaseProxy } = await import('./support/registry')
+  return { supabase: supabaseProxy }
+})
 
 // RFC 6238 code for "now", as the phone app computes it.
 function codigoTotp(clave: string) {
@@ -40,6 +47,38 @@ describe('Doble factor de administración', () => {
       expect((await soloClave.auth.mfa.unenroll({ factorId })).error?.code).toBe('insufficient_aal')
     } finally {
       await ctx.verifier.auth.admin.mfa.deleteFactor({ id: factorId, userId: user.id })
+    }
+  })
+
+  it('el enlace de recuperación no cambia la contraseña hasta verificar el código', async () => {
+    const email = `mfa-${ctx.fixtures.runId}@example.invalid`
+    const creado = await ctx.verifier.auth.admin.createUser({ email, password: `Mfa-Original-${ctx.fixtures.runId}-2026`, email_confirm: true })
+    expect(creado.error).toBeNull()
+    const client = createAnonClient(ctx.fixtures)
+    setActiveClient(client)
+    try {
+      const entrar = async () => {
+        const enlace = await ctx.verifier.auth.admin.generateLink({ type: 'recovery', email })
+        expect(enlace.error).toBeNull()
+        expect((await client.auth.verifyOtp({ type: 'recovery', token_hash: enlace.data.properties!.hashed_token })).error).toBeNull()
+      }
+      await entrar()
+      expect(await faltaSegundoFactor()).toBe(false)
+      const { factorId, alta } = await prepararMfa()
+      await verificarMfa(factorId, codigoTotp(alta!.clave))
+
+      await entrar()
+      const password = `Mfa-Nueva-${ctx.fixtures.runId}-2026`
+      expect(await faltaSegundoFactor()).toBe(true)
+      await expect(actualizarPassword(password)).rejects.toThrow('Tu cuenta usa doble factor')
+      expect(await prepararMfa()).toEqual({ factorId })
+      await verificarMfa(factorId, codigoTotp(alta!.clave))
+      expect(await faltaSegundoFactor()).toBe(false)
+      await actualizarPassword(password)
+      expect((await createAnonClient(ctx.fixtures).auth.signInWithPassword({ email, password })).error).toBeNull()
+    } finally {
+      setActiveClient(null)
+      expect((await ctx.verifier.auth.admin.deleteUser(creado.data.user!.id)).error).toBeNull()
     }
   })
 })

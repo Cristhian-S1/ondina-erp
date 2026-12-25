@@ -58,7 +58,8 @@ need a TOTP code from a phone app; other roles do not.
   the factor in the Supabase dashboard (Authentication → Users → the user → remove MFA factors) or with
   `delete from auth.mfa_factors where user_id = '<id>';`. The next login asks to enroll again.
 - **Password:** Supabase rejects a password change from an `aal1` session of an enrolled account
-  (`insufficient_aal`), so an administrator's password is reset by another administrator from Usuarios.
+  (`insufficient_aal`). `/restablecer` therefore asks for the code before the new password; an administrator
+  who also lost the phone needs another administrator (Usuarios) for the password, plus the factor removal above.
 
 ## Password recovery
 
@@ -84,7 +85,8 @@ members; restore the login link once custom SMTP is configured.
    remembers only the recovery `session_id` in browser storage, preserving isolation on
    refresh, repeated auth events, reload and another tab in the same browser. This is a
    UI boundary, not an additional RLS rule: the Auth recovery JWT is still authenticated.
-4. `/restablecer` accepts a new password and confirmation. Its Zod policy matches
+4. An account with a verified factor first enters its code (`VerificacionMfa`); this step never enrolls a
+   new factor. `/restablecer` then accepts a new password and confirmation. Its Zod policy matches
    `config.toml`: at least 10 characters, one ASCII lowercase letter, one uppercase letter
    and one digit. `updateUser({ password })` runs through `domains/auth/api.ts`.
 5. After the update, the recovery session is signed out and the app returns to Login

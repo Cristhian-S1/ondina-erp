@@ -18,7 +18,7 @@ export async function actualizarPassword(password: string): Promise<void> {
     throw new Error('El enlace expiró, ya fue utilizado o no es válido. Solicita otro enlace.')
   }
   if (error.code === 'insufficient_aal') {
-    throw new Error('Tu cuenta usa doble factor. Pide a otro administrador que restablezca tu contraseña.')
+    throw new Error('Tu cuenta usa doble factor. Recarga la página para verificar el código del teléfono.')
   }
   if (error.code === 'same_password') throw new Error('Elige una contraseña diferente de la anterior.')
   throw new Error('No fue posible actualizar la contraseña. Intenta nuevamente o solicita otro enlace.')
@@ -30,6 +30,13 @@ const MSG_LIMITE_MFA = 'Demasiados intentos. Espera unos minutos e inténtalo de
 export interface PasoMfa {
   factorId: string
   alta?: { qr: string; clave: string }
+}
+
+/** True when the account has a verified factor that this session has not passed yet. */
+export async function faltaSegundoFactor(): Promise<boolean> {
+  const { data, error } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel()
+  if (error) throw new Error('No fue posible comprobar el doble factor.')
+  return data.nextLevel === 'aal2' && data.currentLevel !== 'aal2'
 }
 
 export async function prepararMfa(): Promise<PasoMfa> {

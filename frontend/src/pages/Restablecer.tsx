@@ -1,10 +1,12 @@
+import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useAuth } from '../context/auth-context'
 import AuthCard from '../domains/auth/AuthCard'
-import { actualizarPassword } from '../domains/auth/api'
+import VerificacionMfa from '../domains/auth/VerificacionMfa'
+import { actualizarPassword, faltaSegundoFactor } from '../domains/auth/api'
 import { restablecerSchema } from '../domains/auth/schemas'
 import { btnPrimary, btnSecondary, errorBlockCls, errorTextCls, inputCls, inputErrorCls, labelCls } from '../lib/ui'
 
@@ -17,6 +19,12 @@ export default function Restablecer() {
   const [error, setError] = useState<string | null>(null)
   const [updated, setUpdated] = useState(false)
   const [closing, setClosing] = useState(false)
+  // Supabase rejects the new password of an enrolled account until the code is verified. If this check fails,
+  // the form still opens and actualizarPassword explains that rejection.
+  const segundoFactor = useQuery({
+    queryKey: ['mfa', 'restablecer'], queryFn: faltaSegundoFactor, enabled: !!recovery,
+    staleTime: Infinity, gcTime: 0, retry: false, refetchOnWindowFocus: false, refetchOnReconnect: false,
+  })
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<PasswordForm>({
     resolver: zodResolver(restablecerSchema),
   })
@@ -68,6 +76,10 @@ export default function Restablecer() {
         <Link to="/recuperar" className={`${btnSecondary} w-full`}>Solicitar otro enlace</Link>
       </>
     )
+  } else if (segundoFactor.isPending) {
+    content = <p role="status" className="text-sm text-slate-600">Verificando enlace...</p>
+  } else if (segundoFactor.data) {
+    return <VerificacionMfa onVerificado={() => void segundoFactor.refetch()} />
   } else {
     content = (
       <form noValidate onSubmit={handleSubmit(submit)} className="space-y-5" aria-busy={isSubmitting}>
