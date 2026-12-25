@@ -1,9 +1,10 @@
-import { beforeEach, expect, it, vi } from 'vitest'
-import { actualizarPassword, solicitarRecuperacion } from './api'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { actualizarPassword, prepararMfa, solicitarRecuperacion, verificarMfa } from './api'
 import { restablecerSchema, solicitudSchema } from './schemas'
 
 const auth = vi.hoisted(() => ({ resetPasswordForEmail: vi.fn(), updateUser: vi.fn(), signOut: vi.fn() }))
-vi.mock('../../lib/supabase', () => ({ supabase: { auth } }))
+const mfa = vi.hoisted(() => ({ listFactors: vi.fn(), enroll: vi.fn(), unenroll: vi.fn(), challengeAndVerify: vi.fn() }))
+vi.mock('../../lib/supabase', () => ({ supabase: { auth: { ...auth, mfa } } }))
 const filtradas = vi.hoisted(() => ({ contrasenaFiltrada: vi.fn(), MSG_FILTRADA: 'Esta contraseña aparece en filtraciones de datos conocidas. Elige otra.' }))
 vi.mock('./filtradas', () => filtradas)
 beforeEach(() => vi.resetAllMocks())
@@ -51,4 +52,28 @@ it('accepts the policy boundary and rejects different confirmation', () => {
   expect(restablecerSchema.safeParse({ password: 'Abcdefghi1', confirm: 'Abcdefghi1' }).success).toBe(true)
   expect(restablecerSchema.safeParse({ password: 'Abcdefghi1', confirm: 'OtherValue1' }).success).toBe(false)
   expect(solicitudSchema.safeParse({ email: 'invalid' }).success).toBe(false)
+})
+
+describe('second factor', () => {
+  it('asks only for the code when the account already has a verified factor', async () => {
+    mfa.listFactors.mockResolvedValue({ data: { totp: [{ id: 'f1' }], all: [{ id: 'f1' }] }, error: null })
+    await expect(prepararMfa()).resolves.toEqual({ factorId: 'f1' })
+    expect(mfa.enroll).not.toHaveBeenCalled()
+    expect(mfa.unenroll).not.toHaveBeenCalled()
+  })
+  it('replaces an unfinished enrollment with a new QR', async () => {
+    mfa.listFactors.mockResolvedValue({ data: { totp: [], all: [{ id: 'viejo' }] }, error: null })
+    mfa.unenroll.mockResolvedValue({ error: null })
+    mfa.enroll.mockResolvedValue({ data: { id: 'f2', totp: { qr_code: 'data:qr', secret: 'ABC' } }, error: null })
+    await expect(prepararMfa()).resolves.toEqual({ factorId: 'f2', alta: { qr: 'data:qr', clave: 'ABC' } })
+    expect(mfa.unenroll).toHaveBeenCalledWith({ factorId: 'viejo' })
+  })
+  it('explains a wrong code and hides other backend errors', async () => {
+    mfa.challengeAndVerify.mockResolvedValueOnce({ error: { code: 'mfa_verification_failed', status: 422 } })
+    await expect(verificarMfa('f1', '000000')).rejects.toThrow('Código incorrecto o vencido')
+    mfa.challengeAndVerify.mockResolvedValueOnce({ error: { code: 'x', status: 429 } })
+    await expect(verificarMfa('f1', '000000')).rejects.toThrow('Demasiados intentos')
+    mfa.challengeAndVerify.mockResolvedValueOnce({ error: { code: 'x', status: 500, message: 'private diagnostic' } })
+    await expect(verificarMfa('f1', '000000')).rejects.toThrow('No fue posible verificar el código')
+  })
 })

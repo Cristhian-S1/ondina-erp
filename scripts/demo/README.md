@@ -42,6 +42,8 @@ All use the password `UxLocal2026x` (override with `DEMO_PASSWORD` before seedin
 | `ux-admin@example.invalid` | Administrator, Sucursal Sintética A |
 | `ux-admin-global@example.invalid` | Administrator without a branch (branch selector) |
 
+The two administrators must enroll a second factor on their first login, and again after each database reset: have an authenticator app at hand before presenting.
+
 Password-recovery emails are captured by the local mail catcher at `http://127.0.0.1:54324`. After pulling a change to `supabase/config.toml` (for example auth redirect URLs), restart the stack (`--detener`, then start again) so it is applied.
 
 ## Security
