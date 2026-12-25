@@ -4,6 +4,8 @@ import type { Perfil } from '../types'
 export interface AuthContextValue {
   perfil: Perfil | null
   recovery?: boolean
+  /** An administrator whose session has not passed the second factor yet. */
+  mfaPendiente?: boolean
   loading: boolean
   signIn: (email: string, password: string) => Promise<void>
   signOut: () => Promise<void>

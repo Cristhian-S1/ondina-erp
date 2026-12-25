@@ -1,0 +1,45 @@
+import { createHmac } from 'node:crypto'
+import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest'
+import { createJourneyContext, type JourneyContext } from './support/context'
+import { signIn } from './support/clients'
+
+// RFC 6238 code for "now", as the phone app computes it.
+function codigoTotp(clave: string) {
+  const bits = [...clave.replace(/=+$/, '')].map((c) => 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'.indexOf(c).toString(2).padStart(5, '0')).join('')
+  const llave = Buffer.from(bits.match(/.{8}/g)!.map((b) => parseInt(b, 2)))
+  const contador = Buffer.alloc(8)
+  contador.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30_000)))
+  const h = createHmac('sha1', llave).update(contador).digest()
+  return String((h.readUInt32BE(h[19] & 15) & 0x7fffffff) % 1_000_000).padStart(6, '0')
+}
+
+let ctx: JourneyContext
+beforeAll(() => { ctx = createJourneyContext(inject('recorridos')) })
+afterAll(async () => { await ctx?.dispose() })
+
+describe('Doble factor de administración', () => {
+  it('con el factor activado, la contraseña sola no lee ni administra nada', async () => {
+    const user = ctx.user('admin-b')
+    const conFactor = await signIn(ctx.fixtures, user)
+    const alta = await conFactor.auth.mfa.enroll({ factorType: 'totp', issuer: 'Ondina' })
+    expect(alta.error).toBeNull()
+    const factorId = alta.data!.id
+    try {
+      const totp = alta.data!.type === 'totp' ? alta.data!.totp : null
+      const verificado = await conFactor.auth.mfa.challengeAndVerify({ factorId, code: codigoTotp(totp!.secret) })
+      expect(verificado.error).toBeNull()
+      expect((await conFactor.rpc('listar_usuarios', { p_sucursal_id: null })).error).toBeNull()
+      const visibles = await conFactor.from('perfiles').select('id')
+      expect(visibles.data!.length).toBeGreaterThan(1)
+
+      const soloClave = await signIn(ctx.fixtures, user)
+      expect((await soloClave.rpc('listar_usuarios', { p_sucursal_id: null })).error?.code).toBe('42501')
+      expect((await soloClave.from('perfiles').select('id')).data).toEqual([{ id: user.id }])
+      expect((await soloClave.from('ventas').select('id')).data).toEqual([])
+      // Nor can that session remove the factor to get around it.
+      expect((await soloClave.auth.mfa.unenroll({ factorId })).error?.code).toBe('insufficient_aal')
+    } finally {
+      await ctx.verifier.auth.admin.mfa.deleteFactor({ id: factorId, userId: user.id })
+    }
+  })
+})

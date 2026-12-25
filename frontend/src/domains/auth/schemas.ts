@@ -15,3 +15,7 @@ export const restablecerSchema = z.object({ password: passwordSchema, confirm: z
   .refine(({ password, confirm }) => password === confirm, {
     path: ['confirm'], message: 'Las contraseñas no coinciden.',
   })
+
+export const codigoMfaSchema = z.object({
+  codigo: z.string().transform((valor) => valor.replace(/\s/g, '')).pipe(z.string().regex(/^\d{6}$/, 'Escribe los 6 números del código.')),
+})

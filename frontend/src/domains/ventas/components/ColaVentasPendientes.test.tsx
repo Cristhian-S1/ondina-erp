@@ -14,7 +14,7 @@ afterEach(() => { localStorage.clear(); vi.clearAllMocks(); vi.restoreAllMocks()
 describe('#145 · ColaVentasPendientes', () => {
   it('envía las ventas guardadas con su misma clave y las quita al confirmarse', async () => {
     const perfil = { id: 'u1', rol: 'vendedor' as const }
-    encolarVenta('u1', { clave: 'k1', args, creadaEn: '2026-12-17T12:00:00Z' })
+    encolarVenta('u1', { clave: 'k1', args, creadaEn: new Date().toISOString() })
     vi.mocked(api.registrarVenta).mockResolvedValue({ id: 'venta-1', error: null })
     renderWithProviders(<ColaVentasPendientes />, { perfil: perfil as never })
     await waitFor(() => expect(api.registrarVenta).toHaveBeenCalledWith({ ...args, p_idempotency_key: 'k1' }))
@@ -24,7 +24,7 @@ describe('#145 · ColaVentasPendientes', () => {
 
   it('sin señal espera, y un rechazo del servidor queda a la vista para descartarlo', async () => {
     const perfil = { id: 'u1', rol: 'vendedor' as const }
-    encolarVenta('u1', { clave: 'k1', args, creadaEn: '2026-12-17T12:00:00Z' })
+    encolarVenta('u1', { clave: 'k1', args, creadaEn: new Date().toISOString() })
     vi.mocked(api.registrarVenta).mockResolvedValueOnce({ id: null, error: 'Sin conexión', sinConexion: true })
     renderWithProviders(<ColaVentasPendientes />, { perfil: perfil as never })
     expect(await screen.findByText(/1 venta\(s\) guardada\(s\)/)).toBeInTheDocument()

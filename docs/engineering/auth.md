@@ -36,8 +36,29 @@ after the change.
 | Anonymous sign-ins | Off | Authentication → Sign In / Providers → Anonymous: off. | ✓ |
 | Manual account linking | Off | Keep off unless a story requires it. | ✓ |
 | Leaked password protection | Not in local config | Supabase's built-in check requires the **Pro plan** (the API refused it on 2026-12-18). Replaced by our own HaveIBeenPwned range check (k-anonymity: only the first 5 hex chars of the SHA-1 are sent): enforced server-side in `admin-usuarios` (`crear`, `password`) and advisory in the reset screen, which calls Auth from the browser and can be bypassed. Fails open if HIBP does not answer within 3 s. Code: `supabase/functions/admin-usuarios/filtradas.ts`, mirrored in `frontend/src/domains/auth/filtradas.ts`; the CSP allows `https://api.pwnedpasswords.com`. | Compensated (OND-d40.1) |
-| MFA for administrators | Enrollment and verification off | **Not now** (owner decision, 2026-12-19). Supabase's project default leaves TOTP enrollment/verification available in the API (seen on both projects), but the app neither offers enrollment nor requires AAL2, so it has no effect today. | Deferred |
+| MFA for administrators | TOTP enrollment and verification on (`[auth.mfa.totp]`) | Authentication → Multi-Factor: TOTP enabled (the project default). Required by the app and the database; see [Second factor](#second-factor-for-administrators). | Approved 2026-12-25 |
 | CAPTCHA (Turnstile or hCaptcha) | Off | **Not now** (owner decision, 2026-12-19); off on both projects. Sign-ups are closed and Auth rate limits apply. If enabled, login and recovery must send valid tokens, and expired-token and retry errors must be tested. | Deferred |
+
+## Second factor for administrators
+
+Approved by the owner on 2026-12-25 (it had been deferred on 2026-12-19). Administrators, branch or global,
+need a TOTP code from a phone app; other roles do not.
+
+- **App:** after the password, `ProtectedRoute` shows `domains/auth/VerificacionMfa.tsx` instead of the ERP
+  until the session reaches `aal2`. The first time it shows the QR and the manual key.
+- **Database:** `private.es_rol('administrador')` is false for an account with a verified factor whose token is
+  not `aal2`, so a password-only session gets no administrator policy or RPC through the API
+  (`20261225120000_mfa_administradores.sql`, `024_mfa_administradores.test.sql`, `mfa.journey.ts`).
+  It still reads what any active profile can: its own profile and the product, packaging and commission catalogs.
+- **Not enrolled yet:** the database lets that account in, because whoever holds the password could enroll a
+  factor too. Each administrator must therefore enroll as soon as the release is live. To see who is missing:
+  `select nombres, apellidos from perfiles p where rol = 'administrador' and activo and not exists (select 1 from auth.mfa_factors f where f.user_id = p.id and f.status = 'verified');`
+- **Release order:** frontend first or together with the migration. The migration locks nobody out by itself.
+- **Lost phone:** there is no self-service. Verify the person by another channel, then the project owner removes
+  the factor in the Supabase dashboard (Authentication → Users → the user → remove MFA factors) or with
+  `delete from auth.mfa_factors where user_id = '<id>';`. The next login asks to enroll again.
+- **Password:** Supabase rejects a password change from an `aal1` session of an enrolled account
+  (`insufficient_aal`), so an administrator's password is reset by another administrator from Usuarios.
 
 ## Password recovery
 
@@ -102,10 +123,6 @@ See [Supabase redirect URLs](https://supabase.com/docs/guides/auth/redirect-urls
   after expiration, `captchaToken` passed through auth services, and mobile/error tests.
   Keep disabled until the owner approves the provider, privacy implications and UX.
   See [bot protection](https://supabase.com/docs/guides/auth/auth-captcha).
-- **MFA:** propose TOTP for administrators (including global administration), with enrollment,
-  AAL2 verification and an administrator recovery procedure; decide whether sensitive
-  operations also need database enforcement of AAL2. Keep disabled until that scope is
-  approved. See [Supabase MFA](https://supabase.com/docs/guides/auth/auth-mfa).
 
 Never publish service-role keys, recovery tokens or SMTP secrets. No remote settings,
 CAPTCHA, MFA, SQL or migrations were changed by the recovery implementation; the 2026-12-17
