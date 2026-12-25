@@ -9,8 +9,8 @@ import AuthCard from './AuthCard'
 import { prepararMfa, verificarMfa } from './api'
 import { codigoMfaSchema } from './schemas'
 
-/** Shown instead of the ERP until an administrator's session passes the second factor. */
-export default function VerificacionMfa() {
+/** Shown until an administrator's session passes the second factor: before the ERP and before a password reset. */
+export default function VerificacionMfa({ onVerificado }: { onVerificado?: () => void }) {
   const { perfil, signOut } = useAuth()
   const [error, setError] = useState<string | null>(null)
   // A refetch would replace the QR the user is scanning; gcTime 0 drops the secret on leaving.
@@ -29,6 +29,7 @@ export default function VerificacionMfa() {
     try {
       // On success Supabase emits the verified session and AuthProvider opens the ERP.
       await verificarMfa(paso.data.factorId, codigo)
+      onVerificado?.()
     } catch (cause) {
       resetField('codigo')
       setError(cause instanceof Error ? cause.message : 'No fue posible verificar el código. Intenta nuevamente.')
