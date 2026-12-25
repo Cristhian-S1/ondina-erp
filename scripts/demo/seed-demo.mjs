@@ -51,7 +51,7 @@ const opts = { auth: { persistSession: false, autoRefreshToken: false } }
 const admin = createClient(URL_, SERVICE_ROLE_KEY, opts)
 const A = '10000000-0000-0000-0000-000000000001'
 // Local-only demo accounts on example.invalid; override with DEMO_PASSWORD if you prefer.
-const PASS = process.env.DEMO_PASSWORD || 'ux-local-2026'
+const PASS = process.env.DEMO_PASSWORD || 'UxLocal2026x'
 const P = { pol: '40000000-0000-0000-0000-000000000001', pet: '40000000-0000-0000-0000-000000000002', b10: '40000000-0000-0000-0000-000000000003', cubo: '40000000-0000-0000-0000-000000000004', saco: '40000000-0000-0000-0000-000000000005', frape: '40000000-0000-0000-0000-000000000006' }
 const ok = (r, what) => { if (r.error) throw new Error(`${what}: ${r.error.message}`); return r.data }
 
@@ -115,14 +115,19 @@ for (const [nombre, direccion, telefono, tipo] of clientes) {
   ok(await vend.from('clientes').insert({ nombre, direccion, telefono, numero_local: null, tipo, vendedor_id: ids['ux-vendedor'], sucursal_id: A, creado_por: ids['ux-vendedor'], activo: true }), `cliente ${nombre}`)
 }
 const { data: cli } = await vend.from('clientes').select('id, nombre').eq('vendedor_id', ids['ux-vendedor']).order('nombre')
-const ventas = [[0, 'efectivo', [[P.pol, 10, 1000], [P.cubo, 20, 400]], 0], [1, 'transferencia', [[P.pet, 5, 1000], [P.saco, 6, 400]], 500],
+const ventas = [[0, 'efectivo', [[P.pol, 10, 1000], [P.cubo, 20, 400]], 0], [1, 'transferencia', [[P.pet, 5, 1000], [P.saco, 6, 400]], 0],
   [3, 'efectivo', [[P.b10, 4, 1200], [P.frape, 5, 450]], 0]]
 for (const [i, metodo, lineas, descuento] of ventas) {
   ok(await vend.rpc('registrar_venta', { p_cliente_id: cli[i].id, p_metodo_pago: metodo, p_descuento: descuento, p_observaciones: 'Venta de prueba UX',
     p_detalles: lineas.map(([producto_id, cantidad, precio_unitario]) => ({ producto_id, cantidad, precio_unitario, envases_recibidos: 0 })), p_idempotency_key: randomUUID() }), `venta ${cli[i].nombre}`)
 }
+const COMPROBANTE = new Blob([Buffer.from('/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAAA//EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AN//Z', 'base64')], { type: 'image/jpeg' })
 for (const [tipo, monto, motivo] of [['combustible', 15000, 'Carga de bencina camioneta'], ['otra', 3500, 'Estacionamiento centro']]) {
-  ok(await vend.from('gastos_extras').insert({ tipo, monto, motivo, vendedor_id: ids['ux-vendedor'], sucursal_id: A, creado_por: ids['ux-vendedor'], anulado: false, comprobante_url: null }), 'gasto')
+  // The database requires a receipt photo; the seed uploads a minimal JPEG as a stand-in.
+  const id = randomUUID()
+  const ruta = `${A}/${ids['ux-vendedor']}/${id}.jpg`
+  ok(await vend.storage.from('comprobantes-gastos').upload(ruta, COMPROBANTE, { contentType: 'image/jpeg' }), 'comprobante')
+  ok(await vend.from('gastos_extras').insert({ id, tipo, monto, motivo, vendedor_id: ids['ux-vendedor'], sucursal_id: A, creado_por: ids['ux-vendedor'], anulado: false, comprobante_url: ruta }), 'gasto')
 }
 console.log('Vendedor: 5 clientes, 3 ventas y 2 gastos')
 

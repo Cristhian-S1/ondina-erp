@@ -21,6 +21,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const recovering = useRef(false)
   const recoveryId = useRef<string | null>(null)
   const [perfil, setPerfil] = useState<Perfil | null>(null)
+  const [mfaPendiente, setMfaPendiente] = useState(false)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const identity = useRef<string | null | undefined>(undefined)
@@ -74,12 +75,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           blockProfile('Tu cuenta está inactiva. Contacta al administrador para recuperar el acceso.', userId)
         } else {
           const next = data as Perfil
+          let pendiente = false
+          if (next.rol === 'administrador') {
+            const { data: nivel } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel()
+            if (!active || request !== version.current) return
+            pendiente = nivel?.currentLevel !== 'aal2'
+          }
           const previous = loadedProfile.current
           if (previous && (previous.rol !== next.rol || previous.sucursal_id !== next.sucursal_id)) {
             clearIdentityData(queryClient, userId)
           }
           loadedProfile.current = next
           setPerfil(next)
+          setMfaPendiente(pendiente)
           setError(null)
         }
       } catch {
@@ -95,6 +103,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!active) return
       receivedAuthEvent = true
       if (event === 'PASSWORD_RECOVERY' || isRecoverySession(session)) {
+        // Supabase repeats the event when the tab regains focus; clearing the cache again would drop the MFA step.
+        if (recovering.current && recoveryId.current && recoveryId.current === recoverySessionId(session)) return
         prepareSession(null)
         recovering.current = true
         recoveryId.current = recoverySessionId(session)
@@ -173,7 +183,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <AuthContext.Provider value={{ perfil, loading, recovery, signIn, signOut }}>
+    <AuthContext.Provider value={{ perfil, loading, recovery, mfaPendiente, signIn, signOut }}>
       {error && <p role="alert" className="relative z-50 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
       {children}
     </AuthContext.Provider>

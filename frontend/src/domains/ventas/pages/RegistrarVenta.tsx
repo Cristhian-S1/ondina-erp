@@ -1,7 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { RefObject } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Controller, useFieldArray, useForm, useWatch } from 'react-hook-form'
+import { Controller, useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { mensajeErrorSupabase } from '../../../lib/errors'
@@ -11,16 +11,14 @@ import { useProductosVenta } from '../hooks/useProductosVenta'
 import { useCargaVendedor } from '../hooks/useCargaVendedor'
 import { useRegistrarVenta } from '../hooks/useRegistrarVenta'
 import { registrarVentaBaseSchema, registrarVentaSchema, type RegistrarVentaForm, type RegistrarVentaFormInput } from '../schemas'
-import type { DetalleVentaDraft, ProductoVenta } from '../types'
 import { Toast } from '../../../components/Toast'
 import { useToast } from '../../../components/toast-utils'
 import Dialog from '../../../components/Dialog'
 import EstadoVista from '../../../components/EstadoVista'
 import InputNumerico from '../../../components/InputNumerico'
-import { btnAgregarLinea, btnSecondary, cardCls, errorTextCls, thCls } from '../../../lib/ui'
-import { PlusIcon } from '../../../components/icons'
+import { btnSecondary, cardCls } from '../../../lib/ui'
 import CampoFormulario from '../../../components/CampoFormulario'
-import FilaProductoVenta from '../components/FilaProductoVenta'
+import SelectorProductosVenta from '../components/SelectorProductosVenta'
 import { precioParaCliente } from '../precios'
 import PersistenciaBorradorVenta from '../components/PersistenciaBorradorVenta'
 import ResumenFormularioVenta from '../components/ResumenFormularioVenta'
@@ -33,14 +31,15 @@ const METODOS: { value: 'efectivo' | 'transferencia'; label: string }[] = [
 
 const STORAGE_PREFIX = 'ondina:draft-registrar-venta:'
 
-const PRODUCTOS_DEFAULT = ['Bidón POL', 'Bidón PET', 'Hielo CUBO']
-
-const DETALLES_VACIOS: DetalleVentaDraft[] = PRODUCTOS_DEFAULT.map(() => ({
-  productoId: '',
-  cantidad: 0,
-  precioUnitario: 0,
-  envasesRecibidos: 0,
-}))
+const VENTA_VACIA: RegistrarVentaForm = {
+  clienteId: '',
+  metodoPago: 'efectivo',
+  descuento: 0,
+  observaciones: '',
+  tipoDocumento: '',
+  folioDocumento: '',
+  detalles: [],
+}
 
 const draftSchema = registrarVentaBaseSchema.extend({
   clienteId: z.string(),
@@ -50,7 +49,7 @@ const draftSchema = registrarVentaBaseSchema.extend({
     cantidad: z.number().int().min(0),
     precioUnitario: z.number().min(0),
     envasesRecibidos: z.number().int().min(0).default(0),
-  })).min(1),
+  })),
 })
 
 function cargarDraft(key: string): RegistrarVentaForm | null {
@@ -58,7 +57,8 @@ function cargarDraft(key: string): RegistrarVentaForm | null {
     const raw = sessionStorage.getItem(key)
     if (!raw) return null
     const result = draftSchema.safeParse(JSON.parse(raw))
-    if (result.success) return result.data
+    // Los borradores del formulario anterior traen filas iniciales sin cantidad.
+    if (result.success) return { ...result.data, detalles: result.data.detalles.filter(item => item.productoId && item.cantidad > 0) }
   } catch {
     // noop
   }
@@ -74,36 +74,6 @@ function limpiarDraft(key: string) {
   }
 }
 
-function construirDefaults(productos: ProductoVenta[] | undefined): RegistrarVentaForm {
-  if (productos && productos.length > 0) {
-    return {
-      clienteId: '',
-      metodoPago: 'efectivo',
-      descuento: 0,
-      observaciones: '',
-      tipoDocumento: '',
-      folioDocumento: '',
-      detalles: PRODUCTOS_DEFAULT.slice(0, productos.length).map((nombre) => {
-        const p = productos.find((x) => x.nombre === nombre)
-        return p
-          ? { productoId: p.id, cantidad: 0, precioUnitario: p.precio_base, envasesRecibidos: 0 }
-          : { productoId: '', cantidad: 0, precioUnitario: 0, envasesRecibidos: 0 }
-      }),
-    }
-  }
-  return {
-    clienteId: '',
-    metodoPago: 'efectivo',
-    descuento: 0,
-    observaciones: '',
-    tipoDocumento: '',
-    folioDocumento: '',
-    detalles: DETALLES_VACIOS,
-  }
-}
-
-
-
 export default function RegistrarVenta() {
   const { perfil } = useAuth()
   const identidad = useRef(perfil?.id)
@@ -117,7 +87,7 @@ function FormularioVenta({ identidad }: { identidad: RefObject<string | undefine
   // #140: discounts are applied by administration, not by sellers.
   const puedeDescontar = perfil?.rol !== 'vendedor'
   const storageKey = perfil ? `${STORAGE_PREFIX}${perfil.id}` : null
-  const [draft] = useState(() => storageKey ? cargarDraft(storageKey) : null)
+  const [draft, setDraft] = useState(() => storageKey ? cargarDraft(storageKey) : null)
   const [confirmada, setConfirmada] = useState<{ id: string; cliente: string } | null>(null)
   const [ventaCero, setVentaCero] = useState<RegistrarVentaForm | null>(null)
   const volverAlCliente = useRef(false)
@@ -129,38 +99,10 @@ function FormularioVenta({ identidad }: { identidad: RefObject<string | undefine
   const registrar = useRegistrarVenta()
   const { toast, mostrar, cerrar } = useToast()
   const motivoBase = useId()
-  const defaults = useMemo(() => construirDefaults(productos.data), [productos.data])
-  const { register, handleSubmit, control, reset, subscribe, getValues, getFieldState, setValue, setError, setFocus, formState: { errors } } = useForm<RegistrarVentaFormInput, unknown, RegistrarVentaForm>({
-    resolver: zodResolver(registrarVentaSchema), defaultValues: draft ?? defaults,
+  const productosRef = useRef<HTMLDivElement>(null)
+  const { register, handleSubmit, control, reset, subscribe, getValues, setValue, setError, setFocus, formState: { errors } } = useForm<RegistrarVentaFormInput, unknown, RegistrarVentaForm>({
+    resolver: zodResolver(registrarVentaSchema), defaultValues: draft ?? VENTA_VACIA,
   })
-  const { fields, append, remove } = useFieldArray({ control, name: 'detalles' })
-  const maxProductos = productos.data?.length ?? 0
-  const limiteId = `${motivoBase}-limite-productos`
-  const motivoLimite = productos.isPending ? 'Cargando catálogo de productos...'
-    : productos.isError ? 'No fue posible cargar el catálogo. Reintenta para agregar productos.'
-    : maxProductos === 0 ? 'No hay productos activos en el catálogo.'
-    : fields.length >= maxProductos ? `Máximo ${maxProductos} ${maxProductos === 1 ? 'producto' : 'productos'} por venta: ya agregaste todos los productos activos del catálogo.`
-    : undefined
-  const didInitRef = useRef(false)
-  useEffect(() => {
-    if (!didInitRef.current && productos.data?.length) {
-      didInitRef.current = true
-      // Completar el catálogo tardío sin borrar lo escrito mientras fallaba la lectura.
-      if (!draft) defaults.detalles.forEach((detalle, index) => {
-        if (!getValues(`detalles.${index}`)) return
-        const producto = `detalles.${index}.productoId` as const
-        const precio = `detalles.${index}.precioUnitario` as const
-        if (!getFieldState(producto).isDirty) setValue(producto, detalle.productoId)
-        if (!getFieldState(precio).isDirty) setValue(precio, detalle.precioUnitario)
-      })
-      // Si el catálogo tiene menos de tres productos, quitar sólo filas iniciales vacías.
-      if (!draft) {
-        const sobrantes = getValues('detalles').flatMap((detalle, index) =>
-          index >= productos.data!.length && !detalle.productoId && !detalle.cantidad && !detalle.precioUnitario ? [index] : [])
-        if (sobrantes.length) remove(sobrantes)
-      }
-    }
-  }, [productos.data, defaults, draft, getValues, getFieldState, setValue, remove])
   useEffect(() => {
     if (!clientes.data) return
     const actual = getValues('clienteId')
@@ -174,8 +116,7 @@ function FormularioVenta({ identidad }: { identidad: RefObject<string | undefine
       volverAlCliente.current = false
       setFocus('clienteId')
     }
-  }, [confirmada, setFocus])
-  const idsSeleccionados = useWatch({ control, name: 'detalles', compute: detalles => detalles.map(item => item.productoId).join('|') }).split('|')
+  }, [confirmada, draft, setFocus])
   const productoPorId = useMemo(() => new Map((productos.data ?? []).map(item => [item.id, item])), [productos.data])
   // #139: each line's price follows the selected customer's price list.
   const clienteId = useWatch({ control, name: 'clienteId' })
@@ -231,7 +172,8 @@ function FormularioVenta({ identidad }: { identidad: RefObject<string | undefine
 
   function onSubmit(values: RegistrarVentaForm) {
     if (motivos.length) return
-    if (values.detalles.length > maxProductos) return setError('detalles', { type: 'catalogo', message: `El catálogo tiene ${maxProductos} productos activos. Quita las filas adicionales antes de confirmar.` })
+    const retirado = values.detalles.findIndex(item => !productoPorId.has(item.productoId))
+    if (retirado >= 0) return setError(`detalles.${retirado}.cantidad`, { type: 'catalogo', message: 'Este producto ya no está en el catálogo. Quítalo para continuar.' }, { shouldFocus: true })
     const limpio = { ...values, descuento: puedeDescontar ? values.descuento : 0, detalles: values.detalles.filter(item => item.productoId && item.cantidad > 0) }
     if (!limpio.detalles.length) return setError('detalles.0.cantidad', { type: 'validacion', message: 'Agrega al menos un producto con cantidad mayor a 0.' }, { shouldFocus: true })
     const errCarga = validarCarga(values)
@@ -247,34 +189,47 @@ function FormularioVenta({ identidad }: { identidad: RefObject<string | undefine
         if (res.id) {
           draftActivo.current = false
           if (storageKey) limpiarDraft(storageKey)
+          setDraft(null)
           setConfirmada({ id: res.id, cliente: clientes.data?.find(item => item.id === values.clienteId)?.nombre ?? 'Cliente' })
-          reset(defaults)
+          reset(VENTA_VACIA)
           cerrar()
         } else if (res.pendiente) {
           draftActivo.current = false
           if (storageKey) limpiarDraft(storageKey)
-          reset(defaults)
+          setDraft(null)
+          reset(VENTA_VACIA)
           mostrar('Sin señal: la venta quedó guardada en este teléfono y se enviará sola al volver la conexión.', 'exito')
         } else if (res.error) mostrar(res.error, 'error')
       },
       onError: err => mostrar(mensajeErrorSupabase(err), 'error'),
     })
   }
+  function empezarDeNuevo() {
+    if (storageKey) limpiarDraft(storageKey)
+    volverAlCliente.current = true
+    setDraft(null)
+    reset(VENTA_VACIA)
+  }
+  const borradorConDatos = draft && (draft.clienteId || draft.detalles.some(item => item.cantidad > 0))
   if (confirmada) return <ResumenVentaConfirmada {...confirmada} perfilId={perfil?.id ?? ''} onOtra={() => {
     draftActivo.current = true
     volverAlCliente.current = true
     setConfirmada(null)
-    reset(defaults)
+    reset(VENTA_VACIA)
   }} />
 
   return <>
     <PersistenciaBorradorVenta storageKey={storageKey} identidad={identidad} activo={draftActivo} subscribe={subscribe} getValues={getValues} />
     <Toast toast={toast} onClose={cerrar} />
-    <form onSubmit={event => void handleSubmit(onSubmit)(event)} className="min-w-0 space-y-6 pb-28 sm:pb-0 [&_input]:scroll-mb-28 [&_select]:scroll-mb-28 [&_button]:scroll-mb-28 sm:[&_input]:scroll-mb-0 sm:[&_select]:scroll-mb-0 sm:[&_button]:scroll-mb-0" noValidate>
+    <form onSubmit={event => void handleSubmit(onSubmit, errores => { if (!errores.clienteId && !getValues('detalles').length) productosRef.current?.focus() })(event)} className="min-w-0 space-y-6 pb-28 sm:pb-0 [&_input]:scroll-mb-28 [&_select]:scroll-mb-28 [&_button]:scroll-mb-28 sm:[&_input]:scroll-mb-0 sm:[&_select]:scroll-mb-0 sm:[&_button]:scroll-mb-0" noValidate>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0"><h1 className="text-2xl font-semibold text-slate-900">Registrar venta</h1><p className="mt-1 text-sm text-slate-600">Elige cliente, productos y forma de pago para confirmar tu venta.</p></div>
         <button type="button" className={`${btnSecondary} shrink-0`} onClick={() => navigate('/')}>Cancelar</button>
       </div>
+      {borradorConDatos && <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-brand-200 bg-brand-50 p-4 text-sm text-brand-800">
+        <p role="status">Recuperamos la venta que dejaste a medias. Revisa el cliente y las cantidades.</p>
+        <button type="button" className={btnSecondary} onClick={empezarDeNuevo}>Empezar de nuevo</button>
+      </div>}
       {motivos.map((motivo, index) => <div key={motivoIds[index]}>
         {errorLectura && !esAdmin ? <div id={motivoIds[index]}><EstadoVista variante="error" mensaje="No fue posible cargar los datos de la venta. Revisa tu conexión e inténtalo de nuevo." onReintentar={() => void reintentarLecturas()} /></div>
           : cargando && !esAdmin ? <div id={motivoIds[index]}><EstadoVista variante="cargando" mensaje={motivo} /></div>
@@ -289,16 +244,7 @@ function FormularioVenta({ identidad }: { identidad: RefObject<string | undefine
       </section>
       <section className={`${cardCls} min-w-0`}>
         <h2 className="border-b border-slate-200 px-5 py-4 font-semibold">2. Productos</h2>
-        <div className="@container min-w-0"><div className="min-w-0 @4xl:overflow-x-auto"><table role="table" className="block w-full @4xl:table">
-          <thead role="rowgroup" className="sr-only @4xl:not-sr-only @4xl:table-header-group"><tr role="row" className="bg-slate-50">{['Producto', 'Disponible', 'Cantidad', 'Precio unit.', 'Subtotal', ''].map((titulo, index) => <th role="columnheader" scope="col" key={index} className={thCls}>{titulo}</th>)}</tr></thead>
-          <tbody role="rowgroup" className="block space-y-3 p-2 sm:p-3 @4xl:table-row-group @4xl:space-y-0 @4xl:bg-transparent @4xl:p-0">{fields.map((field, index) => <FilaProductoVenta key={field.id} control={control} index={index} productos={catalogo} seleccionados={idsSeleccionados} carga={cargaPorProducto} puedeQuitar={fields.length > 1} precioEditable={puedeDescontar} onQuitar={() => remove(index)} />)}</tbody>
-        </table></div></div>
-        {/* Agregar va al final de la lista, donde aparece la nueva línea. */}
-        <div className="px-2 pb-3 sm:px-3 @4xl:px-5 @4xl:py-4">
-          <button type="button" className={btnAgregarLinea} disabled={!!motivoLimite} aria-describedby={motivoLimite ? limiteId : undefined} onClick={() => append({ productoId: '', cantidad: 0, precioUnitario: 0, envasesRecibidos: 0 })}><PlusIcon className="h-5 w-5" aria-hidden="true" />Agregar otro producto</button>
-          {motivoLimite && <p id={limiteId} className={errorTextCls}>{motivoLimite}</p>}
-        </div>
-        {errors.detalles?.message && <p className={`px-5 py-2 ${errorTextCls}`}>{errors.detalles.message}</p>}
+        <SelectorProductosVenta ref={productosRef} control={control} setValue={setValue} productos={catalogo} carga={cargaPorProducto} error={errors.detalles?.root?.message ?? errors.detalles?.message} />
       </section>
       <section className={cardCls}>
         <h2 className="border-b border-slate-200 px-5 py-4 font-semibold">3. Pago</h2>

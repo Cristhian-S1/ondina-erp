@@ -10,6 +10,7 @@ import { makePerfil } from '@/test/render'
 const auth = vi.hoisted(() => ({
   getSession: vi.fn(), signOut: vi.fn(), signInWithPassword: vi.fn(),
   onAuthStateChange: vi.fn(), single: vi.fn(),
+  mfa: { getAuthenticatorAssuranceLevel: vi.fn() },
 }))
 vi.mock('@/lib/supabase', () => ({ supabase: {
   auth, from: () => ({ select: () => ({ eq: () => ({ single: auth.single }) }) }),
@@ -27,8 +28,8 @@ function OpenForm() {
   return <input aria-label="Open form" value={value} onChange={(event) => setValue(event.target.value)} />
 }
 function Consumer() {
-  const { perfil, loading, recovery, signOut } = useAuth()
-  return <><output aria-label="Recovery">{String(recovery)}</output><p>{loading ? 'loading' : perfil?.id ?? 'anonymous'}</p>
+  const { perfil, loading, recovery, mfaPendiente, signOut } = useAuth()
+  return <><output aria-label="MFA">{String(mfaPendiente)}</output><output aria-label="Recovery">{String(recovery)}</output><p>{loading ? 'loading' : perfil?.id ?? 'anonymous'}</p>
     {perfil && <output aria-label="Profile permissions">{perfil.rol}:{perfil.sucursal_id}</output>}
     <button onClick={() => void signOut().catch(() => {})}>Logout</button>
     {!loading && perfil && <OpenForm />}</>
@@ -45,9 +46,33 @@ beforeEach(() => {
   auth.getSession.mockResolvedValue({ data: { session: session('user-1') }, error: null })
   auth.single.mockResolvedValue({ data: makePerfil(), error: null })
   auth.signOut.mockResolvedValue({ error: null })
+  auth.mfa.getAuthenticatorAssuranceLevel.mockResolvedValue({ data: { currentLevel: 'aal2' }, error: null })
   auth.onAuthStateChange.mockImplementation((callback) => {
     change = callback
     return { data: { subscription: { unsubscribe: vi.fn() } } }
+  })
+})
+
+describe('AuthProvider second factor', () => {
+  it.each([
+    ['administrador' as const, { data: { currentLevel: 'aal1' }, error: null }, 'true'],
+    ['administrador' as const, { data: null, error: { message: 'x' } }, 'true'],
+    ['administrador' as const, { data: { currentLevel: 'aal2' }, error: null }, 'false'],
+    ['vendedor' as const, { data: { currentLevel: 'aal1' }, error: null }, 'false'],
+  ])('%s with %o leaves the second factor pending: %s', async (rol, nivel, esperado) => {
+    auth.single.mockResolvedValue({ data: makePerfil({ rol }), error: null })
+    auth.mfa.getAuthenticatorAssuranceLevel.mockResolvedValue(nivel)
+    setup()
+    await screen.findByText('user-1')
+    expect(screen.getByLabelText('MFA')).toHaveTextContent(esperado)
+  })
+  it('opens the ERP when Supabase emits the verified session', async () => {
+    auth.single.mockResolvedValue({ data: makePerfil({ rol: 'administrador' }), error: null })
+    auth.mfa.getAuthenticatorAssuranceLevel.mockResolvedValueOnce({ data: { currentLevel: 'aal1' }, error: null })
+    setup()
+    await waitFor(() => expect(screen.getByLabelText('MFA')).toHaveTextContent('true'))
+    act(() => change('MFA_CHALLENGE_VERIFIED', session('user-1')))
+    await waitFor(() => expect(screen.getByLabelText('MFA')).toHaveTextContent('false'))
   })
 })
 
@@ -307,6 +332,14 @@ describe('AuthProvider recovery boundaries', () => {
       expect(auth.single).not.toHaveBeenCalled()
     },
   )
+  it('keeps the MFA step when the recovery event repeats on returning to the tab', async () => {
+    const client = setup()
+    await screen.findByText('user-1')
+    act(() => change('PASSWORD_RECOVERY', recoverySession()))
+    client.setQueryData(['mfa', 'restablecer'], true)
+    act(() => change('SIGNED_IN', recoverySession()))
+    expect(client.getQueryData(['mfa', 'restablecer'])).toBe(true)
+  })
   it('recognizes recovery on reload without fetching a profile', async () => {
     localStorage.setItem('ondina:recovery-session', 'recovery-1')
     auth.getSession.mockResolvedValue({ data: { session: recoverySession() }, error: null })

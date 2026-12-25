@@ -3,7 +3,7 @@
 ## Sources and deployment gate
 
 `bd/` contains historical SQL design/business objects. `supabase/migrations/` is the active production-snapshot baseline plus forward-only deltas; the former 0001..0010 files are archived under `supabase/legacy-migrations/` and must not be executed.
-Read [schema reconciliation](../../supabase/reconciliation.md) for the object inventory, synthetic upgrade rehearsal, known security/integrity limits and later authorized migration-ledger repair procedure. On 2026-12-22 the production migration ledger matched all 31 files in `supabase/migrations/`; the live schema was not compared object by object, and this does not authorize a deployment. Run production `supabase db push` only under the gates in [`AGENTS.md`](../../AGENTS.md): explicit user approval, after the same migration passes on ondina-dev, a production backup and a dry run.
+Read [schema reconciliation](../../supabase/reconciliation.md) for the object inventory, synthetic upgrade rehearsal, known security/integrity limits and later authorized migration-ledger repair procedure. On 2026-12-22 the production migration ledger matched all 31 files in `supabase/migrations/`; a catalog comparison of the live schema (columns, constraints, indexes, functions, triggers, views, grants, policies, Realtime, extensions and buckets) matched ondina-dev, except that ten constraints are validated only in production. Neither project was compared with a database rebuilt from the repository. This does not authorize a deployment. Run production `supabase db push` only under the gates in [`AGENTS.md`](../../AGENTS.md): explicit user approval, after the same migration passes on ondina-dev, a production backup and a dry run.
 
 ## Required invariants
 

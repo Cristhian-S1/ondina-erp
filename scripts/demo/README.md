@@ -32,7 +32,7 @@ powershell -ExecutionPolicy Bypass -File .\levantar-windows.ps1 -Destino C:\dev\
 
 ## Demo accounts
 
-All use the password `ux-local-2026` (override with `DEMO_PASSWORD` before seeding). They exist only in the local stack on the reserved `example.invalid` domain.
+All use the password `UxLocal2026x` (override with `DEMO_PASSWORD` before seeding). They exist only in the local stack on the reserved `example.invalid` domain.
 
 | Email | Role |
 | --- | --- |
@@ -41,6 +41,8 @@ All use the password `ux-local-2026` (override with `DEMO_PASSWORD` before seedi
 | `ux-produccion@example.invalid` | Production, Sucursal Sintética A (4 records, 1 loss, 1 incident) |
 | `ux-admin@example.invalid` | Administrator, Sucursal Sintética A |
 | `ux-admin-global@example.invalid` | Administrator without a branch (branch selector) |
+
+The two administrators must enroll a second factor on their first login, and again after each database reset: have an authenticator app at hand before presenting.
 
 Password-recovery emails are captured by the local mail catcher at `http://127.0.0.1:54324`. After pulling a change to `supabase/config.toml` (for example auth redirect URLs), restart the stack (`--detener`, then start again) so it is applied.
 

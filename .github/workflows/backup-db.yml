@@ -3,7 +3,9 @@ name: Respaldo de base de datos
 # Respaldo nocturno de producción (issue #41). Supabase Free no ofrece respaldos descargables,
 # así que este job vuelca roles, esquema y datos, los cifra con la llave pública del repositorio
 # (AES-256 + RSA-4096 OAEP) y los guarda 30 días como artefacto. Solo la llave privada, fuera de
-# GitHub, los descifra. No incluye archivos de Storage. Procedimiento: docs/engineering/backup-restore.md
+# GitHub, los descifra. Procedimiento: docs/engineering/backup-restore.md
+# Las fotos de comprobantes van en un archivo aparte: todas los domingos y en ejecuciones manuales, y las de los
+# últimos 8 días el resto de la semana, para no gastar la cuota de descarga de Supabase Free.
 
 on:
   schedule:
@@ -25,11 +27,13 @@ jobs:
       group: backup-production
       cancel-in-progress: false
     steps:
-      - name: Checkout (solo la llave pública)
+      - name: Checkout (solo la llave pública y el script de fotos)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          sparse-checkout: .github/backup-public-key.pem
+          sparse-checkout: |
+            .github/backup-public-key.pem
+            scripts/ci/descargar-comprobantes.sh
           sparse-checkout-cone-mode: false
 
       - name: Setup Supabase CLI
@@ -40,6 +44,8 @@ jobs:
       - name: Volcar y cifrar
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          RESPALDO_SECRET: ${{ secrets.RESPALDO_SECRET }}
+          FUNCION_URL: ${{ vars.SUPABASE_URL }}/functions/v1/respaldo-comprobantes
         run: |
           set -euo pipefail
           if [ -z "$SUPABASE_DB_URL" ]; then
@@ -62,24 +68,46 @@ jobs:
               "$imagen" bash -s < "$work/volcar.sh" > "$work/$1"
             rm -f "$work/volcar.sh"
           }
+          # Cifra con una clave aleatoria por archivo, envuelta con la llave pública.
+          cifrar() {
+            openssl rand -out "$work/clave.bin" 32
+            openssl enc -aes-256-cbc -pbkdf2 -salt -in "$work/$1.tar.gz" -out "$out/$1.tar.gz.enc" -pass "file:$work/clave.bin"
+            openssl pkeyutl -encrypt -pubin -inkey .github/backup-public-key.pem -pkeyopt rsa_padding_mode:oaep \
+              -in "$work/clave.bin" -out "$out/$1.key.enc"
+          }
           volcar roles.sql --role-only
           volcar schema.sql
           volcar data.sql --data-only --use-copy
           test -s "$work/schema.sql" && test -s "$work/data.sql"
           name="ondina-prod-$(date -u +%Y-%m-%dT%H%MZ)"
           tar -C "$work" -czf "$work/$name.tar.gz" roles.sql schema.sql data.sql
-          openssl rand -out "$work/clave.bin" 32
-          openssl enc -aes-256-cbc -pbkdf2 -salt -in "$work/$name.tar.gz" -out "$out/$name.tar.gz.enc" -pass "file:$work/clave.bin"
-          openssl pkeyutl -encrypt -pubin -inkey .github/backup-public-key.pem -pkeyopt rsa_padding_mode:oaep \
-            -in "$work/clave.bin" -out "$out/$name.key.enc"
-          rm -rf "$work"
+          cifrar "$name"
           {
             echo "## Respaldo $name"
             echo "- Tamaño cifrado: $(du -h "$out/$name.tar.gz.enc" | cut -f1)"
             echo "- Retención: 30 días (artefacto de esta ejecución)"
           } >> "$GITHUB_STEP_SUMMARY"
 
+          # shortcut: copia completa semanal, pasar a un bucket privado incremental cuando las fotos ronden 800 MB
+          # (4 copias al mes consumirían casi toda la cuota gratuita de descarga, 5 GB).
+          recientes="and created_at > now() - interval '8 days'"
+          alcance="últimos 8 días"
+          if [ "$(date -u +%u)" = 7 ] || [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then recientes=""; alcance="todas"; fi
+          docker run --rm --read-only --cap-drop ALL --security-opt no-new-privileges "$imagen" \
+            psql "$SUPABASE_DB_URL" -XAtq -v ON_ERROR_STOP=1 -c \
+            "select name from storage.objects where bucket_id = 'comprobantes-gastos' $recientes order by name" > "$work/lista.txt"
+          total=$(wc -l < "$work/lista.txt")
+          if [ "$total" -gt 0 ]; then
+            bash scripts/ci/descargar-comprobantes.sh "$work/fotos" < "$work/lista.txt"
+            tar -C "$work" -czf "$work/$name-fotos.tar.gz" fotos
+            cifrar "$name-fotos"
+          fi
+          echo "- Fotos de comprobantes ($alcance): $total" >> "$GITHUB_STEP_SUMMARY"
+          rm -rf "$work"
+
+      # Si fallan las fotos, el volcado ya cifrado se guarda igual y la ejecución queda en rojo.
       - name: Guardar el respaldo cifrado
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: respaldo-ondina-${{ github.run_id }}

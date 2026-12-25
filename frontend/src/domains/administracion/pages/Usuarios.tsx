@@ -3,7 +3,7 @@ import { useAuth } from '../../../context/auth-context'
 import Dialog from '../../../components/Dialog'
 import EstadoVista from '../../../components/EstadoVista'
 import SucursalSelector from '../../../components/SucursalSelector'
-import { btnPrimary, btnQuitarLinea, btnSecondary, btnTertiary, cardCls, errorBlockCls, inputCls, labelCls } from '../../../lib/ui'
+import { btnDangerOutline, btnPrimary, btnQuitarLinea, btnSecondary, btnTertiary, cardCls, errorBlockCls, inputCls, labelCls } from '../../../lib/ui'
 import type { Role } from '../../../types'
 import type { Usuario } from '../api'
 import { useUsuarios } from '../hooks/useAdministracion'
@@ -171,14 +171,14 @@ export default function Usuarios() {
         {clave && <FormularioPassword key={clave.id} usuario={clave} gestion={gestion} onClose={() => setClave(null)} />}
       </Dialog>
 
-      <Dialog open={!!estado} onClose={() => setEstado(null)} title={estado?.activo ? 'Desactivar usuario' : 'Reactivar usuario'}
+      <Dialog open={!!estado} onClose={() => setEstado(null)} title={estado ? `${estado.activo ? 'Desactivar' : 'Reactivar'} a ${estado.nombres} ${estado.apellidos}` : ''}
         description={estado?.activo
           ? 'No podrá iniciar sesión ni ver o registrar datos. Sus ventas, despachos y comisiones se conservan.'
           : 'Podrá volver a iniciar sesión con su contraseña actual.'}>
         {gestion.estado.error && <p role="alert" className={errorBlockCls}>{gestion.estado.error.message}</p>}
         <div className="flex justify-end gap-2">
           <button type="button" className={btnSecondary} onClick={() => setEstado(null)}>Cancelar</button>
-          <button type="button" className={btnPrimary} disabled={gestion.estado.isPending} onClick={confirmarEstado}>
+          <button type="button" className={estado?.activo ? btnDangerOutline : btnPrimary} disabled={gestion.estado.isPending} onClick={confirmarEstado}>
             {gestion.estado.isPending ? 'Guardando...' : estado?.activo ? 'Desactivar' : 'Reactivar'}
           </button>
         </div>
